@@ -9,6 +9,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "deploy": "npm run build && node scripts/deploy.mjs",
+    "cf": "node scripts/deploy.mjs",
+    "domains": "node scripts/domains.mjs",
     "astro": "astro"
   },
   "dependencies": {
