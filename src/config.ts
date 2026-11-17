@@ -1,0 +1,21 @@
+// Single place for every outward link and number the site uses.
+// Zoho and portal URLs are placeholders until the owner supplies the real ones.
+export const site = {
+  company: 'Amplytx',
+  product: 'Amplyx CC Studio',
+  tagline: 'Live contact centre wallboards and reports for FortiVoice, on a box in your own network.',
+  url: 'https://amplytx.com',
+  portalUrl: 'https://portal.amplytx.com',
+  // Zoho hosted pages (Billing checkout, customer portal). Replace with the real URLs.
+  zohoCheckoutUrl: 'https://portal.amplytx.com/buy',
+  zohoCustomerPortalUrl: 'https://portal.amplytx.com',
+  contactEmail: 'sales@amplytx.com',
+};
+
+export const pricing = {
+  platformPerYear: 2500,
+  perAgentPerMonth: 3,
+  // 1% off per 25 agents, capped at 20%.
+  discountPer25Agents: 0.01,
+  maxDiscount: 0.2,
+};

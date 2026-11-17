@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../config';
+const features = [
+  { t: 'Live wallboard', d: 'Agents, queues and calls update in real time, on any screen in the building.' },
+  { t: 'Runs in your network', d: 'A virtual appliance beside your FortiVoice. Your call data stays on your own box.' },
+  { t: 'Ask your data', d: 'Type a question in plain words and get a chart or table back.' },
+  { t: 'Sign in your way', d: 'Microsoft or Google single sign-on, with roles you control.' },
+  { t: 'Simple licensing', d: 'One platform fee plus a small per-agent price. Volume discounts built in.' },
+  { t: 'Managed from one portal', d: 'Buy, renew, add agents and download updates at one customer portal.' },
+];
+---
+<Base>
+  <section>
+    <h1>{site.product}</h1>
+    <p class="lead">{site.tagline}</p>
+    <p>
+      <a class="btn" href="/pricing#buy">Buy or start a trial</a>
+      <a class="btn ghost" href="/contact">Talk to us</a>
+    </p>
+  </section>
+  <section id="features">
+    <h2>What you get</h2>
+    <div class="grid">
+      {features.map((f) => <div class="card"><h3>{f.t}</h3><p>{f.d}</p></div>)}
+    </div>
+  </section>
+  <section>
+    <h2>Already a customer?</h2>
+    <p>Manage licences, appliances, invoices and downloads in the customer portal.</p>
+    <p><a class="btn" href={site.zohoCustomerPortalUrl}>Open customer portal</a></p>
+  </section>
+</Base>

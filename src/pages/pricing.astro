@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, pricing } from '../config';
+---
+<Base title="Pricing" description="One platform fee plus a per-agent price, billed yearly.">
+  <section>
+    <h1>Pricing</h1>
+    <p class="lead">${pricing.platformPerYear.toLocaleString()} per year for the platform, plus ${pricing.perAgentPerMonth} per agent per month, billed yearly.
+      Volume discount: {pricing.discountPer25Agents * 100}% off for every 25 agents, up to {pricing.maxDiscount * 100}%.</p>
+
+    <div class="card" style="max-width:480px">
+      <h3>Estimate</h3>
+      <label for="agents">Number of agents</label>
+      <input id="agents" type="number" min="1" max="5000" value="50"
+        data-platform={pricing.platformPerYear} data-agent={pricing.perAgentPerMonth}
+        data-step={pricing.discountPer25Agents} data-max={pricing.maxDiscount} />
+      <p id="est" aria-live="polite">Enter a number of agents.</p>
+      <p><small>Estimate before tax. Final price and tax are shown at checkout.</small></p>
+    </div>
+  </section>
+
+  <section id="buy">
+    <h2>Buy</h2>
+    <p>Checkout, invoices and card payments are handled securely by our billing system. After payment your licence and enrollment code arrive by email.</p>
+    <p><a class="btn" href={site.zohoCheckoutUrl}>Continue to secure checkout</a>
+       <a class="btn ghost" href="/contact">Need a quote or a trial?</a></p>
+  </section>
+
+  <script>
+    const el = document.getElementById('agents') as HTMLInputElement;
+    const out = document.getElementById('est')!;
+    const money = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
+    function update() {
+      const n = Math.floor(Number(el.value));
+      if (!(n >= 1)) { out.textContent = 'Enter a number of agents.'; return; }
+      const d = Math.min(Math.floor(n / 25) * Number(el.dataset.step), Number(el.dataset.max));
+      const agents = n * Number(el.dataset.agent) * 12 * (1 - d);
+      const total = Number(el.dataset.platform) + agents;
+      out.textContent = `${money(total)} per year (${(d * 100).toFixed(0)}% volume discount on agents).`;
+    }
+    el.addEventListener('input', update); update();
+  </script>
+</Base>

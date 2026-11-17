@@ -1,0 +1,64 @@
+---
+import { site } from '../config';
+interface Props { title?: string; description?: string }
+const { title, description = site.tagline } = Astro.props;
+const full = title ? `${title} | ${site.product}` : `${site.product} by ${site.company}`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, site.url)} />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/">{site.company}</a>
+      <nav aria-label="Main">
+        <a href="/#features">Features</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/contact">Contact</a>
+        <a class="btn ghost" href={site.zohoCustomerPortalUrl}>Customer sign in</a>
+        <a class="btn" href="/pricing#buy">Buy</a>
+      </nav>
+    </header>
+    <main><slot /></main>
+    <footer>
+      <p>&copy; {new Date().getFullYear()} {site.company}. {site.product} is a trademark of {site.company}.</p>
+      <p><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></p>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #ffffff; --fg: #14202e; --muted: #5a6877; --line: #dde3ea;
+    --brand: #0b5fff; --brand-fg: #ffffff; --soft: #f3f6fa;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0c1118; --fg: #e8eef5; --muted: #9aa8b8; --line: #243040; --brand: #5b9bff; --brand-fg: #08101c; --soft: #131b26; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--brand); }
+  .top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 24px; border-bottom: 1px solid var(--line); }
+  .brand { font-weight: 700; font-size: 1.25rem; color: var(--fg); text-decoration: none; }
+  nav { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  nav a:not(.btn) { color: var(--fg); text-decoration: none; }
+  .btn { display: inline-block; background: var(--brand); color: var(--brand-fg); padding: 9px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; border: 1px solid var(--brand); cursor: pointer; font: inherit; font-weight: 600; }
+  .btn.ghost { background: transparent; color: var(--brand); }
+  main > section, .wrap { max-width: 1040px; margin: 0 auto; padding: 56px 24px; }
+  h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; margin: 0 0 16px; }
+  h2 { font-size: 1.7rem; margin: 0 0 16px; }
+  .lead { font-size: 1.2rem; color: var(--muted); max-width: 640px; }
+  .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .card { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .card h3 { margin: 0 0 8px; }
+  footer { border-top: 1px solid var(--line); padding: 24px; text-align: center; color: var(--muted); font-size: .9rem; }
+  label { display: block; margin: 14px 0 4px; font-weight: 600; }
+  input, textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; }
+  .hp { position: absolute; left: -9999px; }
+</style>
