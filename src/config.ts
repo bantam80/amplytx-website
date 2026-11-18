@@ -23,10 +23,10 @@ export const pricing = {
 // Facts the privacy policy needs. Empty strings render as a highlighted gap marked data-missing,
 // and scripts/deploy.mjs refuses to deploy while any page still has one.
 export const legal = {
-  entityName: '', // registered legal name of the company, e.g. "Amplytx LLC"
-  postalAddress: '', // postal address for privacy requests
-  privacyEmail: '', // inbox that handles privacy requests
-  effectiveDate: '', // set when the owner approves the text, e.g. "1 December 2026"
-  securityLogRetentionDays: 90, // suggested; owner to confirm
-  requestResponseDays: 30, // suggested; owner to confirm
+  entityName: 'Amplifire, Inc.', // registered legal name of the company, e.g. "Amplytx LLC"
+  postalAddress: '2100 Westshore Dr #1016, Cumming, GA 30041', // postal address for privacy requests
+  privacyEmail: 'support@amplifiresolutions.com', // inbox that handles privacy requests
+  effectiveDate: '18 November 2026', // set when the owner approves the text, e.g. "1 December 2026"
+  securityLogRetentionDays: 90, // approved with the policy text 2026-11-18
+  requestResponseDays: 30, // approved with the policy text 2026-11-18
 };

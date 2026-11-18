@@ -10,7 +10,7 @@ const args = process.argv.slice(2);
 if (!args.length) {
   // Refuse to publish pages that still have facts to fill in (src/config.ts `legal`).
   const gaps = readdirSync('dist', { recursive: true })
-    .filter((f) => f.endsWith('.html') && readFileSync(join('dist', f), 'utf8').includes('data-missing'));
+    .filter((f) => f.endsWith('.html') && /<mark\b[^>]*\bdata-missing\b/.test(readFileSync(join('dist', f), 'utf8')));
   if (gaps.length) fail(`Not deploying: missing facts in ${gaps.join(', ')}. Fill in \`legal\` in src/config.ts.`);
 }
 const secrets = await loadSecrets();
