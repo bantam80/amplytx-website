@@ -28,7 +28,7 @@ const full = title ? `${title} | ${site.product}` : `${site.product} by ${site.c
     <main><slot /></main>
     <footer>
       <p>&copy; {new Date().getFullYear()} {site.company}. {site.product} is a trademark of {site.company}.</p>
-      <p><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></p>
+      <p><a href="/privacy">Privacy policy</a> · <a href="/terms">Terms</a> · <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></p>
     </footer>
   </body>
 </html>

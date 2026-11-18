@@ -19,3 +19,14 @@ export const pricing = {
   discountPer25Agents: 0.01,
   maxDiscount: 0.2,
 };
+
+// Facts the privacy policy needs. Empty strings render as a highlighted gap marked data-missing,
+// and scripts/deploy.mjs refuses to deploy while any page still has one.
+export const legal = {
+  entityName: '', // registered legal name of the company, e.g. "Amplytx LLC"
+  postalAddress: '', // postal address for privacy requests
+  privacyEmail: '', // inbox that handles privacy requests
+  effectiveDate: '', // set when the owner approves the text, e.g. "1 December 2026"
+  securityLogRetentionDays: 90, // suggested; owner to confirm
+  requestResponseDays: 30, // suggested; owner to confirm
+};

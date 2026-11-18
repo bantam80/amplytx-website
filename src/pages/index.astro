@@ -25,6 +25,15 @@ const features = [
       {features.map((f) => <div class="card"><h3>{f.t}</h3><p>{f.d}</p></div>)}
     </div>
   </section>
+  <section id="how-it-works">
+    <h2>How it works</h2>
+    <p>{site.product} is a contact-centre wallboard and reporting product for FortiVoice phone systems. It has two parts:</p>
+    <ul>
+      <li><strong>The appliance</strong>, a virtual machine you run on your own servers beside your FortiVoice. It shows live wallboards of agents, queues and calls, produces reports, and keeps all call data inside your network.</li>
+      <li><strong>The {site.company} portal</strong> at {site.portalUrl.replace('https://', '')}, where you manage licences and enroll appliances. It also lets your staff sign in to the appliance with their Microsoft or Google work account. When they do, it receives only their name, email address and account identifier, and uses them only to sign them in.</li>
+    </ul>
+    <p>Read our <a href="/privacy">privacy policy</a> for exactly what information we collect and how it is used.</p>
+  </section>
   <section>
     <h2>Already a customer?</h2>
     <p>Manage licences, appliances, invoices and downloads in the customer portal.</p>

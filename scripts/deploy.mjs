@@ -2,10 +2,18 @@
 // Secrets go only into the environment of the wrangler child process.
 // `node scripts/deploy.mjs <wrangler args>` runs any other wrangler command instead.
 import { spawnSync } from 'node:child_process';
-import { loadSecrets } from './secrets.mjs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { loadSecrets, fail } from './secrets.mjs';
 
-const secrets = await loadSecrets();
 const args = process.argv.slice(2);
+if (!args.length) {
+  // Refuse to publish pages that still have facts to fill in (src/config.ts `legal`).
+  const gaps = readdirSync('dist', { recursive: true })
+    .filter((f) => f.endsWith('.html') && readFileSync(join('dist', f), 'utf8').includes('data-missing'));
+  if (gaps.length) fail(`Not deploying: missing facts in ${gaps.join(', ')}. Fill in \`legal\` in src/config.ts.`);
+}
+const secrets = await loadSecrets();
 const wrangler = args.length ? args : ['pages', 'deploy', 'dist', '--project-name', 'amplytx-website', '--branch', 'main', '--commit-dirty=true'];
 const r = spawnSync('npx', ['wrangler', ...wrangler], {
   stdio: 'inherit',
