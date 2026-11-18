@@ -2,7 +2,7 @@
 // Zoho and portal URLs are placeholders until the owner supplies the real ones.
 export const site = {
   company: 'Amplytx',
-  product: 'Amplyx CC Studio',
+  product: 'Amplytx CC Studio',
   tagline: 'Live contact centre wallboards and reports for FortiVoice, on a box in your own network.',
   url: 'https://amplytx.com',
   portalUrl: 'https://portal.amplytx.com',
