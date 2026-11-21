@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://amplytx.com/sitemap-index.xml

@@ -1,0 +1,21 @@
+---
+import Article from '../../layouts/Article.astro';
+import { articles } from '../../data/articles';
+const a = articles[1];
+---
+<Article {...a}>
+  <p>A wallboard works when the people looking at it know what to do about what they see. These rules keep it that way.</p>
+  <h2>1. Show few numbers, large</h2>
+  <p>Three to six numbers readable from across the room beat twenty that need squinting. Calls waiting, longest wait, agents available and service level are a solid start.</p>
+  <h2>2. Use colour for decisions</h2>
+  <p>Green, amber and red should mean "fine", "watch" and "act". Agree the thresholds with the team and keep them consistent.</p>
+  <h2>3. Make the floor's number the supervisor's number</h2>
+  <p>Agents and supervisors should see the same figures. If the board disagrees with the report, nobody trusts either.</p>
+  <h2>4. Keep it live</h2>
+  <p>A board that updates as calls happen gets looked at. A board that is a few minutes old does not.</p>
+  <h2>5. Separate the floor view from the manager view</h2>
+  <p>The floor needs a simple board. Managers need detail by queue and agent. Give each their own screen.</p>
+  <h2>6. Review it monthly</h2>
+  <p>If nobody acts on a number, drop it or change it.</p>
+  <p>Next: <a href="/resources/what-to-report-on-a-call-queue">what to report on for a call queue</a>.</p>
+</Article>

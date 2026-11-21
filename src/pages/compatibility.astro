@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../config';
+---
+<Base title="FortiVoice compatibility" description="Exactly which FortiVoice versions and platforms Amplytx CC Studio is tested with, and which are not yet." crumbs={[{ name: 'Compatibility', path: '/compatibility' }]}>
+  <section>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Compatibility</nav>
+    <h1>FortiVoice compatibility</h1>
+    <p class="lead">We list what we have tested and nothing else. If your system is not listed as tested, ask us before you buy.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>FortiVoice platform</th><th>Status</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>FortiVoice 7.4.x, on-premises (virtual)</td><td><span class="pill ok">Tested</span></td><td>Tested on 7.4.2.</td></tr>
+          <tr><td>FortiVoice 7.4.x, on-premises (hardware appliance)</td><td><span class="pill no">Not yet tested</span></td><td>Ask us about your model.</td></tr>
+          <tr><td>Other FortiVoice 7.x releases</td><td><span class="pill no">Not yet tested</span></td><td>Ask us about your version.</td></tr>
+          <tr><td>FortiVoice 6.4 and earlier</td><td><span class="pill no">Not yet tested</span></td><td></td></tr>
+          <tr><td>FortiVoice Cloud</td><td><span class="pill no">Not supported yet</span></td><td>Tell us if you need it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h2>The appliance</h2>
+    <p>{site.product} runs as a virtual machine on your own servers. Supported hypervisors and image formats: <span class="tbc">to be confirmed</span>.</p>
+    <h2>Browsers</h2>
+    <p>Current versions of Chrome, Edge, Firefox and Safari. Wallboards run well on a TV browser or a small PC.</p>
+    <p class="note">Fortinet, FortiVoice and FortiFone are trademarks of Fortinet, Inc. This page describes compatibility only.</p>
+  </section>
+  <CtaBand heading="Not sure about your system?" text="Tell us your FortiVoice version and model and we will tell you where it stands." />
+</Base>

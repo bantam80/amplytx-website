@@ -1,42 +1,86 @@
 ---
 import Base from '../layouts/Base.astro';
-import { site } from '../config';
+import ProductMock from '../components/ProductMock.astro';
+import DemoVideo from '../components/DemoVideo.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site, pricing } from '../config';
+import { faq } from '../data/faq';
 const features = [
-  { t: 'Live wallboard', d: 'Agents, queues and calls update in real time, on any screen in the building.' },
-  { t: 'Runs in your network', d: 'A virtual appliance beside your FortiVoice. Your call data stays on your own box.' },
-  { t: 'Ask your data', d: 'Type a question in plain words and get a chart or table back.' },
-  { t: 'Sign in your way', d: 'Microsoft or Google single sign-on, with roles you control.' },
-  { t: 'Simple licensing', d: 'One platform fee plus a small per-agent price. Volume discounts built in.' },
-  { t: 'Managed from one portal', d: 'Buy, renew, add agents and download updates at one customer portal.' },
+  { t: 'Live wallboards', d: 'Agents, queues and waiting calls on any screen in the building, updating as calls happen.' },
+  { t: 'Reports that answer real questions', d: 'Service level, abandoned calls, agent activity and queue history, ready to schedule and email.' },
+  { t: 'Ask in plain words', d: 'Type a question about your data and get a chart or table back. Optional, using your own AI key.' },
+  { t: 'Sign in with Microsoft or Google', d: 'Invite your team by email and give each person the roles they need. Passwords work too.' },
+  { t: 'Runs on your network', d: 'A virtual appliance beside your FortiVoice. Your call data stays on it.' },
+  { t: 'Simple licensing', d: 'One platform fee plus a small per-agent price, with volume discounts.' },
 ];
+const app = {
+  '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: site.product, applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Virtual appliance', description: site.tagline,
+  offers: { '@type': 'Offer', price: String(pricing.platformPerYear), priceCurrency: 'USD', description: `Platform fee per year, plus $${pricing.perAgentPerMonth} per agent per month` },
+};
 ---
-<Base>
-  <section>
-    <h1>{site.product}</h1>
-    <p class="lead">{site.tagline}</p>
-    <p>
-      <a class="btn" href="/pricing#buy">Buy or start a trial</a>
-      <a class="btn ghost" href="/contact">Talk to us</a>
-    </p>
+<Base description="Live wallboards and reports for FortiVoice. Amplytx CC Studio runs on your own network, so your call data stays with you." schema={[app]}>
+  <section class="hero">
+    <div class="split">
+      <div>
+        <p class="eyebrow">For FortiVoice contact centres</p>
+        <h1>Live wallboards and reports for FortiVoice.</h1>
+        <p class="lead">See who is on a call, who is waiting and how your queues are doing, right now. {site.product} runs on your own network, so your call data never leaves it.</p>
+        <div class="actions">
+          <a class="btn" href="/contact?topic=demo">Request a demo</a>
+          <a class="btn ghost" href="/pricing">See pricing</a>
+        </div>
+        <ul class="trust">
+          <li>Data stays on your network</li>
+          <li>Microsoft and Google sign-in</li>
+          <li>Tested with FortiVoice 7.4.x</li>
+        </ul>
+      </div>
+      <ProductMock />
+    </div>
   </section>
+
+  <div class="band">
+    <div class="wrap">
+      <h2>Why teams choose it</h2>
+      <div class="grid">
+        <div class="card"><h3>Live, not yesterday</h3><p>Wallboards that show what is happening now, for supervisors and for the floor.</p></div>
+        <div class="card"><h3>Private by design</h3><p>The appliance is yours. Amplytx sees licence and sign-in details, never your calls.</p></div>
+        <div class="card"><h3>Priced to be obvious</h3><p>From ${pricing.platformPerYear.toLocaleString()} a year plus ${pricing.perAgentPerMonth} per agent per month. No hidden modules.</p></div>
+      </div>
+    </div>
+  </div>
+
   <section id="features">
-    <h2>What you get</h2>
+    <p class="eyebrow">What you get</p>
+    <h2>Everything a FortiVoice team needs to see</h2>
     <div class="grid">
       {features.map((f) => <div class="card"><h3>{f.t}</h3><p>{f.d}</p></div>)}
     </div>
+    <p style="margin-top:22px"><a href="/product">See the full product tour →</a></p>
   </section>
-  <section id="how-it-works">
-    <h2>How it works</h2>
-    <p>{site.product} is a contact-centre wallboard and reporting product for FortiVoice phone systems. It has two parts:</p>
-    <ul>
-      <li><strong>The appliance</strong>, a virtual machine you run on your own servers beside your FortiVoice. It shows live wallboards of agents, queues and calls, produces reports, and keeps all call data inside your network.</li>
-      <li><strong>The {site.company} portal</strong> at {site.portalUrl.replace('https://', '')}, where you manage licences and enroll appliances. It also lets your staff sign in to the appliance with their Microsoft or Google work account. When they do, it receives only their name, email address and account identifier, and uses them only to sign them in.</li>
-    </ul>
-    <p>Read our <a href="/privacy">privacy policy</a> for exactly what information we collect and how it is used.</p>
-  </section>
+
+  <div class="band" id="how-it-works">
+    <div class="wrap">
+      <p class="eyebrow">How it works</p>
+      <h2>Up and running in three steps</h2>
+      <ol class="steps">
+        <li><h3>Deploy the appliance</h3><p>Run the virtual machine on your own servers, beside your FortiVoice.</p></li>
+        <li><h3>Connect your phone system</h3><p>Point it at your FortiVoice and it starts collecting call and agent data.</p></li>
+        <li><h3>Open the wallboard</h3><p>Invite your team, pick a wallboard and put it on a screen.</p></li>
+      </ol>
+      <p class="note" style="margin-top:18px">{site.product} has two parts: the appliance you run, and the {site.company} portal at {site.portalUrl.replace('https://', '')} for licences, enrollment and sign-in. See the <a href="/privacy">privacy policy</a> for exactly what each handles.</p>
+    </div>
+  </div>
+
   <section>
-    <h2>Already a customer?</h2>
-    <p>Manage licences, appliances, invoices and downloads in the customer portal.</p>
-    <p><a class="btn" href={site.zohoCustomerPortalUrl}>Open customer portal</a></p>
+    <p class="eyebrow">Product demo</p>
+    <h2>See it in action</h2>
+    <DemoVideo />
   </section>
+
+  <Faq items={[...faq]} />
+
+  <CtaBand />
 </Base>

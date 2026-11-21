@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductMock from '../components/ProductMock.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../config';
+const blocks = [
+  { t: 'Live wallboards', d: 'Show agents, queues and calls as they change. Put a wallboard on a floor display or open it at a supervisor desk.', l: ['Agent states and activity', 'Queue waiting and longest wait', 'Service level against your target'] },
+  { t: 'Reports', d: 'Historical reports for queues, agents and calls, so managers can review the day, the week and the month.', l: ['Queue and agent history', 'Scheduled reports sent by email', 'Reports stay on your appliance'] },
+  { t: 'Ask', d: 'Type a question in plain words and get a chart or table. It is optional and uses your own AI provider account.', l: ['Your key, your provider', 'Questions go straight from your appliance to the provider', 'Amplytx never receives them'] },
+  { t: 'People and access', d: 'Invite staff by email, upload a list, and give each person roles. Sign in with a password or with a Microsoft or Google work account.', l: ['Roles per person', 'Bulk invitation from a simple spreadsheet', 'Audit trail of sign-ins'] },
+];
+---
+<Base title="Product" description="Live wallboards, reports, plain-language questions and role-based access for FortiVoice, on your own network." crumbs={[{ name: 'Product', path: '/product' }]}>
+  <section>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Product</nav>
+    <div class="split">
+      <div>
+        <h1>The product, in one page</h1>
+        <p class="lead">{site.product} gives a FortiVoice team live visibility and clear reports without sending call data anywhere.</p>
+        <div class="actions"><a class="btn" href="/contact?topic=demo">Request a demo</a><a class="btn ghost" href="/pricing">Pricing</a></div>
+      </div>
+      <ProductMock />
+    </div>
+  </section>
+  {blocks.map((b, i) => (
+    <div class={i % 2 === 0 ? 'band' : ''}>
+      <div class="wrap">
+        <h2>{b.t}</h2>
+        <p class="lead">{b.d}</p>
+        <ul>{b.l.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </div>
+  ))}
+  <section>
+    <h2>Built to keep your data yours</h2>
+    <p>The appliance runs on your servers. Read how it works on the <a href="/security">security page</a>, or check what we have tested on the <a href="/compatibility">compatibility page</a>.</p>
+  </section>
+  <CtaBand />
+</Base>

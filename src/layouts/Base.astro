@@ -1,8 +1,32 @@
 ---
-import { site } from '../config';
-interface Props { title?: string; description?: string }
-const { title, description = site.tagline } = Astro.props;
-const full = title ? `${title} | ${site.product}` : `${site.product} by ${site.company}`;
+import '../styles/global.css';
+import { site, placeholders } from '../config';
+interface Crumb { name: string; path: string }
+interface Props { title?: string; description?: string; crumbs?: Crumb[]; schema?: object[]; noindex?: boolean }
+const { title, description = site.tagline, crumbs = [], schema = [], noindex = false } = Astro.props;
+const full = title ? `${title} | ${site.product}` : `${site.product}: live wallboards and reports for FortiVoice`;
+const path = Astro.url.pathname;
+const canonical = new URL(path, site.url).href.replace(/\/$/, '') || site.url;
+const canon = path === '/' ? `${site.url}/` : canonical;
+const og = new URL('/og-image.png', site.url).href;
+const nav = [
+  ['/product', 'Product'],
+  ['/pricing', 'Pricing'],
+  ['/compatibility', 'Compatibility'],
+  ['/partners', 'Partners'],
+  ['/resources', 'Resources'],
+] as const;
+const graph: object[] = [
+  { '@context': 'https://schema.org', '@type': 'Organization', name: site.company, url: site.url, logo: new URL('/logo.png', site.url).href },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: site.product, url: site.url },
+  ...schema,
+];
+if (crumbs.length) {
+  graph.push({
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [{ name: 'Home', path: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.path, site.url).href })),
+  });
+}
 ---
 <!doctype html>
 <html lang="en">
@@ -11,73 +35,81 @@ const full = title ? `${title} | ${site.product}` : `${site.product} by ${site.c
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{full}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#0b1220" />
-    <link rel="canonical" href={new URL(Astro.url.pathname, site.url)} />
+    <link rel="canonical" href={canon} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.product} />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={new URL(Astro.url.pathname, site.url)} />
-    <meta property="og:image" content={new URL('/og-image.png', site.url)} />
+    <meta property="og:url" content={canon} />
+    <meta property="og:image" content={og} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content={new URL('/og-image.png', site.url)} />
+    <meta name="twitter:image" content={og} />
+    {graph.map((g) => <script type="application/ld+json" set:html={JSON.stringify(g)} />)}
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
     <header class="top">
-      <a class="brand" href="/" aria-label={`${site.company} home`}>
-        <img src="/logo-96.png" alt="" width="36" height="36" />
-        <span>{site.company}</span>
-      </a>
-      <nav aria-label="Main">
-        <a href="/#features">Features</a>
-        <a href="/pricing">Pricing</a>
-        <a href="/contact">Contact</a>
-        <a class="btn ghost" href={site.zohoCustomerPortalUrl}>Customer sign in</a>
-        <a class="btn" href="/pricing#buy">Buy</a>
-      </nav>
+      <div class="top-in">
+        <a class="brand" href="/" aria-label={`${site.company} home`}>
+          <img src="/logo-96.png" alt="" width="36" height="36" />
+          <span>{site.company}</span>
+        </a>
+        <nav aria-label="Main">
+          {nav.map(([href, label]) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+          <a href={site.zohoCustomerPortalUrl}>Customer sign in</a>
+          <a class="btn sm" href="/contact?topic=demo">Request a demo</a>
+        </nav>
+      </div>
     </header>
-    <main><slot /></main>
+    <main id="main"><slot /></main>
     <footer>
-      <p>&copy; {new Date().getFullYear()} {site.company}. {site.product} is a trademark of {site.company}.</p>
-      <p><a href="/privacy">Privacy policy</a> · <a href="/terms">Terms</a> · <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></p>
+      <div class="foot">
+        <div>
+          <a class="brand" href="/"><img src="/logo-96.png" alt="" width="32" height="32" /><span>{site.company}</span></a>
+          <p class="note" style="margin-top:12px">{site.tagline}</p>
+          {placeholders.partnerBadgeUrl
+            ? <img src={placeholders.partnerBadgeUrl} alt="Fortinet partner" height="44" />
+            : <p class="note">{placeholders.partnerStatement}</p>}
+        </div>
+        <div>
+          <h2>Product</h2>
+          <ul>
+            <li><a href="/product">Overview</a></li>
+            <li><a href="/fortivoice-wallboard">FortiVoice wallboard</a></li>
+            <li><a href="/fortivoice-call-center-reporting">Call centre reporting</a></li>
+            <li><a href="/pricing">Pricing</a></li>
+            <li><a href="/compatibility">Compatibility</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Company</h2>
+          <ul>
+            <li><a href="/partners">Partners</a></li>
+            <li><a href="/security">Security</a></li>
+            <li><a href="/resources">Resources</a></li>
+            <li><a href="/contact">Contact</a></li>
+            <li><a href={site.zohoCustomerPortalUrl}>Customer sign in</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Legal</h2>
+          <ul>
+            <li><a href="/privacy">Privacy policy</a></li>
+            <li><a href="/terms">Terms</a></li>
+            <li><a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="legal">&copy; {new Date().getFullYear()} {site.company}. {site.product} is a trademark of {site.company}. Fortinet, FortiVoice and FortiFone are trademarks of Fortinet, Inc.</p>
     </footer>
   </body>
 </html>
-
-<style is:global>
-  :root {
-    --bg: #ffffff; --fg: #14202e; --muted: #5a6877; --line: #dde3ea;
-    --brand: #0b5fff; --brand-fg: #ffffff; --soft: #f3f6fa;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #0c1118; --fg: #e8eef5; --muted: #9aa8b8; --line: #243040; --brand: #5b9bff; --brand-fg: #08101c; --soft: #131b26; }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  a { color: var(--brand); }
-  .top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 24px; border-bottom: 1px solid var(--line); }
-  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.25rem; color: var(--fg); text-decoration: none; }
-  .brand img { display: block; }
-  nav { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
-  nav a:not(.btn) { color: var(--fg); text-decoration: none; }
-  .btn { display: inline-block; background: var(--brand); color: var(--brand-fg); padding: 9px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; border: 1px solid var(--brand); cursor: pointer; font: inherit; font-weight: 600; }
-  .btn.ghost { background: transparent; color: var(--brand); }
-  main > section, .wrap { max-width: 1040px; margin: 0 auto; padding: 56px 24px; }
-  h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; margin: 0 0 16px; }
-  h2 { font-size: 1.7rem; margin: 0 0 16px; }
-  .lead { font-size: 1.2rem; color: var(--muted); max-width: 640px; }
-  .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-  .card { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
-  .card h3 { margin: 0 0 8px; }
-  footer { border-top: 1px solid var(--line); padding: 24px; text-align: center; color: var(--muted); font-size: .9rem; }
-  label { display: block; margin: 14px 0 4px; font-weight: 600; }
-  input, textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; }
-  .hp { position: absolute; left: -9999px; }
-</style>

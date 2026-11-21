@@ -1,0 +1,15 @@
+---
+import { placeholders } from '../config';
+interface Props { heading?: string; text?: string }
+const { heading = 'See it on your own FortiVoice', text = 'Tell us about your phone system and we will show you a live wallboard and the reports you would get.' } = Astro.props;
+---
+<div class="band">
+  <div class="wrap cta">
+    <h2>{heading}</h2>
+    <p class="lead" style="margin-inline:auto">{text}</p>
+    <div class="actions" style="justify-content:center">
+      <a class="btn" href="/contact?topic=demo">Request a demo</a>
+      <a class="btn ghost" href="/pricing">{placeholders.trialAvailable ? 'Start a trial' : 'See pricing'}</a>
+    </div>
+  </div>
+</div>

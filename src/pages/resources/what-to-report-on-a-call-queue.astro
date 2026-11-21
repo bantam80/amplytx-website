@@ -1,0 +1,30 @@
+---
+import Article from '../../layouts/Article.astro';
+import { articles } from '../../data/articles';
+const a = articles[2];
+---
+<Article {...a}>
+  <p>If you own a call queue, here is a simple reporting rhythm that keeps you ahead of problems.</p>
+  <h2>Every day</h2>
+  <ul>
+    <li>Calls offered, answered and abandoned</li>
+    <li>Service level against your target</li>
+    <li>Longest wait of the day</li>
+    <li>Agents logged in against what you planned</li>
+  </ul>
+  <h2>Every week</h2>
+  <ul>
+    <li>Volume by hour and weekday, to check staffing patterns</li>
+    <li>Abandon rate trend</li>
+    <li>Average handle time by agent, to spot coaching needs</li>
+  </ul>
+  <h2>Every month</h2>
+  <ul>
+    <li>Service level and abandon rate trend against the previous months</li>
+    <li>Busiest hours and days, for next month's schedule</li>
+    <li>Anything that changed: a new number, a new queue, a new campaign</li>
+  </ul>
+  <h2>Share it</h2>
+  <p>Schedule the daily and weekly reports so they arrive without anyone asking. Keep the monthly one for a short review meeting.</p>
+  <p>Definitions for each number are in <a href="/resources/contact-center-kpis-explained">contact-centre KPIs explained</a>.</p>
+</Article>

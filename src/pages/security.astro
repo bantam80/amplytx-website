@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../config';
+---
+<Base title="Security and privacy" description="Your call data stays on your own appliance. Here is what stays with you, what Amplytx sees, and how sign-in works." crumbs={[{ name: 'Security', path: '/security' }]}>
+  <section class="prose">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Security</nav>
+    <h1>Security and privacy</h1>
+    <p class="lead">The simplest way to protect call data is to keep it on your own network. That is how {site.product} is built.</p>
+    <h2>What stays on your appliance</h2>
+    <ul>
+      <li>Call records, agent activity and queue statistics</li>
+      <li>Wallboards, reports and scheduled report contents</li>
+      <li>Questions you type into Ask</li>
+      <li>User passwords and your phone-system, directory and mail credentials</li>
+    </ul>
+    <h2>What Amplytx sees</h2>
+    <ul>
+      <li>Account, billing and licence details</li>
+      <li>Appliance status: a random name, software version, up or down</li>
+      <li>Sign-in details when you use Microsoft or Google: name, email and an account identifier</li>
+    </ul>
+    <p>Our <a href="/privacy">privacy policy</a> lists every item, why we need it and how long we keep it.</p>
+    <h2>Sign-in</h2>
+    <p>Staff sign in with a password or with a Microsoft or Google work account. From Google we ask only for basic profile information. We never request access to mail, files or calendars.</p>
+    <h2>Ask and AI providers</h2>
+    <p>Ask is optional. If you use it, your appliance talks directly to the AI provider you picked, with your own key and your own agreement. Amplytx is not in the middle.</p>
+    <h2>Website</h2>
+    <p>This website uses no advertising cookies and no trackers.</p>
+    <div class="actions"><a class="btn ghost" href="/contact?topic=security">Ask a security question</a></div>
+  </section>
+  <CtaBand />
+</Base>

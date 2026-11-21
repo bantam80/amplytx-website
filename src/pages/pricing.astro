@@ -1,30 +1,55 @@
 ---
 import Base from '../layouts/Base.astro';
-import { site, pricing } from '../config';
+import Faq from '../components/Faq.astro';
+import { site, pricing, placeholders } from '../config';
+import { faq } from '../data/faq';
+const items = faq.filter((f) => /priced|AI account|Which FortiVoice/.test(f.q));
+const offer = {
+  '@context': 'https://schema.org', '@type': 'Product', name: site.product, description: site.tagline,
+  offers: { '@type': 'Offer', price: String(pricing.platformPerYear), priceCurrency: 'USD', url: `${site.url}/pricing` },
+};
 ---
-<Base title="Pricing" description="One platform fee plus a per-agent price, billed yearly.">
+<Base title="Pricing" description="$2,500 a year for the platform plus $3 per agent per month, billed yearly, with volume discounts up to 20%." crumbs={[{ name: 'Pricing', path: '/pricing' }]} schema={[offer]}>
   <section>
-    <h1>Pricing</h1>
-    <p class="lead">${pricing.platformPerYear.toLocaleString()} per year for the platform, plus ${pricing.perAgentPerMonth} per agent per month, billed yearly.
-      Volume discount: {pricing.discountPer25Agents * 100}% off for every 25 agents, up to {pricing.maxDiscount * 100}%.</p>
-
-    <div class="card" style="max-width:480px">
-      <h3>Estimate</h3>
-      <label for="agents">Number of agents</label>
-      <input id="agents" type="number" min="1" max="5000" value="50"
-        data-platform={pricing.platformPerYear} data-agent={pricing.perAgentPerMonth}
-        data-step={pricing.discountPer25Agents} data-max={pricing.maxDiscount} />
-      <p id="est" aria-live="polite">Enter a number of agents.</p>
-      <p><small>Estimate before tax. Final price and tax are shown at checkout.</small></p>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Pricing</nav>
+    <h1>Simple pricing</h1>
+    <p class="lead">${pricing.platformPerYear.toLocaleString()} per year for the platform, plus ${pricing.perAgentPerMonth} per agent per month, billed yearly. Volume discount: {pricing.discountPer25Agents * 100}% off for every 25 agents, up to {pricing.maxDiscount * 100}%.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>Estimate your price</h3>
+        <label for="agents">Number of agents</label>
+        <input id="agents" type="number" min="1" max="5000" value="50"
+          data-platform={pricing.platformPerYear} data-agent={pricing.perAgentPerMonth}
+          data-step={pricing.discountPer25Agents} data-max={pricing.maxDiscount} />
+        <p id="est" aria-live="polite" style="margin-top:12px;font-size:1.2rem;font-weight:700">Enter a number of agents.</p>
+        <p class="note">Estimate before tax. Final price and tax are shown at checkout.</p>
+      </div>
+      <div class="card">
+        <h3>Everything included</h3>
+        <ul>
+          <li>Live wallboards and reports</li>
+          <li>Ask (bring your own AI key)</li>
+          <li>Microsoft and Google sign-in</li>
+          <li>Portal for licences and updates</li>
+        </ul>
+      </div>
     </div>
   </section>
 
-  <section id="buy">
-    <h2>Buy</h2>
-    <p>Checkout, invoices and card payments are handled securely by our billing system. After payment your licence and enrollment code arrive by email.</p>
-    <p><a class="btn" href={site.zohoCheckoutUrl}>Continue to secure checkout</a>
-       <a class="btn ghost" href="/contact">Need a quote or a trial?</a></p>
-  </section>
+  <div class="band" id="buy">
+    <div class="wrap">
+      <h2>Buy</h2>
+      <p>Checkout, invoices and card payments are handled securely by our billing system. After payment your licence and enrollment code arrive by email.</p>
+      <div class="actions">
+        <a class="btn" href={site.zohoCheckoutUrl}>Continue to secure checkout</a>
+        <a class="btn ghost" href="/contact?topic=quote">Ask for a quote</a>
+        {placeholders.trialAvailable && <a class="btn ghost" href="/contact?topic=trial">Start a trial</a>}
+      </div>
+      {!placeholders.trialAvailable && <p class="note" style="margin-top:14px">Want to try it first? <a href="/contact?topic=trial">Ask about a trial</a>.</p>}
+    </div>
+  </div>
+
+  <Faq items={[...items]} heading="Pricing questions" />
 
   <script>
     const el = document.getElementById('agents') as HTMLInputElement;

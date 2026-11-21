@@ -1,12 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
 const sent = Astro.url.searchParams.get('sent') === '1';
+const topics = [
+  ['demo', 'Request a demo'], ['quote', 'Pricing or a quote'], ['trial', 'Ask about a trial'],
+  ['partner', 'Partner programme'], ['security', 'Security question'], ['support', 'Support'], ['other', 'Something else'],
+];
 ---
-<Base title="Contact" description="Ask for a quote, a trial or a demo.">
+<Base title="Contact" description="Request a demo, ask for a quote, or join the partner programme." crumbs={[{ name: 'Contact', path: '/contact' }]}>
   <section>
-    <h1>Contact us</h1>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Contact</nav>
+    <h1>Talk to us</h1>
+    <p class="lead">Tell us about your FortiVoice and what you want to see. We reply by email.</p>
     {sent && <p class="card" role="status">Thanks. We have your message and will reply soon.</p>}
-    <form method="post" action="/api/contact" style="max-width:520px">
+    <form method="post" action="/api/contact" style="max-width:560px">
+      <label for="topic">What is this about?</label>
+      <select id="topic" name="topic">
+        {topics.map(([v, l]) => <option value={v}>{l}</option>)}
+      </select>
       <label for="name">Name</label>
       <input id="name" name="name" required maxlength="120" autocomplete="name" />
       <label for="email">Work email</label>
@@ -16,7 +26,13 @@ const sent = Astro.url.searchParams.get('sent') === '1';
       <label for="message">How can we help?</label>
       <textarea id="message" name="message" rows="5" required maxlength="4000"></textarea>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <p class="note" style="margin-top:12px">We use what you send only to reply. See the <a href="/privacy">privacy policy</a>.</p>
       <p><button class="btn" type="submit">Send</button></p>
     </form>
   </section>
+  <script>
+    const t = new URLSearchParams(location.search).get('topic');
+    const sel = document.getElementById('topic') as HTMLSelectElement | null;
+    if (t && sel && [...sel.options].some((o) => o.value === t)) sel.value = t;
+  </script>
 </Base>

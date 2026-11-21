@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import { articles } from '../../data/articles';
+---
+<Base title="Resources" description="Plain-language guides to contact-centre metrics, wallboards and reporting for FortiVoice teams." crumbs={[{ name: 'Resources', path: '/resources' }]}>
+  <section>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Resources</nav>
+    <h1>Resources</h1>
+    <p class="lead">Short, practical guides for people who run FortiVoice contact centres.</p>
+    <div class="grid">
+      {articles.map((a) => (
+        <a class="card" href={`/resources/${a.slug}`} style="text-decoration:none;color:inherit">
+          <h3>{a.title}</h3>
+          <p>{a.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductMock from '../components/ProductMock.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../config';
+const items = [
+  { q: 'What is a FortiVoice wallboard?', a: 'A wallboard is a screen that shows live contact-centre numbers, such as calls waiting, the longest wait and which agents are available. Amplytx CC Studio provides wallboards for FortiVoice phone systems.' },
+  { q: 'Does it need extra hardware?', a: 'No hardware is needed beyond a screen to display the wallboard. The software runs as a virtual machine on your own servers.' },
+  { q: 'Can supervisors and agents see different things?', a: 'Access is role based. An administrator decides who can see which wallboards and reports.' },
+];
+---
+<Base title="FortiVoice wallboard" description="A live wallboard for FortiVoice: agents, queues and waiting calls on any screen, running on your own network." crumbs={[{ name: 'FortiVoice wallboard', path: '/fortivoice-wallboard' }]} schema={[]}>
+  <section>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / FortiVoice wallboard</nav>
+    <div class="split">
+      <div>
+        <h1>A live wallboard for FortiVoice</h1>
+        <p class="lead">Put your queues and agents on a screen where everyone can see them. {site.product} shows what is happening on your FortiVoice now.</p>
+        <div class="actions"><a class="btn" href="/contact?topic=demo">Request a demo</a></div>
+      </div>
+      <ProductMock />
+    </div>
+  </section>
+  <div class="band"><div class="wrap">
+    <h2>What a good wallboard shows</h2>
+    <div class="grid">
+      <div class="card"><h3>Calls waiting</h3><p>How many callers are in the queue and how long the longest has waited.</p></div>
+      <div class="card"><h3>Agent availability</h3><p>Who is available, on a call or away, so you can staff the floor in the moment.</p></div>
+      <div class="card"><h3>Service level</h3><p>The share of calls answered within your target, as it moves through the day.</p></div>
+    </div>
+    <p style="margin-top:20px">New to the metrics? Read <a href="/resources/contact-center-kpis-explained">contact-centre KPIs explained</a>.</p>
+  </div></div>
+  <section>
+    <h2>Runs on your network</h2>
+    <p>The wallboard is served by an appliance on your own network. Your call data is not sent to Amplytx. See <a href="/security">security</a> and <a href="/compatibility">compatibility</a>.</p>
+  </section>
+  <Faq items={items} />
+  <CtaBand />
+</Base>

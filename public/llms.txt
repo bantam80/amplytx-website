@@ -1,0 +1,14 @@
+# Amplytx CC Studio
+
+> Live wallboards and reports for FortiVoice phone systems. A virtual appliance that runs on the customer's own network; call data stays there. Made by Amplytx.
+
+## Key pages
+- [Product](https://amplytx.com/product): wallboards, reports, Ask (plain-language questions), sign-in and roles
+- [FortiVoice wallboard](https://amplytx.com/fortivoice-wallboard): live queue and agent display
+- [Call centre reporting](https://amplytx.com/fortivoice-call-center-reporting): queue, agent and call reports
+- [Compatibility](https://amplytx.com/compatibility): exactly which FortiVoice versions are tested
+- [Pricing](https://amplytx.com/pricing): $2,500 per year platform fee plus $3 per agent per month, billed yearly; volume discount of 1% per 25 agents up to 20%
+- [Security](https://amplytx.com/security): what stays on the appliance and what Amplytx sees
+- [Partners](https://amplytx.com/partners): resellers and managed service providers
+- [Resources](https://amplytx.com/resources): guides to contact-centre metrics and wallboards
+- [Privacy policy](https://amplytx.com/privacy)

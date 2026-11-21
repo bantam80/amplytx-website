@@ -30,3 +30,13 @@ export const legal = {
   securityLogRetentionDays: 90, // approved with the policy text 2026-11-18
   requestResponseDays: 30, // approved with the policy text 2026-11-18
 };
+
+// Placeholders the owner will fill in after the redesign is published. Empty means "show the
+// friendly coming-soon version"; nothing here blocks a deploy.
+export const placeholders = {
+  demoVideoUrl: '', // YouTube/Vimeo embed URL or an MP4 in /public
+  partnerBadgeUrl: '', // Fortinet partner badge image (owner has the right to use it), e.g. '/fortinet-partner.png'
+  partnerStatement: 'Amplytx is a Fortinet partner.',
+  screenshots: [] as string[], // real wallboard screenshots from the lab appliance, e.g. '/shots/wallboard.png'
+  trialAvailable: false, // switch to true once a trial exists
+};

@@ -1,0 +1,31 @@
+---
+// Illustrative wallboard drawn in HTML and CSS. Replaced by a real lab screenshot when
+// placeholders.screenshots in src/config.ts has one. The numbers are sample data and say so.
+import { placeholders } from '../config';
+const shot = placeholders.screenshots[0];
+---
+{shot ? (
+  <img src={shot} alt="Amplytx CC Studio live wallboard" width="1200" height="750" loading="eager" />
+) : (
+  <figure class="mock" style="margin:0">
+    <div class="mock-bar"><i></i><i></i><i></i><span>Live wallboard · Support queue</span></div>
+    <div class="mock-body">
+      <div class="tiles">
+        <div class="tile"><small>Waiting</small><b>3</b></div>
+        <div class="tile warn"><small>Longest wait</small><b>1:42</b></div>
+        <div class="tile good"><small>Available</small><b>7</b></div>
+        <div class="tile good"><small>Service level</small><b>91%</b></div>
+      </div>
+      <table class="rows" aria-label="Sample agents">
+        <thead><tr><th>Agent</th><th>State</th><th>Calls today</th></tr></thead>
+        <tbody>
+          <tr><td>Agent A</td><td><span class="dot g"></span>Available</td><td>24</td></tr>
+          <tr><td>Agent B</td><td><span class="dot o"></span>On a call</td><td>31</td></tr>
+          <tr><td>Agent C</td><td><span class="dot o"></span>On a call</td><td>19</td></tr>
+          <tr><td>Agent D</td><td><span class="dot r"></span>Break</td><td>12</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figcaption class="mock-note">Illustration with sample data.</figcaption>
+  </figure>
+)}

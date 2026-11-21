@@ -1,0 +1,23 @@
+---
+import Article from '../../layouts/Article.astro';
+import { articles } from '../../data/articles';
+const a = articles[0];
+---
+<Article {...a}>
+  <p>Contact-centre reporting is full of acronyms. Here are the ones that matter, what they measure and how to read them.</p>
+  <h2>Service level</h2>
+  <p>The percentage of calls answered within a target time. "80/20" means 80% of calls answered within 20 seconds. Pick a target that suits your business and track it through the day, not just at the end of it.</p>
+  <h2>Abandon rate</h2>
+  <p>The percentage of callers who hang up before an agent answers. Very short abandons are often wrong numbers; longer waits that end in a hang-up are lost customers. Look at both.</p>
+  <h2>Average speed of answer (ASA)</h2>
+  <p>The average time callers wait before an agent picks up. Averages hide long waits, so read it next to the longest wait.</p>
+  <h2>Longest wait</h2>
+  <p>How long the caller who has waited longest has been in the queue. It is the number supervisors react to first.</p>
+  <h2>Average handle time (AHT)</h2>
+  <p>The average time an agent spends on a call, including any after-call work. Rising handle time often means a training need or a product problem.</p>
+  <h2>Occupancy</h2>
+  <p>The share of logged-in time an agent spends handling calls. Very high occupancy for long periods leads to burnout; very low means too many people for the volume.</p>
+  <h2>Call volume</h2>
+  <p>How many calls arrive, by queue, hour and day. It is the basis for staffing.</p>
+  <p>Next: <a href="/resources/how-to-build-a-wallboard">how to build a wallboard people actually watch</a>.</p>
+</Article>

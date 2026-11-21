@@ -7,7 +7,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const form = await request.formData();
   if (String(form.get('website') ?? '') !== '') return Response.redirect(new URL('/contact?sent=1', request.url), 303); // honeypot
   const clip = (k: string, n: number) => String(form.get(k) ?? '').trim().slice(0, n);
-  const lead = { name: clip('name', 120), email: clip('email', 200), company: clip('company', 200), message: clip('message', 4000) };
+  const topic = clip('topic', 20);
+  const lead = { topic, name: clip('name', 120), email: clip('email', 200), company: clip('company', 200), message: clip('message', 4000) };
   if (!lead.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(lead.email) || !lead.message) {
     return new Response('Please go back and fill in name, a valid email and a message.', { status: 400 });
   }
