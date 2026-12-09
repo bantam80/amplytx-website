@@ -1,8 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
+import { placeholders, pricing } from '../config';
 const sent = Astro.url.searchParams.get('sent') === '1';
 const topics = [
-  ['demo', 'Request a demo'], ['quote', 'Pricing or a quote'], ['trial', 'Ask about a trial'],
+  ['demo', 'Request a demo'], ['quote', 'Pricing or a quote'], ['trial', placeholders.trialAvailable ? `Request a ${pricing.trialDays}-day trial` : 'Ask about a trial'],
   ['partner', 'Partner programme'], ['security', 'Security question'], ['support', 'Support'], ['other', 'Something else'],
 ];
 ---

@@ -109,6 +109,18 @@ main > section, .wrap { max-width: var(--max); margin: 0 auto; padding: 64px 24p
 label { display: block; margin: 14px 0 4px; font-weight: 600; }
 input, textarea, select { width: 100%; padding: 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); font: inherit; }
 .hp { position: absolute; left: -9999px; }
+input[type="checkbox"], input[type="radio"] { width: auto; margin: 0 10px 0 0; accent-color: var(--orange); }
+label.choice { display: flex; align-items: center; font-weight: 400; margin: 10px 0; }
+fieldset { border: 0; padding: 0; margin: 14px 0 0; min-width: 0; }
+legend { font-weight: 600; padding: 0; }
+
+/* price estimate */
+table.est { width: 100%; border-collapse: collapse; margin: 18px 0 10px; }
+table.est th, table.est td { padding: 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.est th { text-align: left; font-weight: 400; color: var(--muted); padding-right: 12px; }
+table.est td { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.est tr.sum th, table.est tr.sum td { color: var(--fg); font-weight: 700; font-size: 1.15rem; border-bottom: 0; }
+.btn.disabled { opacity: .5; cursor: not-allowed; }
 
 /* tables and prose (privacy, terms, articles, compatibility) */
 .prose { max-width: 780px; }

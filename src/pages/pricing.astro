@@ -1,28 +1,53 @@
 ---
 import Base from '../layouts/Base.astro';
 import Faq from '../components/Faq.astro';
-import { site, pricing, placeholders } from '../config';
+import { site, pricing, placeholders, zohoCheckout } from '../config';
 import { faq } from '../data/faq';
-const items = faq.filter((f) => /priced|AI account|Which FortiVoice/.test(f.q));
+import { yearlyQuote, dollars, checkoutUrl, MAX_AGENTS } from '../lib/pricing.js';
+const items = faq.filter((f) => /priced|AI account|Which FortiVoice|tax|standby|agents during/.test(f.q));
 const offer = {
   '@context': 'https://schema.org', '@type': 'Product', name: site.product, description: site.tagline,
   offers: { '@type': 'Offer', price: String(pricing.platformPerYear), priceCurrency: 'USD', url: `${site.url}/pricing` },
 };
+// The page works without JavaScript: these are the figures and Buy link for the default count.
+const startAgents = 50;
+const q = yearlyQuote({ agents: startAgents });
+const buyHref = checkoutUrl(zohoCheckout, { agents: startAgents });
+const trialLabel = placeholders.trialAvailable ? `Request a ${pricing.trialDays}-day trial` : 'Ask about a trial';
 ---
 <Base title="Pricing" description="$2,500 a year for the platform plus $3 per agent per month, billed yearly, with volume discounts up to 20%." crumbs={[{ name: 'Pricing', path: '/pricing' }]} schema={[offer]}>
   <section>
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Pricing</nav>
     <h1>Simple pricing</h1>
-    <p class="lead">${pricing.platformPerYear.toLocaleString()} per year for the platform, plus ${pricing.perAgentPerMonth} per agent per month, billed yearly. Volume discount: {pricing.discountPer25Agents * 100}% off for every 25 agents, up to {pricing.maxDiscount * 100}%.</p>
+    <p class="lead">One plan with every feature: ${pricing.platformPerYear.toLocaleString('en-US')} per year for the platform, plus ${pricing.perAgentPerMonth} per agent per month, billed together once a year. Volume discount: {pricing.discountPer25Agents * 100}% off every agent seat for each full 25 agents, up to {pricing.maxDiscount * 100}% from {pricing.maxDiscountFromAgents} agents.</p>
     <div class="grid">
-      <div class="card">
-        <h3>Estimate your price</h3>
+      <div class="card" id="buy">
+        <h3>Your yearly price</h3>
         <label for="agents">Number of agents</label>
-        <input id="agents" type="number" min="1" max="5000" value="50"
-          data-platform={pricing.platformPerYear} data-agent={pricing.perAgentPerMonth}
-          data-step={pricing.discountPer25Agents} data-max={pricing.maxDiscount} />
-        <p id="est" aria-live="polite" style="margin-top:12px;font-size:1.2rem;font-weight:700">Enter a number of agents.</p>
-        <p class="note">Estimate before tax. Final price and tax are shown at checkout.</p>
+        <input id="agents" type="number" inputmode="numeric" min="1" max={MAX_AGENTS} step="1" value={startAgents} />
+        <label class="choice"><input id="standby" type="checkbox" /> Add a standby appliance (billed at the same yearly price again)</label>
+        <fieldset>
+          <legend>Is your organisation tax exempt?</legend>
+          <label class="choice"><input type="radio" name="exempt" value="no" checked /> No</label>
+          <label class="choice"><input type="radio" name="exempt" value="yes" /> Yes</label>
+        </fieldset>
+        <p id="exempt-note" class="note" hidden>You will be asked for your tax exemption details at checkout. No sales tax is charged once they are accepted.</p>
+
+        <table class="est" aria-live="polite">
+          <tbody>
+            <tr><th scope="row">Platform fee</th><td id="est-platform">{dollars(q.platformFeeCents)}</td></tr>
+            <tr><th scope="row" id="est-seats-label">{q.agents} agents at {dollars(q.seatYearlyRateCents)} a year ({q.volumePercent}% volume discount)</th><td id="est-seats">{dollars(q.seatsCents)}</td></tr>
+            <tr id="est-standby-row" hidden><th scope="row">Standby appliance</th><td id="est-standby">$0.00</td></tr>
+            <tr class="sum"><th scope="row">Total per year, before tax</th><td id="est-total">{dollars(q.subtotalCents)}</td></tr>
+          </tbody>
+        </table>
+        <p id="est-error" class="note" role="alert" hidden>Enter a whole number of agents from 1 to {MAX_AGENTS.toLocaleString('en-US')}.</p>
+        <p class="note">Plus Georgia sales tax for customers in Georgia, unless tax exempt. Tax is worked out at checkout.</p>
+        <div class="actions">
+          <a class="btn" id="buy-now" href={buyHref} data-checkout={JSON.stringify(zohoCheckout)}>Buy now</a>
+          <a class="btn ghost" href="/contact?topic=trial">{trialLabel}</a>
+        </div>
+        <p class="note" style="margin-top:12px">Checkout and card payment happen on our billing provider's secure page (Zoho Billing). Need a quote or to pay by invoice? <a href="/contact?topic=quote">Ask for a quote</a>.</p>
       </div>
       <div class="card">
         <h3>Everything included</h3>
@@ -30,39 +55,76 @@ const offer = {
           <li>Live wallboards and reports</li>
           <li>Ask (bring your own AI key)</li>
           <li>Microsoft and Google sign-in</li>
-          <li>Portal for licences and updates</li>
+          <li>Encrypted backup and updates</li>
+        </ul>
+        <h3 style="margin-top:22px">How billing works</h3>
+        <ul>
+          <li>One yearly invoice for the platform fee and every agent seat.</li>
+          <li>Agents added during the year are charged only up to your renewal date.</li>
+          <li>Invoices, card details and renewal are in the <a href={site.zohoCustomerPortalUrl}>customer billing portal</a>.</li>
+          <li>If you do not auto-renew, the appliance shows a reminder in the last 30 days. There is no grace period after the renewal date.</li>
         </ul>
       </div>
     </div>
   </section>
 
-  <div class="band" id="buy">
+  <div class="band">
     <div class="wrap">
-      <h2>Buy</h2>
-      <p>Checkout, invoices and card payments are handled securely by our billing system. After payment your licence and enrollment code arrive by email.</p>
-      <div class="actions">
-        <a class="btn" href={site.zohoCheckoutUrl}>Continue to secure checkout</a>
-        <a class="btn ghost" href="/contact?topic=quote">Ask for a quote</a>
-        {placeholders.trialAvailable && <a class="btn ghost" href="/contact?topic=trial">Start a trial</a>}
-      </div>
-      {!placeholders.trialAvailable && <p class="note" style="margin-top:14px">Want to try it first? <a href="/contact?topic=trial">Ask about a trial</a>.</p>}
+      <p class="eyebrow">After you buy</p>
+      <h2>From checkout to wallboard</h2>
+      <ol class="steps">
+        <li><h3>Pay at checkout</h3><p>Pay by card on the secure checkout page. Your invoice is emailed to you.</p></li>
+        <li><h3>Get your registration code</h3><p>Within minutes, an email from {site.registrationEmailFrom} brings your registration code.</p></li>
+        <li><h3>Download and import</h3><p>Download the appliance and import it into your virtual machine host, beside your FortiVoice.</p></li>
+        <li><h3>Enter the code</h3><p>Open the appliance in your browser at its address on your network, go to the licence page and enter the code.</p></li>
+      </ol>
     </div>
   </div>
+
+  <section>
+    <h2>Try it first</h2>
+    <p class="lead">We set up {placeholders.trialAvailable ? `${pricing.trialDays}-day trials` : 'trials'} ourselves. Tell us about your FortiVoice and we will send you everything you need.</p>
+    <div class="actions">
+      <a class="btn" href="/contact?topic=trial">{trialLabel}</a>
+      <a class="btn ghost" href="/contact?topic=demo">Request a demo</a>
+    </div>
+  </section>
 
   <Faq items={[...items]} heading="Pricing questions" />
 
   <script>
-    const el = document.getElementById('agents') as HTMLInputElement;
-    const out = document.getElementById('est')!;
-    const money = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
+    import { yearlyQuote, dollars, checkoutUrl, MAX_AGENTS } from '../lib/pricing.js';
+    const $ = (id: string) => document.getElementById(id)!;
+    const agentsEl = $('agents') as HTMLInputElement;
+    const standbyEl = $('standby') as HTMLInputElement;
+    const buy = $('buy-now') as HTMLAnchorElement;
+    const cfg = JSON.parse(buy.dataset.checkout ?? '{}');
+    const exempt = () => (document.querySelector('input[name="exempt"]:checked') as HTMLInputElement | null)?.value === 'yes';
+
+    // Only textContent and URL-encoded hrefs are written; nothing the visitor types becomes HTML.
     function update() {
-      const n = Math.floor(Number(el.value));
-      if (!(n >= 1)) { out.textContent = 'Enter a number of agents.'; return; }
-      const d = Math.min(Math.floor(n / 25) * Number(el.dataset.step), Number(el.dataset.max));
-      const agents = n * Number(el.dataset.agent) * 12 * (1 - d);
-      const total = Number(el.dataset.platform) + agents;
-      out.textContent = `${money(total)} per year (${(d * 100).toFixed(0)}% volume discount on agents).`;
+      const raw = agentsEl.value.trim();
+      const agents = /^\d+$/.test(raw) ? Number(raw) : NaN;
+      const ok = agents >= 1 && agents <= MAX_AGENTS;
+      $('est-error').hidden = ok;
+      $('exempt-note').hidden = !exempt();
+      buy.toggleAttribute('aria-disabled', !ok);
+      buy.classList.toggle('disabled', !ok);
+      if (!ok) return;
+      const q = yearlyQuote({ agents, standby: standbyEl.checked });
+      $('est-platform').textContent = dollars(q.platformFeeCents);
+      $('est-seats-label').textContent = `${q.agents.toLocaleString('en-US')} ${q.agents === 1 ? 'agent' : 'agents'} at ${dollars(q.seatYearlyRateCents)} a year (${q.volumePercent}% volume discount)`;
+      $('est-seats').textContent = dollars(q.seatsCents);
+      ($('est-standby-row') as HTMLElement).hidden = !standbyEl.checked;
+      $('est-standby').textContent = dollars(q.standbyCents);
+      $('est-total').textContent = dollars(q.subtotalCents);
+      buy.href = checkoutUrl(cfg, { agents, standby: standbyEl.checked, taxExempt: exempt() });
     }
-    el.addEventListener('input', update); update();
+    buy.addEventListener('click', (e) => {
+      if (buy.hasAttribute('aria-disabled')) { e.preventDefault(); agentsEl.focus(); }
+    });
+    $('buy').addEventListener('input', update);
+    $('buy').addEventListener('change', update);
+    update();
   </script>
 </Base>
