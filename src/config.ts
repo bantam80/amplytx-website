@@ -7,11 +7,13 @@ export const site = {
   tagline: 'Live contact centre wallboards and reports for FortiVoice, on a box in your own network.',
   url: 'https://amplytx.com',
   portalUrl: 'https://portal.amplytx.com',
-  // Zoho Billing customer portal of the LIVE organisation, where customers see invoices, change
-  // the payment method and renew. Zoho Billing > Settings > Customer Portal shows the URL; Zoho
-  // serves it on billing.zohosecure.com. REPLACE with the live org's portal name (never the Beta
-  // org's; Beta, for local tests only: https://billing.zohosecure.com/portal/amplifirebetatest).
-  zohoCustomerPortalUrl: 'https://billing.zohosecure.com/portal/REPLACE_WITH_LIVE_PORTAL_NAME',
+  // Zoho Billing customer portal of the LIVE organisation (Amplifire 665827946), where customers
+  // see invoices, change the payment method and renew. Zoho Billing > Settings > Customer Portal
+  // shows the URL. The live org serves its pages on its own domain, billing.amplifiresolutions.com
+  // (the Beta org on billing.zohosecure.com), so paste the whole URL Zoho shows. REPLACE with it,
+  // never the Beta org's (Beta, for local tests only:
+  // https://billing.zohosecure.com/portal/amplifirebetatest).
+  zohoCustomerPortalUrl: 'https://REPLACE_WITH_LIVE_CUSTOMER_PORTAL_URL',
   // Where customers download the appliance after buying: the /download page, which lists the
   // image files of `appliance.version` below. The registration email links here too
   // (CCS_APPLIANCE_DOWNLOAD_URL in the licensing service).
@@ -26,19 +28,21 @@ export const site = {
 // One appliance per order: a standby appliance is left for a later release (owner, 2026-12-13).
 // The redirect after payment is set on the Zoho PRODUCT, not in Settings > Hosted Payment Pages:
 // Product Catalog > Products > Amplytx CC Studio > Edit > Redirection URL =
-// https://amplytx.com/buy/thank-you (set in Beta 2026-12-13; the live org needs it too).
+// https://amplytx.com/buy/thank-you (set in the Beta and the live org, 2026-12-13).
 export const zohoCheckout = {
-  // The LIVE organisation's hosted payment page URL up to (not including) the plan code, ending
-  // in '/'. Open the ccs-platform plan > Share (hosted page link) and copy it; Zoho serves hosted
-  // pages on billing.zohosecure.com. REPLACE with the live org's page id, never the Beta org's.
-  // Beta (Amplifire_Beta 923871168), for local tests only:
+  // The LIVE organisation's (Amplifire 665827946) hosted payment page URL up to (not including)
+  // the plan code, ending in '/': the ccs-platform plan > Share Hosted Payment Page link. The live
+  // org serves it on its custom domain billing.amplifiresolutions.com; the domain is not fixed
+  // anywhere else, so take it from Zoho as shown. Checked 2026-12-13 without paying:
+  // ?addon_code[0]=ccs-agent-seat&addon_quantity[0]=30 shows 30 seats, $1,069.20, total $3,569.20.
+  // Never put the Beta org's page here. Beta (Amplifire_Beta 923871168), for local tests only:
   // https://billing.zohosecure.com/subscribe/c5d0d63cf5b5447dcd3a0ae3dfda8f206a2bba0f6b053217afe8ded60e8a6aa6/
-  baseUrl: 'https://billing.zohosecure.com/subscribe/REPLACE_WITH_LIVE_HOSTED_PAGE_ID/',
+  baseUrl: 'https://billing.amplifiresolutions.com/subscribe/1a61e28303fa9e85cf67082958d199e38dcfc5faa1a502c5ad482bf477cf719e/',
   // Plan and add-on codes. The licensing service maps these exact codes; do not rename them.
   planCode: 'ccs-platform',
   seatAddonCode: 'ccs-agent-seat',
   // Query parameter names the hosted page reads to preselect the seat add-on and its quantity.
-  // Checked 2026-12-13 on the Amplifire_Beta hosted page: ?addon_code[0]=ccs-agent-seat&
+  // Checked 2026-12-13 on both the Beta and the live hosted page: ?addon_code[0]=ccs-agent-seat&
   // addon_quantity[0]=30 opens checkout with 30 seats at $35.64 ($3,569.20 with the platform fee).
   seatCodeParam: 'addon_code[0]',
   seatQuantityParam: 'addon_quantity[0]',

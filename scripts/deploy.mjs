@@ -17,6 +17,11 @@ if (!args.length) {
   const unset = readdirSync('dist', { recursive: true })
     .filter((f) => f.endsWith('.html') && /REPLACE_/.test(readFileSync(join('dist', f), 'utf8')));
   if (unset.length) fail(`Not deploying: placeholder links (REPLACE_) in ${unset.join(', ')}. Fill in the REPLACE_ values in src/config.ts.`);
+  // Refuse to publish a link to the Beta Zoho organisation (Amplifire_Beta 923871168): its hosted
+  // page and customer portal are for local tests only.
+  const beta = readdirSync('dist', { recursive: true })
+    .filter((f) => f.endsWith('.html') && /c5d0d63cf5b5447dcd3a0ae3dfda8f20|amplifirebetatest/.test(readFileSync(join('dist', f), 'utf8')));
+  if (beta.length) fail(`Not deploying: Beta Zoho links in ${beta.join(', ')}. Use the live org's values in src/config.ts.`);
 }
 const secrets = await loadSecrets();
 const wrangler = args.length ? args : ['pages', 'deploy', 'dist', '--project-name', 'amplytx-website', '--branch', 'main', '--commit-dirty=true'];
