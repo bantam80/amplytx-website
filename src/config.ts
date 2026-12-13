@@ -24,7 +24,9 @@ export const site = {
 // Zoho Billing hosted checkout. The Buy button on /pricing goes to
 // baseUrl + planCode + ?<seat add-on and quantity>, built by checkoutUrl() in src/lib/pricing.js.
 // One appliance per order: a standby appliance is left for a later release (owner, 2026-12-13).
-// In Zoho, set the hosted page's redirect after payment to https://amplytx.com/buy/thank-you.
+// The redirect after payment is set on the Zoho PRODUCT, not in Settings > Hosted Payment Pages:
+// Product Catalog > Products > Amplytx CC Studio > Edit > Redirection URL =
+// https://amplytx.com/buy/thank-you (set in Beta 2026-12-13; the live org needs it too).
 export const zohoCheckout = {
   // The LIVE organisation's hosted payment page URL up to (not including) the plan code, ending
   // in '/'. Open the ccs-platform plan > Share (hosted page link) and copy it; Zoho serves hosted
