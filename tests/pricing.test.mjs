@@ -78,23 +78,18 @@ test('dollars', () => {
 
 const cfg = {
   baseUrl: 'https://billing.example.com/subscribe/abc123',
-  planCode: 'ccs-platform', seatAddonCode: 'ccs-agent-seat', standbyAddonCode: 'ccs-standby',
+  planCode: 'ccs-platform', seatAddonCode: 'ccs-agent-seat',
   seatCodeParam: 'addon_code[0]', seatQuantityParam: 'addon_quantity[0]',
-  standbyCodeParam: 'addon_code[1]', standbyQuantityParam: 'addon_quantity[1]',
 };
 
-test('checkout URL carries the plan, seats and standby', () => {
+test('checkout URL carries the plan and seats, one appliance only', () => {
   const u = new URL(checkoutUrl(cfg, { agents: 120 }));
   assert.equal(u.origin + u.pathname, 'https://billing.example.com/subscribe/abc123/ccs-platform');
   assert.equal(u.searchParams.get('addon_code[0]'), 'ccs-agent-seat');
   assert.equal(u.searchParams.get('addon_quantity[0]'), '120');
-  assert.equal(u.searchParams.has('addon_code[1]'), false);
   assert.equal([...u.searchParams.keys()].length, 2);
-
-  const s = new URL(checkoutUrl(cfg, { agents: 7, standby: true }));
-  assert.equal(s.searchParams.get('addon_code[1]'), 'ccs-standby');
-  assert.equal(s.searchParams.get('addon_quantity[1]'), '1');
-  assert.equal([...s.searchParams.keys()].length, 4);
+  // A standby flag, if a caller still passes one, adds nothing (standby is not sold yet).
+  assert.equal(checkoutUrl(cfg, /** @type {any} */ ({ agents: 7, standby: true })), checkoutUrl(cfg, { agents: 7 }));
 });
 
 test('checkout URL encodes values and refuses bad agent counts', () => {

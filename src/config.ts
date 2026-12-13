@@ -7,35 +7,55 @@ export const site = {
   tagline: 'Live contact centre wallboards and reports for FortiVoice, on a box in your own network.',
   url: 'https://amplytx.com',
   portalUrl: 'https://portal.amplytx.com',
-  // Zoho Billing customer portal, where customers see invoices, change the payment method and
-  // renew. Zoho Billing > Settings > Customer Portal shows the URL. REPLACE with it.
-  zohoCustomerPortalUrl: 'https://billing.zoho.com/portal/REPLACE_WITH_ZOHO_PORTAL_NAME',
-  // Where customers download the appliance (VM image) after buying. REPLACE with the real link.
-  applianceDownloadUrl: 'https://REPLACE_WITH_APPLIANCE_DOWNLOAD_URL/',
+  // Zoho Billing customer portal of the LIVE organisation, where customers see invoices, change
+  // the payment method and renew. Zoho Billing > Settings > Customer Portal shows the URL; Zoho
+  // serves it on billing.zohosecure.com. REPLACE with the live org's portal name (never the Beta
+  // org's; Beta, for local tests only: https://billing.zohosecure.com/portal/amplifirebetatest).
+  zohoCustomerPortalUrl: 'https://billing.zohosecure.com/portal/REPLACE_WITH_LIVE_PORTAL_NAME',
+  // Where customers download the appliance after buying: the /download page, which lists the
+  // image files of `appliance.version` below. The registration email links here too
+  // (CCS_APPLIANCE_DOWNLOAD_URL in the licensing service).
+  applianceDownloadUrl: 'https://amplytx.com/download',
   // Sender of the registration code email after payment.
   registrationEmailFrom: 'no-reply@mail.amplytx.com',
   contactEmail: 'sales@amplytx.com',
 };
 
 // Zoho Billing hosted checkout. The Buy button on /pricing goes to
-// baseUrl + planCode + ?<seat add-on and quantity>[&<standby add-on and quantity>],
-// built by checkoutUrl() in src/lib/pricing.js. In Zoho, set the hosted page's redirect URL to
-// https://amplytx.com/buy/thank-you.
+// baseUrl + planCode + ?<seat add-on and quantity>, built by checkoutUrl() in src/lib/pricing.js.
+// One appliance per order: a standby appliance is left for a later release (owner, 2026-12-13).
+// In Zoho, set the hosted page's redirect after payment to https://amplytx.com/buy/thank-you.
 export const zohoCheckout = {
-  // Hosted payment page URL up to (not including) the plan code, ending in '/'.
-  // Zoho Billing > Settings > Hosted Pages shows it. REPLACE with it.
-  baseUrl: 'https://billing.zoho.com/subscribe/REPLACE_WITH_HOSTED_PAGE_ID/',
+  // The LIVE organisation's hosted payment page URL up to (not including) the plan code, ending
+  // in '/'. Open the ccs-platform plan > Share (hosted page link) and copy it; Zoho serves hosted
+  // pages on billing.zohosecure.com. REPLACE with the live org's page id, never the Beta org's.
+  // Beta (Amplifire_Beta 923871168), for local tests only:
+  // https://billing.zohosecure.com/subscribe/c5d0d63cf5b5447dcd3a0ae3dfda8f206a2bba0f6b053217afe8ded60e8a6aa6/
+  baseUrl: 'https://billing.zohosecure.com/subscribe/REPLACE_WITH_LIVE_HOSTED_PAGE_ID/',
   // Plan and add-on codes. The licensing service maps these exact codes; do not rename them.
   planCode: 'ccs-platform',
   seatAddonCode: 'ccs-agent-seat',
-  standbyAddonCode: 'ccs-standby', // added with quantity 1 when the customer asks for a standby
-  // Query parameter names the hosted page reads to preselect add-ons and their quantities.
+  // Query parameter names the hosted page reads to preselect the seat add-on and its quantity.
   // Checked 2026-12-13 on the Amplifire_Beta hosted page: ?addon_code[0]=ccs-agent-seat&
   // addon_quantity[0]=30 opens checkout with 30 seats at $35.64 ($3,569.20 with the platform fee).
   seatCodeParam: 'addon_code[0]',
   seatQuantityParam: 'addon_quantity[0]',
-  standbyCodeParam: 'addon_code[1]',
-  standbyQuantityParam: 'addon_quantity[1]',
+};
+
+// Appliance images for /download, hosted in the Cloudflare R2 bucket behind downloadsBaseUrl
+// (owner decision 2026-12-13, Zoho task AC1-T9). Each release is a folder named by its version,
+// holding what infra/appliance/image/build.sh writes (Fortivoice CC Studio repo):
+// ccs-appliance_<version>.{ova,qcow2,vhdx}, SHA256SUMS and SHA256SUMS.sig.
+export const appliance = {
+  downloadsBaseUrl: 'https://downloads.amplytx.com/',
+  // Version of the release customers download, e.g. '20261212.e265730a61cc'. REPLACE once that
+  // release's folder is uploaded to the bucket.
+  version: 'REPLACE_WITH_RELEASE_VERSION',
+  images: [
+    { format: 'ova', label: 'VMware ESXi / vSphere (OVA)' },
+    { format: 'vhdx', label: 'Microsoft Hyper-V, generation 2 (VHDX)' },
+    { format: 'qcow2', label: 'Proxmox VE / KVM (QCOW2)' },
+  ],
 };
 
 export const pricing = {

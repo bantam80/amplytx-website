@@ -1,0 +1,39 @@
+---
+// Appliance downloads. The thank-you page and the registration email (CCS_APPLIANCE_DOWNLOAD_URL)
+// link here. The files sit in the Cloudflare R2 bucket behind `appliance.downloadsBaseUrl`, one
+// folder per release; `appliance.version` in src/config.ts picks the release. Not indexed and left
+// out of the sitemap (astro.config.mjs): it is for customers who have bought.
+import Base from '../layouts/Base.astro';
+import { site, appliance } from '../config';
+const folder = new URL(`${encodeURIComponent(appliance.version)}/`, appliance.downloadsBaseUrl);
+const file = (name: string) => new URL(encodeURIComponent(name), folder).href;
+const images = appliance.images.map((i) => ({ ...i, href: file(`ccs-appliance_${appliance.version}.${i.format}`) }));
+const sums = file('SHA256SUMS');
+---
+<Base title="Download the appliance" description={`Download the ${site.product} appliance for VMware, Hyper-V or Proxmox.`} noindex>
+  <section class="prose">
+    <h1>Download the appliance</h1>
+    <p class="lead">{site.product} runs as a virtual machine on your own network, beside your FortiVoice. Download the image for your virtual machine host, import it, then enter the registration code from your email.</p>
+
+    <h2>Version {appliance.version}</h2>
+    <ul>
+      {images.map((i) => <li><a href={i.href} download>{i.label}</a></li>)}
+    </ul>
+    <p class="note">The images are large (several GB). Every image is the same appliance; pick the one your host imports.</p>
+
+    <h2>Check the download</h2>
+    <p><a href={sums} download>SHA256SUMS</a> lists the SHA-256 of every file in this release. Compare it with the file you downloaded:</p>
+    <ul>
+      <li>Windows (PowerShell): <code>Get-FileHash .\ccs-appliance_{appliance.version}.ova</code></li>
+      <li>Linux or macOS: <code>sha256sum ccs-appliance_{appliance.version}.qcow2</code></li>
+    </ul>
+
+    <h2>Next steps</h2>
+    <ol>
+      <li>Import the image into your virtual machine host and start it.</li>
+      <li>Open <code>https://&lt;appliance IP address&gt;/</code> in your browser.</li>
+      <li>Go to the licence page and enter the registration code from the email sent by {site.registrationEmailFrom}.</li>
+    </ol>
+    <p>No registration code yet, or a problem with the download? <a href="/contact?topic=support">Contact support</a> or email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>
+  </section>
+</Base>

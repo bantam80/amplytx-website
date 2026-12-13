@@ -13,7 +13,7 @@ if (!args.length) {
     .filter((f) => f.endsWith('.html') && /<mark\b[^>]*\bdata-missing\b/.test(readFileSync(join('dist', f), 'utf8')));
   if (gaps.length) fail(`Not deploying: missing facts in ${gaps.join(', ')}. Fill in \`legal\` in src/config.ts.`);
   // Refuse to publish pages that still link a placeholder (every REPLACE_ value in src/config.ts:
-  // Zoho checkout and customer portal, appliance download).
+  // the live Zoho checkout and customer portal, the appliance release version).
   const unset = readdirSync('dist', { recursive: true })
     .filter((f) => f.endsWith('.html') && /REPLACE_/.test(readFileSync(join('dist', f), 'utf8')));
   if (unset.length) fail(`Not deploying: placeholder links (REPLACE_) in ${unset.join(', ')}. Fill in the REPLACE_ values in src/config.ts.`);

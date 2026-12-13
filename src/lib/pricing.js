@@ -9,7 +9,9 @@
 // the seats: 1% for every full 25 agents, on all seats, capped at 20% from 500 agents; the
 // platform fee is never volume-discounted. Reseller price lists are 10%, 20% and 30% off list
 // (the public site sells direct, reseller 0). A standby appliance is sold at twice the price: the
-// standby add-on charges the platform fee and seats once more. No sales tax is charged, for any
+// platform fee and seats once more. The calculator keeps standby so it matches the licensing
+// service's golden vectors, but the site sells one appliance per order for now (owner,
+// 2026-12-13), so checkoutUrl() has no standby. No sales tax is charged, for any
 // customer in any state (owner decision 2026-12-13), so the total is the subtotal.
 //
 // Plain JavaScript with JSDoc types so `node --test` runs it without a build step and Astro
@@ -140,20 +142,17 @@ export function dollars(cents) {
  * @property {string} baseUrl Hosted page URL up to the plan code; the plan code is appended.
  * @property {string} planCode
  * @property {string} seatAddonCode
- * @property {string} standbyAddonCode
  * @property {string} seatCodeParam
  * @property {string} seatQuantityParam
- * @property {string} standbyCodeParam
- * @property {string} standbyQuantityParam
  */
 
 /**
- * Builds the Zoho hosted checkout URL with the plan, the seat add-on at the agent count and the
- * standby add-on when chosen. Every value is encoded by URL/URLSearchParams.
+ * Builds the Zoho hosted checkout URL with the plan and the seat add-on at the agent count.
+ * Every value is encoded by URL/URLSearchParams.
  * @param {CheckoutConfig} cfg
- * @param {{ agents: number, standby?: boolean }} order
+ * @param {{ agents: number }} order
  */
-export function checkoutUrl(cfg, { agents, standby = false }) {
+export function checkoutUrl(cfg, { agents }) {
   if (!Number.isInteger(agents) || agents < 1 || agents > MAX_AGENTS) {
     throw new RangeError(`agents must be a whole number from 1 to ${MAX_AGENTS}`);
   }
@@ -161,9 +160,5 @@ export function checkoutUrl(cfg, { agents, standby = false }) {
   const url = new URL(encodeURIComponent(cfg.planCode), base);
   url.searchParams.set(cfg.seatCodeParam, cfg.seatAddonCode);
   url.searchParams.set(cfg.seatQuantityParam, String(agents));
-  if (standby) {
-    url.searchParams.set(cfg.standbyCodeParam, cfg.standbyAddonCode);
-    url.searchParams.set(cfg.standbyQuantityParam, '1');
-  }
   return url.href;
 }

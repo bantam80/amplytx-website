@@ -4,7 +4,7 @@ import Faq from '../components/Faq.astro';
 import { site, pricing, placeholders, zohoCheckout } from '../config';
 import { faq } from '../data/faq';
 import { yearlyQuote, dollars, checkoutUrl, MAX_AGENTS } from '../lib/pricing.js';
-const items = faq.filter((f) => /priced|AI account|Which FortiVoice|tax|standby|agents during/.test(f.q));
+const items = faq.filter((f) => /priced|AI account|Which FortiVoice|tax|agents during/.test(f.q));
 const offer = {
   '@context': 'https://schema.org', '@type': 'Product', name: site.product, description: site.tagline,
   offers: { '@type': 'Offer', price: String(pricing.platformPerYear), priceCurrency: 'USD', url: `${site.url}/pricing` },
@@ -25,13 +25,11 @@ const trialLabel = placeholders.trialAvailable ? `Request a ${pricing.trialDays}
         <h3>Your yearly price</h3>
         <label for="agents">Number of agents</label>
         <input id="agents" type="number" inputmode="numeric" min="1" max={MAX_AGENTS} step="1" value={startAgents} />
-        <label class="choice"><input id="standby" type="checkbox" /> Add a standby appliance (billed at the same yearly price again)</label>
 
         <table class="est" aria-live="polite">
           <tbody>
             <tr><th scope="row">Platform fee</th><td id="est-platform">{dollars(q.platformFeeCents)}</td></tr>
             <tr><th scope="row" id="est-seats-label">{q.agents} agents at {dollars(q.seatYearlyRateCents)} a year ({q.volumePercent}% volume discount)</th><td id="est-seats">{dollars(q.seatsCents)}</td></tr>
-            <tr id="est-standby-row" hidden><th scope="row">Standby appliance</th><td id="est-standby">$0.00</td></tr>
             <tr class="sum"><th scope="row">Total per year</th><td id="est-total">{dollars(q.subtotalCents)}</td></tr>
           </tbody>
         </table>
@@ -90,7 +88,6 @@ const trialLabel = placeholders.trialAvailable ? `Request a ${pricing.trialDays}
     import { yearlyQuote, dollars, checkoutUrl, MAX_AGENTS } from '../lib/pricing.js';
     const $ = (id: string) => document.getElementById(id)!;
     const agentsEl = $('agents') as HTMLInputElement;
-    const standbyEl = $('standby') as HTMLInputElement;
     const buy = $('buy-now') as HTMLAnchorElement;
     const cfg = JSON.parse(buy.dataset.checkout ?? '{}');
 
@@ -103,14 +100,12 @@ const trialLabel = placeholders.trialAvailable ? `Request a ${pricing.trialDays}
       buy.toggleAttribute('aria-disabled', !ok);
       buy.classList.toggle('disabled', !ok);
       if (!ok) return;
-      const q = yearlyQuote({ agents, standby: standbyEl.checked });
+      const q = yearlyQuote({ agents });
       $('est-platform').textContent = dollars(q.platformFeeCents);
       $('est-seats-label').textContent = `${q.agents.toLocaleString('en-US')} ${q.agents === 1 ? 'agent' : 'agents'} at ${dollars(q.seatYearlyRateCents)} a year (${q.volumePercent}% volume discount)`;
       $('est-seats').textContent = dollars(q.seatsCents);
-      ($('est-standby-row') as HTMLElement).hidden = !standbyEl.checked;
-      $('est-standby').textContent = dollars(q.standbyCents);
       $('est-total').textContent = dollars(q.subtotalCents);
-      buy.href = checkoutUrl(cfg, { agents, standby: standbyEl.checked });
+      buy.href = checkoutUrl(cfg, { agents });
     }
     buy.addEventListener('click', (e) => {
       if (buy.hasAttribute('aria-disabled')) { e.preventDefault(); agentsEl.focus(); }
