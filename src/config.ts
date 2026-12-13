@@ -10,10 +10,11 @@ export const site = {
   // Zoho Billing customer portal of the LIVE organisation (Amplifire 665827946), where customers
   // see invoices, change the payment method and renew. Zoho Billing > Settings > Customer Portal
   // shows the URL. The live org serves its pages on its own domain, billing.amplifiresolutions.com
-  // (the Beta org on billing.zohosecure.com), so paste the whole URL Zoho shows. REPLACE with it,
-  // never the Beta org's (Beta, for local tests only:
+  // (the Beta org on billing.zohosecure.com). The portal is the live org's existing one, shared
+  // with Amplifire VoiceOS customers; the licensing service's CCS_ZOHO_PORTAL_URL is the same URL.
+  // Sign-in page checked 2026-12-13. Never put the Beta org's here (Beta, for local tests only:
   // https://billing.zohosecure.com/portal/amplifirebetatest).
-  zohoCustomerPortalUrl: 'https://REPLACE_WITH_LIVE_CUSTOMER_PORTAL_URL',
+  zohoCustomerPortalUrl: 'https://billing.amplifiresolutions.com/portal/amplifireportal',
   // Where customers download the appliance after buying: the /download page, which lists the
   // image files of `appliance.version` below. The registration email links here too
   // (CCS_APPLIANCE_DOWNLOAD_URL in the licensing service).
