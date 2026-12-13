@@ -18,7 +18,7 @@ export const site = {
 };
 
 // Zoho Billing hosted checkout. The Buy button on /pricing goes to
-// baseUrl + planCode + ?<seat add-on and quantity>[&<standby add-on>][&<tax exempt flag>],
+// baseUrl + planCode + ?<seat add-on and quantity>[&<standby add-on and quantity>],
 // built by checkoutUrl() in src/lib/pricing.js. In Zoho, set the hosted page's redirect URL to
 // https://amplytx.com/buy/thank-you.
 export const zohoCheckout = {
@@ -36,9 +36,6 @@ export const zohoCheckout = {
   seatQuantityParam: 'REPLACE_addon_quantity[0]',
   standbyCodeParam: 'REPLACE_addon_code[1]',
   standbyQuantityParam: 'REPLACE_addon_quantity[1]',
-  // Parameter that tells checkout the customer said they are tax exempt (sent as =yes), for
-  // example a hosted page custom field such as cf_tax_exempt. REPLACE with the real name.
-  taxExemptParam: 'REPLACE_cf_tax_exempt',
 };
 
 export const pricing = {

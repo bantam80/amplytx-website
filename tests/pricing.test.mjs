@@ -3,12 +3,15 @@
 // tests/quotes.json is COPIED from the Fortivoice CC Studio repo,
 // cloud/internal/pricing/testdata/quotes.json (the licensing service's golden vectors, written by
 // `go test -run TestGolden -update` there). Re-copy it here whenever that file changes, so the
-// website and the licensing service keep giving the same numbers.
+// website and the licensing service keep giving the same numbers. No sales tax is charged
+// (owner decision 2026-12-13), so the copy here has the state/taxExempt/taxRateBasisPoints/taxCents
+// fields stripped, the cases that differed only by tax removed, and totalCents equal to
+// subtotalCents. Strip them the same way when re-copying, until the licensing service drops tax too.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  yearlyQuote, volumePercent, seatYearlyRateCents, platformFeeCents, taxable, divRound, dollars, checkoutUrl,
+  yearlyQuote, volumePercent, seatYearlyRateCents, platformFeeCents, divRound, dollars, checkoutUrl,
 } from '../src/lib/pricing.js';
 
 const golden = JSON.parse(readFileSync(new URL('./quotes.json', import.meta.url), 'utf8'));
@@ -16,17 +19,14 @@ const golden = JSON.parse(readFileSync(new URL('./quotes.json', import.meta.url)
 test('golden vectors from the licensing service', () => {
   assert.ok(golden.length > 100, 'quotes.json has the golden cases');
   for (const c of golden) {
-    const q = yearlyQuote({
-      agents: c.agents, reseller: c.reseller, standby: c.standby, state: c.state,
-      taxExempt: c.taxExempt, taxRateBasisPoints: c.taxRateBasisPoints,
-    });
+    const q = yearlyQuote({ agents: c.agents, reseller: c.reseller, standby: c.standby });
     const got = {
       volumePercent: q.volumePercent, seatYearlyRateCents: q.seatYearlyRateCents, platformFeeCents: q.platformFeeCents,
-      seatsCents: q.seatsCents, standbyCents: q.standbyCents, subtotalCents: q.subtotalCents, taxCents: q.taxCents, totalCents: q.totalCents,
+      seatsCents: q.seatsCents, standbyCents: q.standbyCents, subtotalCents: q.subtotalCents, totalCents: q.totalCents,
     };
     const want = {
       volumePercent: c.volumePercent, seatYearlyRateCents: c.seatYearlyRateCents, platformFeeCents: c.platformFeeCents,
-      seatsCents: c.seatsCents, standbyCents: c.standbyCents, subtotalCents: c.subtotalCents, taxCents: c.taxCents, totalCents: c.totalCents,
+      seatsCents: c.seatsCents, standbyCents: c.standbyCents, subtotalCents: c.subtotalCents, totalCents: c.totalCents,
     };
     assert.deepEqual(got, want, JSON.stringify(c));
   }
@@ -47,18 +47,12 @@ test('owner examples', () => {
   assert.equal(q.subtotalCents, 595_600);
   // Standby doubles the subtotal.
   assert.equal(yearlyQuote({ agents: 100, standby: true }).subtotalCents, 2 * 595_600);
+  // No sales tax: the total is the subtotal.
+  assert.equal(q.totalCents, q.subtotalCents);
   // 520 agents = 20%.
   assert.equal(yearlyQuote({ agents: 520 }).volumePercent, 20);
   assert.equal(platformFeeCents(30), 175_000);
   assert.equal(seatYearlyRateCents(1, 0), 3600);
-});
-
-test('tax applies in Georgia only and not when exempt', () => {
-  assert.equal(taxable('GA', false), true);
-  assert.equal(taxable(' ga ', false), true);
-  assert.equal(taxable('GA', true), false);
-  assert.equal(taxable('NY', false), false);
-  assert.equal(taxable('', false), false);
 });
 
 test('rejects bad input', () => {
@@ -66,7 +60,6 @@ test('rejects bad input', () => {
     assert.throws(() => yearlyQuote({ agents }), RangeError, `agents ${agents}`);
   }
   assert.throws(() => yearlyQuote({ agents: 10, reseller: 15 }), RangeError);
-  assert.throws(() => yearlyQuote({ agents: 10, taxRateBasisPoints: 2_001 }), RangeError);
 });
 
 test('rounding is half away from zero', () => {
@@ -88,21 +81,20 @@ const cfg = {
   planCode: 'ccs-platform', seatAddonCode: 'ccs-agent-seat', standbyAddonCode: 'ccs-standby',
   seatCodeParam: 'addon_code[0]', seatQuantityParam: 'addon_quantity[0]',
   standbyCodeParam: 'addon_code[1]', standbyQuantityParam: 'addon_quantity[1]',
-  taxExemptParam: 'cf_tax_exempt',
 };
 
-test('checkout URL carries the plan, seats, standby and tax exempt flag', () => {
+test('checkout URL carries the plan, seats and standby', () => {
   const u = new URL(checkoutUrl(cfg, { agents: 120 }));
   assert.equal(u.origin + u.pathname, 'https://billing.example.com/subscribe/abc123/ccs-platform');
   assert.equal(u.searchParams.get('addon_code[0]'), 'ccs-agent-seat');
   assert.equal(u.searchParams.get('addon_quantity[0]'), '120');
   assert.equal(u.searchParams.has('addon_code[1]'), false);
-  assert.equal(u.searchParams.has('cf_tax_exempt'), false);
+  assert.equal([...u.searchParams.keys()].length, 2);
 
-  const s = new URL(checkoutUrl(cfg, { agents: 7, standby: true, taxExempt: true }));
+  const s = new URL(checkoutUrl(cfg, { agents: 7, standby: true }));
   assert.equal(s.searchParams.get('addon_code[1]'), 'ccs-standby');
   assert.equal(s.searchParams.get('addon_quantity[1]'), '1');
-  assert.equal(s.searchParams.get('cf_tax_exempt'), 'yes');
+  assert.equal([...s.searchParams.keys()].length, 4);
 });
 
 test('checkout URL encodes values and refuses bad agent counts', () => {

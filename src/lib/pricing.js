@@ -9,8 +9,8 @@
 // the seats: 1% for every full 25 agents, on all seats, capped at 20% from 500 agents; the
 // platform fee is never volume-discounted. Reseller price lists are 10%, 20% and 30% off list
 // (the public site sells direct, reseller 0). A standby appliance is sold at twice the price: the
-// standby add-on charges the platform fee and seats once more. Sales tax in Georgia only, and not
-// for a tax-exempt customer.
+// standby add-on charges the platform fee and seats once more. No sales tax is charged, for any
+// customer in any state (owner decision 2026-12-13), so the total is the subtotal.
 //
 // Plain JavaScript with JSDoc types so `node --test` runs it without a build step and Astro
 // bundles it as is. Every amount is in US cents, integers only.
@@ -70,23 +70,10 @@ export function platformFeeCents(reseller = 0) {
 }
 
 /**
- * Whether sales tax applies: Georgia only, and not for a tax-exempt customer.
- * @param {string | undefined} state
- * @param {boolean | undefined} taxExempt
- */
-export function taxable(state, taxExempt) {
-  return String(state ?? '').trim().toUpperCase() === 'GA' && !taxExempt;
-}
-
-/**
  * @typedef {object} QuoteInput
  * @property {number} agents Agent seats, a whole number from 1 to MAX_AGENTS.
  * @property {number} [reseller] Reseller tier, 0, 10, 20 or 30. 0 (direct) by default.
  * @property {boolean} [standby] Add a standby appliance (the yearly price once more).
- * @property {string} [state] Customer's US state, two letters.
- * @property {boolean} [taxExempt] The customer's answer to "are you tax exempt?".
- * @property {number} [taxRateBasisPoints] Combined Georgia rate in hundredths of a percent
- *   (700 = 7%). Zoho computes the real tax; this is for estimates and tests.
  */
 
 /**
@@ -100,9 +87,7 @@ export function taxable(state, taxExempt) {
  * @property {number} seatsCents
  * @property {number} standbyCents The platform fee and seats once more; 0 without standby.
  * @property {number} subtotalCents
- * @property {boolean} taxable
- * @property {number} taxCents
- * @property {number} totalCents
+ * @property {number} totalCents The subtotal; no sales tax is charged.
  * @property {number} listCents Subtotal before any discount.
  */
 
@@ -111,23 +96,18 @@ export function taxable(state, taxExempt) {
  * @param {QuoteInput} input
  * @returns {Quote}
  */
-export function yearlyQuote({ agents, reseller = 0, standby = false, state = '', taxExempt = false, taxRateBasisPoints = 0 }) {
+export function yearlyQuote({ agents, reseller = 0, standby = false }) {
   if (!Number.isInteger(agents) || agents < 1 || agents > MAX_AGENTS) {
     throw new RangeError(`agents must be a whole number from 1 to ${MAX_AGENTS}`);
   }
   if (!RESELLER_TIERS.includes(/** @type {any} */ (reseller))) {
     throw new RangeError('reseller tier must be 0, 10, 20 or 30');
   }
-  if (!Number.isInteger(taxRateBasisPoints) || taxRateBasisPoints < 0 || taxRateBasisPoints > 2_000) {
-    throw new RangeError('tax rate must be 0 to 2000 basis points');
-  }
   const fee = platformFeeCents(reseller);
   const rate = seatYearlyRateCents(agents, reseller);
   const seats = rate * agents;
   const standbyCents = standby ? fee + seats : 0;
   const subtotal = fee + seats + standbyCents;
-  const isTaxable = taxable(state, taxExempt);
-  const tax = isTaxable ? divRound(subtotal * taxRateBasisPoints, 10_000) : 0;
   const list = (PLATFORM_FEE_CENTS + SEAT_YEARLY_CENTS * agents) * (standby ? 2 : 1);
   return {
     agents,
@@ -139,9 +119,7 @@ export function yearlyQuote({ agents, reseller = 0, standby = false, state = '',
     seatsCents: seats,
     standbyCents,
     subtotalCents: subtotal,
-    taxable: isTaxable,
-    taxCents: tax,
-    totalCents: subtotal + tax,
+    totalCents: subtotal,
     listCents: list,
   };
 }
@@ -167,17 +145,15 @@ export function dollars(cents) {
  * @property {string} seatQuantityParam
  * @property {string} standbyCodeParam
  * @property {string} standbyQuantityParam
- * @property {string} taxExemptParam
  */
 
 /**
- * Builds the Zoho hosted checkout URL with the plan, the seat add-on at the agent count, the
- * standby add-on when chosen, and the tax-exempt flag when the customer said yes. Every value is
- * encoded by URL/URLSearchParams.
+ * Builds the Zoho hosted checkout URL with the plan, the seat add-on at the agent count and the
+ * standby add-on when chosen. Every value is encoded by URL/URLSearchParams.
  * @param {CheckoutConfig} cfg
- * @param {{ agents: number, standby?: boolean, taxExempt?: boolean }} order
+ * @param {{ agents: number, standby?: boolean }} order
  */
-export function checkoutUrl(cfg, { agents, standby = false, taxExempt = false }) {
+export function checkoutUrl(cfg, { agents, standby = false }) {
   if (!Number.isInteger(agents) || agents < 1 || agents > MAX_AGENTS) {
     throw new RangeError(`agents must be a whole number from 1 to ${MAX_AGENTS}`);
   }
@@ -189,6 +165,5 @@ export function checkoutUrl(cfg, { agents, standby = false, taxExempt = false })
     url.searchParams.set(cfg.standbyCodeParam, cfg.standbyAddonCode);
     url.searchParams.set(cfg.standbyQuantityParam, '1');
   }
-  if (taxExempt) url.searchParams.set(cfg.taxExemptParam, 'yes');
   return url.href;
 }

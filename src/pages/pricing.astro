@@ -26,23 +26,17 @@ const trialLabel = placeholders.trialAvailable ? `Request a ${pricing.trialDays}
         <label for="agents">Number of agents</label>
         <input id="agents" type="number" inputmode="numeric" min="1" max={MAX_AGENTS} step="1" value={startAgents} />
         <label class="choice"><input id="standby" type="checkbox" /> Add a standby appliance (billed at the same yearly price again)</label>
-        <fieldset>
-          <legend>Is your organisation tax exempt?</legend>
-          <label class="choice"><input type="radio" name="exempt" value="no" checked /> No</label>
-          <label class="choice"><input type="radio" name="exempt" value="yes" /> Yes</label>
-        </fieldset>
-        <p id="exempt-note" class="note" hidden>You will be asked for your tax exemption details at checkout. No sales tax is charged once they are accepted.</p>
 
         <table class="est" aria-live="polite">
           <tbody>
             <tr><th scope="row">Platform fee</th><td id="est-platform">{dollars(q.platformFeeCents)}</td></tr>
             <tr><th scope="row" id="est-seats-label">{q.agents} agents at {dollars(q.seatYearlyRateCents)} a year ({q.volumePercent}% volume discount)</th><td id="est-seats">{dollars(q.seatsCents)}</td></tr>
             <tr id="est-standby-row" hidden><th scope="row">Standby appliance</th><td id="est-standby">$0.00</td></tr>
-            <tr class="sum"><th scope="row">Total per year, before tax</th><td id="est-total">{dollars(q.subtotalCents)}</td></tr>
+            <tr class="sum"><th scope="row">Total per year</th><td id="est-total">{dollars(q.subtotalCents)}</td></tr>
           </tbody>
         </table>
         <p id="est-error" class="note" role="alert" hidden>Enter a whole number of agents from 1 to {MAX_AGENTS.toLocaleString('en-US')}.</p>
-        <p class="note">Plus Georgia sales tax for customers in Georgia, unless tax exempt. Tax is worked out at checkout.</p>
+        <p class="note">No sales tax is charged.</p>
         <div class="actions">
           <a class="btn" id="buy-now" href={buyHref} data-checkout={JSON.stringify(zohoCheckout)}>Buy now</a>
           <a class="btn ghost" href="/contact?topic=trial">{trialLabel}</a>
@@ -99,7 +93,6 @@ const trialLabel = placeholders.trialAvailable ? `Request a ${pricing.trialDays}
     const standbyEl = $('standby') as HTMLInputElement;
     const buy = $('buy-now') as HTMLAnchorElement;
     const cfg = JSON.parse(buy.dataset.checkout ?? '{}');
-    const exempt = () => (document.querySelector('input[name="exempt"]:checked') as HTMLInputElement | null)?.value === 'yes';
 
     // Only textContent and URL-encoded hrefs are written; nothing the visitor types becomes HTML.
     function update() {
@@ -107,7 +100,6 @@ const trialLabel = placeholders.trialAvailable ? `Request a ${pricing.trialDays}
       const agents = /^\d+$/.test(raw) ? Number(raw) : NaN;
       const ok = agents >= 1 && agents <= MAX_AGENTS;
       $('est-error').hidden = ok;
-      $('exempt-note').hidden = !exempt();
       buy.toggleAttribute('aria-disabled', !ok);
       buy.classList.toggle('disabled', !ok);
       if (!ok) return;
@@ -118,7 +110,7 @@ const trialLabel = placeholders.trialAvailable ? `Request a ${pricing.trialDays}
       ($('est-standby-row') as HTMLElement).hidden = !standbyEl.checked;
       $('est-standby').textContent = dollars(q.standbyCents);
       $('est-total').textContent = dollars(q.subtotalCents);
-      buy.href = checkoutUrl(cfg, { agents, standby: standbyEl.checked, taxExempt: exempt() });
+      buy.href = checkoutUrl(cfg, { agents, standby: standbyEl.checked });
     }
     buy.addEventListener('click', (e) => {
       if (buy.hasAttribute('aria-disabled')) { e.preventDefault(); agentsEl.focus(); }
