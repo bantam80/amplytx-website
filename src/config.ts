@@ -30,12 +30,12 @@ export const zohoCheckout = {
   seatAddonCode: 'ccs-agent-seat',
   standbyAddonCode: 'ccs-standby', // added with quantity 1 when the customer asks for a standby
   // Query parameter names the hosted page reads to preselect add-ons and their quantities.
-  // Check Zoho's hosted page documentation (possibly addon_code[0] / addon_quantity[0] for the
-  // seat add-on and addon_code[1] / addon_quantity[1] for standby). REPLACE each with the real name.
-  seatCodeParam: 'REPLACE_addon_code[0]',
-  seatQuantityParam: 'REPLACE_addon_quantity[0]',
-  standbyCodeParam: 'REPLACE_addon_code[1]',
-  standbyQuantityParam: 'REPLACE_addon_quantity[1]',
+  // Checked 2026-12-13 on the Amplifire_Beta hosted page: ?addon_code[0]=ccs-agent-seat&
+  // addon_quantity[0]=30 opens checkout with 30 seats at $35.64 ($3,569.20 with the platform fee).
+  seatCodeParam: 'addon_code[0]',
+  seatQuantityParam: 'addon_quantity[0]',
+  standbyCodeParam: 'addon_code[1]',
+  standbyQuantityParam: 'addon_quantity[1]',
 };
 
 export const pricing = {
