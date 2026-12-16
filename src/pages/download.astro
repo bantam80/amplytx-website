@@ -35,7 +35,7 @@ const ova = imageName('ova');
     </ul>
     <p>You also need the Amplytx release public key, <a href={appliance.releaseKeyPath} download>cosign.pub</a>. Take it from this page, not from wherever you got the image. Its SHA-256 fingerprint is:</p>
     <pre><code>{appliance.releaseKeyFingerprint}</code></pre>
-    <p>Check the key you saved prints the same fingerprint:</p>
+    <p>Check that the key you saved gives the same fingerprint:</p>
     <pre><code>openssl pkey -pubin -in cosign.pub -outform DER | sha256sum</code></pre>
 
     <h3>1. Check the signature</h3>
@@ -48,7 +48,7 @@ openssl dgst -sha256 -verify cosign.pub -signature SHA256SUMS.sig.der SHA256SUMS
     <h3>2. Check the image</h3>
     <p>Linux or macOS:</p>
     <pre><code>sha256sum --ignore-missing -c SHA256SUMS</code></pre>
-    <p>The image you downloaded must show <code>OK</code>. On macOS without <code>sha256sum</code>, use <code>shasum -a 256 --ignore-missing -c SHA256SUMS</code>.</p>
+    <p>The image you downloaded must show <code>OK</code>. On a Mac without <code>sha256sum</code>, run <code>shasum -a 256</code> with the image's file name and compare the result with that file's line in <code>SHA256SUMS</code>.</p>
     <p>Windows (PowerShell), for example for the OVA:</p>
     <pre><code>(Get-FileHash .\{ova} -Algorithm SHA256).Hash -eq ((Select-String -SimpleMatch '{ova}' .\SHA256SUMS).Line -split '\s+')[0]</code></pre>
     <p>It must print <code>True</code>. For another image, put its file name in both places.</p>

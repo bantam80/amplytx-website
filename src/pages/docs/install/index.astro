@@ -31,7 +31,7 @@ const secureBootNotice =
     <ul>
       <li>UEFI firmware with <a href="#secure-boot">Secure Boot</a> on and the Microsoft keys enrolled;</li>
       <li>a <a href="#virtual-tpm">virtual TPM 2.0</a>;</li>
-      <li>a second, empty disk for the data, which the appliance encrypts on its first start (we suggest 64 GiB);</li>
+      <li>a second, empty disk for the data, which the appliance encrypts on its first start. The OVA includes one; with the VHDX or QCOW2 image, add one (we suggest at least 64 GiB);</li>
       <li>4 vCPU and 8 GiB of memory to start with;</li>
       <li>an IP address the FortiVoice and your browsers can reach, and outbound HTTPS to the licensing service.</li>
     </ul>
@@ -62,7 +62,7 @@ const secureBootNotice =
       <li>On <strong>VM Options › Boot Options</strong>, check that the firmware is <strong>EFI</strong> and <strong>Secure Boot</strong> is ticked.</li>
       <li><strong>OK</strong>, then power the VM on.</li>
     </ol>
-    <p>Keep the key provider and its backup safe. A VM moved or restored to a vCenter without that key provider loses its TPM, and the appliance then asks for the recovery key.</p>
+    <p>Keep the key provider and its backup safe. A VM moved or restored where that key provider is not available cannot use its TPM: make the key provider available, or use the recovery key.</p>
 
     <h4 id="vtpm-hyper-v">Microsoft Hyper-V</h4>
     <p>The VHDX image runs as a generation 2 VM, which can have a virtual TPM.</p>
@@ -79,7 +79,7 @@ Set-VMFirmware -VMName ccs-appliance -EnableSecureBoot On -SecureBootTemplate Mi
 Set-VMKeyProtector -VMName ccs-appliance -NewLocalKeyProtector
 Enable-VMTPM -VMName ccs-appliance
 Start-VM -Name ccs-appliance</code></pre>
-    <p>Hyper-V protects the virtual TPM with the host's guardian certificates. To move the VM to another host, that host needs the same certificates; without them the TPM is lost and the appliance asks for the recovery key.</p>
+    <p>Hyper-V protects the virtual TPM with the host's guardian certificates. To move the VM to another host, that host needs the same certificates; without them the VM cannot use its TPM, and the recovery key is the way back to the data.</p>
 
     <h4 id="vtpm-proxmox">Proxmox VE</h4>
     <ol>
@@ -116,7 +116,7 @@ Start-VM -Name ccs-appliance</code></pre>
     <ul>
       <li><strong>VMware ESXi / vSphere:</strong> <strong>Actions › Edit Settings › VM Options › Boot Options</strong>: firmware <strong>EFI</strong>, tick <strong>Secure Boot</strong>.</li>
       <li><strong>Microsoft Hyper-V:</strong> <strong>Settings › Security</strong>: tick <strong>Enable Secure Boot</strong> and choose the template <strong>Microsoft UEFI Certificate Authority</strong> (not Microsoft Windows), or in PowerShell:<br /><code>Set-VMFirmware -VMName ccs-appliance -EnableSecureBoot On -SecureBootTemplate MicrosoftUEFICertificateAuthority</code></li>
-      <li><strong>Proxmox VE:</strong> Secure Boot is on when the <strong>EFI Disk</strong> line on <strong>Hardware</strong> shows <code>pre-enrolled-keys=1</code>. If it does not, select the EFI disk, <strong>Remove</strong>, then <strong>Add › EFI Disk</strong> with <strong>Pre-Enroll keys</strong> ticked; then remove the old disk, which stays as <strong>Unused Disk</strong>. If the host's firmware trusts only the 2023 Microsoft certificates, it needs <code>pve-edk2-firmware</code> 4.2025.05-1 or later.</li>
+      <li><strong>Proxmox VE:</strong> Secure Boot is on when the <strong>EFI Disk</strong> line on <strong>Hardware</strong> shows <code>pre-enrolled-keys=1</code>. If it does not, select the EFI disk, <strong>Remove</strong>, then <strong>Add › EFI Disk</strong> with <strong>Pre-Enroll keys</strong> ticked; then remove the old disk, which stays as <strong>Unused Disk</strong>.</li>
     </ul>
 
     <h2 id="recovery-key">The recovery key</h2>
