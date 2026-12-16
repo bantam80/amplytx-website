@@ -117,7 +117,7 @@ export const legal = {
 export const placeholders = {
   demoVideoUrl: '', // YouTube/Vimeo embed URL or an MP4 in /public
   partnerBadgeUrl: '', // Fortinet partner badge image (owner has the right to use it), e.g. '/fortinet-partner.png'
-  partnerStatement: 'Amplytx is a brand of Amplifire, Inc.', // add Fortinet partner status only once the owner confirms Amplifire may state it
+  partnerStatement: 'Amplytx is a brand of Amplifire, Inc., an authorized Fortinet partner.', // owner confirmed 2026-12-16; no claim that Fortinet endorses Amplytx
   screenshots: [] as string[], // real wallboard screenshots from the lab appliance, e.g. '/shots/wallboard.png'
   trialAvailable: false, // switch to true once a trial exists
 };
