@@ -7,3 +7,6 @@
 /.well-known/microsoft-identity-association.json
   Content-Type: application/json
   Access-Control-Allow-Origin: *
+
+/cosign.pub
+  Content-Type: text/plain; charset=utf-8

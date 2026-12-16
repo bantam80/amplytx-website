@@ -1,0 +1,18 @@
+---
+// Docs index, so https://amplytx.com/docs/ is not a dead end above the install guide the appliance
+// links to (src/pages/docs/install/).
+import Base from '../../layouts/Base.astro';
+import { site } from '../../config';
+---
+<Base title="Docs" description={`Help for installing and running ${site.product}.`} crumbs={[{ name: 'Docs', path: '/docs/' }]}>
+  <section class="prose">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Docs</nav>
+    <h1>Docs</h1>
+    <p class="lead">Help for installing and running {site.product}.</p>
+    <ul>
+      <li><a href="/docs/install/">Install guide</a>: the virtual machine, its virtual TPM and Secure Boot, and the recovery key.</li>
+      <li><a href="/download">Download the appliance</a> and check the download.</li>
+    </ul>
+    <p>Something else? <a href="/contact?topic=support">Contact support</a>.</p>
+  </section>
+</Base>

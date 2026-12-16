@@ -1,0 +1,129 @@
+---
+// The install guide the appliance links to. These addresses are built into shipped images and must
+// keep working (Zoho AC1-T139): the disk protection notices link
+// https://amplytx.com/docs/install/#virtual-tpm and #secure-boot (Fortivoice CC Studio repo,
+// web/apps/appliance/src/disk/client.ts and probe/internal/localui/nojs_licence.go). Never rename
+// those two ids. The facts come from that repo at the launch image's commit ec0daca:
+// probe/internal/diskcrypt (what the appliance does at boot), probe/internal/diskprotect (the
+// notices' words) and docs/install/securing-the-appliance.md, recovery-key.md and proxmox.md.
+import Base from '../../../layouts/Base.astro';
+import { site } from '../../../config';
+const vtpmWarning =
+  'Insecure: this appliance has no virtual TPM, so the key to its encrypted data disk is stored on its boot disk, and anyone with a copy of the whole VM can read its data. Add a virtual TPM.';
+const secureBootNotice =
+  "Secure Boot is off: this appliance cannot prove that it started its own software. Turn on Secure Boot in the VM's firmware settings.";
+---
+<Base title="Install guide" description={`Set up the ${site.product} virtual machine: virtual TPM, Secure Boot and the recovery key on VMware, Hyper-V and Proxmox.`} crumbs={[{ name: 'Docs', path: '/docs/' }, { name: 'Install guide', path: '/docs/install/' }]}>
+  <article class="wrap prose">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/docs/">Docs</a> / Install guide</nav>
+    <h1>Install guide</h1>
+    <p class="lead">{site.product} is a virtual machine on your own network. It encrypts its data disk, and it is only as safe as the VM settings it runs with. This page covers the two settings it checks: a virtual TPM and Secure Boot.</p>
+    <ul class="toc">
+      <li><a href="#before-you-start">The VM in short</a></li>
+      <li><a href="#virtual-tpm">Virtual TPM</a></li>
+      <li><a href="#secure-boot">Secure Boot</a></li>
+      <li><a href="#recovery-key">The recovery key</a></li>
+      <li><a href="#help">Help</a></li>
+    </ul>
+
+    <h2 id="before-you-start">The VM in short</h2>
+    <p><a href="/download">Download the image</a> for your host and check it first. The VM needs:</p>
+    <ul>
+      <li>UEFI firmware with <a href="#secure-boot">Secure Boot</a> on and the Microsoft keys enrolled;</li>
+      <li>a <a href="#virtual-tpm">virtual TPM 2.0</a>;</li>
+      <li>a second, empty disk for the data, which the appliance encrypts on its first start (we suggest 64 GiB);</li>
+      <li>4 vCPU and 8 GiB of memory to start with;</li>
+      <li>an IP address the FortiVoice and your browsers can reach, and outbound HTTPS to the licensing service.</li>
+    </ul>
+    <p>Add the virtual TPM and turn on Secure Boot before the first start. Then start the VM, open its console and follow the setup there: console PIN, network, administrator password, time and licence. When it is done, the console shows the website address and its certificate fingerprint. Sign in there and save your <a href="#recovery-key">recovery key</a> first.</p>
+
+    <h2 id="virtual-tpm">Virtual TPM</h2>
+    <h3>What it protects</h3>
+    <p>The appliance keeps everything it stores on its encrypted data disk: call records, reports, users and settings. The key that unlocks that disk must be kept somewhere.</p>
+    <ul>
+      <li><strong>With a virtual TPM 2.0</strong>, the key is sealed to the VM's own virtual TPM and to its Secure Boot state. It never leaves the TPM. A copy of the VM's disks, or of a backup of them, cannot be opened on another VM without the recovery key.</li>
+      <li><strong>Without a virtual TPM</strong>, the appliance has to keep the key in a file on its own boot disk. That is reduced protection. A copy of the data disk alone stays unreadable, but anyone with a copy of the whole VM (a backup, a snapshot, a clone, or read access to its storage) can open the data disk and read every call record and setting.</li>
+    </ul>
+    <p>That is why an appliance without a virtual TPM shows this red warning to administrators on every page of its website, including the Licence page before it is registered:</p>
+    <div class="callout bad"><p>{vtpmWarning}</p></div>
+    <p>The Overview's <strong>Disk protection</strong> card is red as well, and the VM console's status screen says <code>Disk protection: INSECURE, no virtual TPM</code>. The warning cannot be dismissed or turned off. Adding a virtual TPM is the way to clear it.</p>
+    <p>On a first start without a TPM, the console setup stops at <strong>No virtual TPM: insecure</strong>. Choose <strong>Shut down now to add a virtual TPM</strong> (the default), add one as below and start the VM again. Going on without one requires typing <code>INSECURE</code>, and the appliance records the choice.</p>
+
+    <h3 id="add-vtpm">Add a virtual TPM</h3>
+    <p>Every host needs the VM <strong>powered off</strong> to add a TPM. Shut the appliance down with the hypervisor's guest shutdown, or with <strong>Shut down</strong> in the console menu. You don't need the recovery key for this change, but check that you have it saved before you start.</p>
+    <p>If Secure Boot is off, turn it on in the same shutdown (see <a href="#secure-boot">Secure Boot</a>). The appliance seals the key to the Secure Boot state on its next start, so turning Secure Boot on later would make it ask for the recovery key once.</p>
+
+    <h4 id="vtpm-vmware">VMware ESXi / vSphere</h4>
+    <p>vSphere adds a virtual TPM only when vCenter Server has a <strong>key provider</strong>, for example the vSphere Native Key Provider or a standard key provider (KMS). vSphere uses it to encrypt the VM's configuration files that hold the TPM's secrets; the VM's disks are not encrypted by this. The OVA asks for a virtual TPM; if the VM has no <strong>Trusted Platform Module</strong> after the import, add one:</p>
+    <ol>
+      <li>In the vSphere Client, select the VM and <strong>Actions › Power › Shut Down Guest OS</strong>. Wait until it is powered off.</li>
+      <li><strong>Actions › Edit Settings</strong>.</li>
+      <li><strong>Add New Device › Trusted Platform Module</strong>.</li>
+      <li>On <strong>VM Options › Boot Options</strong>, check that the firmware is <strong>EFI</strong> and <strong>Secure Boot</strong> is ticked.</li>
+      <li><strong>OK</strong>, then power the VM on.</li>
+    </ol>
+    <p>Keep the key provider and its backup safe. A VM moved or restored to a vCenter without that key provider loses its TPM, and the appliance then asks for the recovery key.</p>
+
+    <h4 id="vtpm-hyper-v">Microsoft Hyper-V</h4>
+    <p>The VHDX image runs as a generation 2 VM, which can have a virtual TPM.</p>
+    <ol>
+      <li>In Hyper-V Manager, <strong>Shut Down</strong> the VM.</li>
+      <li>Open its <strong>Settings › Security</strong>.</li>
+      <li>Tick <strong>Enable Secure Boot</strong> with the template <strong>Microsoft UEFI Certificate Authority</strong>.</li>
+      <li>Tick <strong>Enable Trusted Platform Module</strong>.</li>
+      <li><strong>OK</strong>, then <strong>Start</strong> the VM.</li>
+    </ol>
+    <p>The same in PowerShell, as an administrator on the host (put your VM's name in place of <code>ccs-appliance</code>):</p>
+    <pre><code>Stop-VM -Name ccs-appliance
+Set-VMFirmware -VMName ccs-appliance -EnableSecureBoot On -SecureBootTemplate MicrosoftUEFICertificateAuthority
+Set-VMKeyProtector -VMName ccs-appliance -NewLocalKeyProtector
+Enable-VMTPM -VMName ccs-appliance
+Start-VM -Name ccs-appliance</code></pre>
+    <p>Hyper-V protects the virtual TPM with the host's guardian certificates. To move the VM to another host, that host needs the same certificates; without them the TPM is lost and the appliance asks for the recovery key.</p>
+
+    <h4 id="vtpm-proxmox">Proxmox VE</h4>
+    <ol>
+      <li>Select the VM, then <strong>Shutdown</strong>. Proxmox cannot add a TPM to a running VM.</li>
+      <li>On <strong>Hardware</strong>, choose <strong>Add › TPM State</strong>, pick the storage, set <strong>Version</strong> to <strong>v2.0</strong> and select <strong>Add</strong>.</li>
+      <li>Check that the <strong>EFI Disk</strong> line shows <code>pre-enrolled-keys=1</code> (Secure Boot on, see <a href="#secure-boot">Secure Boot</a>).</li>
+      <li><strong>Start</strong> the VM.</li>
+    </ol>
+    <p>From the Proxmox shell, step 2 is:</p>
+    <pre><code>qm set &lt;vmid&gt; --tpmstate0 &lt;storage&gt;:1,version=v2.0</code></pre>
+    <p>Proxmox keeps the TPM's state in an ordinary volume that backups, snapshots and clones include. A Proxmox backup of the whole VM therefore opens like the VM itself, without the recovery key: protect Proxmox backups (and Proxmox Backup Server datastores) as you protect the appliance's data.</p>
+
+    <h3 id="next-start">What happens on the next start</h3>
+    <p>There is nothing to do at the console. When the appliance starts and finds a TPM 2.0, it moves the key by itself before its services start:</p>
+    <ol>
+      <li>It opens the data disk with the key file, as before.</li>
+      <li>It seals the key to the virtual TPM and the current Secure Boot state, and checks the seal by opening the data disk with the TPM.</li>
+      <li>Only when that works does it remove the key file's slot from the data disk and delete the key file from the boot disk.</li>
+    </ol>
+    <p>The red warning then goes away, the Overview's <strong>Disk protection</strong> card shows <strong>Virtual TPM</strong>, and the console's status screen says <code>Disk protection: virtual TPM</code>. Your data, settings and licence stay as they were, the data is not re-encrypted, and your recovery key stays the same and keeps working.</p>
+    <p>If the TPM cannot open the data disk on that start, the appliance removes the new seal, starts with the key file as before and keeps showing the warning. Check that the device is a TPM 2.0, then <a href="/contact?topic=support">contact support</a>.</p>
+    <h3 id="after-vtpm">Afterwards</h3>
+    <ul>
+      <li><strong>Delete older copies.</strong> Snapshots and backups of the VM taken before the change still contain the old key file, so they can still be opened without the recovery key. Delete them once you have newer backups.</li>
+      <li><strong>Keep the VM and its TPM together.</strong> From now on the key opens only on this VM, with this TPM and this Secure Boot state. The appliance asks for the recovery key at the VM console if the VM is moved, cloned or restored without its TPM, or if Secure Boot is turned off or its keys change. Type the key there: the appliance unlocks, seals the key again and starts.</li>
+    </ul>
+
+    <h2 id="secure-boot">Secure Boot</h2>
+    <p>Secure Boot lets the VM's firmware start only boot software signed by a trusted authority, so the appliance knows it started its own software. Keep it on, with the Microsoft keys enrolled. While it is off, administrators see this notice:</p>
+    <div class="callout"><p>{secureBootNotice}</p></div>
+    <p>An administrator can hide the notice until they next sign in, and <strong>Settings › System › Disk protection</strong> turns it off for everyone. Turning on Secure Boot is the real fix.</p>
+    <p><strong>Have the recovery key at hand.</strong> With a virtual TPM, the data disk's key is sealed to the Secure Boot state. Turning Secure Boot on or off, or enrolling other keys, makes the appliance ask for the recovery key once at the VM console on the next start; after you type it, it seals the key to the new state and starts by itself again. Without a virtual TPM there is no prompt. Best of all, add the virtual TPM and turn on Secure Boot in the same shutdown.</p>
+    <p>With the VM powered off:</p>
+    <ul>
+      <li><strong>VMware ESXi / vSphere:</strong> <strong>Actions › Edit Settings › VM Options › Boot Options</strong>: firmware <strong>EFI</strong>, tick <strong>Secure Boot</strong>.</li>
+      <li><strong>Microsoft Hyper-V:</strong> <strong>Settings › Security</strong>: tick <strong>Enable Secure Boot</strong> and choose the template <strong>Microsoft UEFI Certificate Authority</strong> (not Microsoft Windows), or in PowerShell:<br /><code>Set-VMFirmware -VMName ccs-appliance -EnableSecureBoot On -SecureBootTemplate MicrosoftUEFICertificateAuthority</code></li>
+      <li><strong>Proxmox VE:</strong> Secure Boot is on when the <strong>EFI Disk</strong> line on <strong>Hardware</strong> shows <code>pre-enrolled-keys=1</code>. If it does not, select the EFI disk, <strong>Remove</strong>, then <strong>Add › EFI Disk</strong> with <strong>Pre-Enroll keys</strong> ticked; then remove the old disk, which stays as <strong>Unused Disk</strong>. If the host's firmware trusts only the 2023 Microsoft certificates, it needs <code>pve-edk2-firmware</code> 4.2025.05-1 or later.</li>
+    </ul>
+
+    <h2 id="recovery-key">The recovery key</h2>
+    <p>The recovery key is the only other way to open the data disk. The website shows it to the first administrator who signs in, and asks them to save it and type its last 8 letters back. Keep it outside the appliance: in a password manager or vault that does not run on this appliance, or as a sealed paper copy. Do not keep it in the VM's notes, on its disks or with its backups. It also resets a forgotten console PIN.</p>
+    <p>{site.company} does not keep a copy and cannot recover or reset it. If you lose the key and the appliance can no longer unlock its data disk by itself, the data cannot be recovered. If you have lost it but the appliance still starts by itself, make a new one at once: <strong>Settings › System › Disk protection › New recovery key</strong> (the website asks for your password), or <strong>Disk protection › New recovery key</strong> in the console menu. The old key stops working at once.</p>
+
+    <h2 id="help">Help</h2>
+    <p>Questions about an install? <a href="/contact?topic=support">Contact support</a> or email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>
+  </article>
+</Base>

@@ -55,9 +55,17 @@ export const zohoCheckout = {
 // ccs-appliance_<version>.{ova,qcow2,vhdx}, SHA256SUMS and SHA256SUMS.sig.
 export const appliance = {
   downloadsBaseUrl: 'https://downloads.amplytx.com/',
-  // Version of the release customers download, e.g. '20261212.e265730a61cc'. REPLACE once that
-  // release's folder is uploaded to the bucket.
-  version: 'REPLACE_WITH_RELEASE_VERSION',
+  // Version of the release customers download: the launch image r910 (product commit ec0daca),
+  // uploaded 2026-12-15 (Zoho AC1-T32). Change it only after the new release's folder is in the
+  // bucket and its SHA256SUMS.sig verifies against public/cosign.pub.
+  version: '20261215.ec0daca24a41-r910',
+  // The Amplytx release public key (AWS KMS alias/ccs-cosign, key ceremony 2026-12-14), the same
+  // cosign.pub every image pins for updates. Served from this site, not from the downloads
+  // bucket, so a copied bucket cannot swap it (product repo docs/install/verify-download.md and
+  // docs/runbooks/tuf-keys.md step 9). keyFingerprint is the SHA-256 of its DER form:
+  // openssl pkey -pubin -in cosign.pub -outform DER | sha256sum
+  releaseKeyPath: '/cosign.pub',
+  releaseKeyFingerprint: '837ce5f86934484cc5fd5afb57c3e6050d964729cbf820981c3c1b92e1805486',
   images: [
     { format: 'ova', label: 'VMware ESXi / vSphere (OVA)' },
     { format: 'vhdx', label: 'Microsoft Hyper-V, generation 2 (VHDX)' },

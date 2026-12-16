@@ -150,3 +150,14 @@ footer { border-top: 1px solid var(--line); background: var(--surface); }
 .legal { max-width: var(--max); margin: 0 auto; padding: 0 24px 34px; color: var(--muted); font-size: .85rem; }
 mark[data-missing] { background: #ffe08a; color: #3a2a00; padding: 0 4px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* install guide and download page: commands, file names, warnings */
+.prose code { font: .9em/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; overflow-wrap: anywhere; }
+.prose pre { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; margin: 10px 0 16px; }
+.prose pre code { background: none; border: 0; padding: 0; overflow-wrap: normal; white-space: pre; }
+.prose code.file { font-size: .82em; color: var(--muted); }
+.prose [id] { scroll-margin-top: 90px; }
+.callout { border: 1px solid var(--line); border-left: 4px solid var(--blue); background: var(--surface); border-radius: 10px; padding: 14px 18px; margin: 16px 0; }
+.callout.bad { border-left-color: #e5484d; }
+.callout p:last-child { margin-bottom: 0; }
+.toc { columns: 2 220px; padding-left: 20px; }
