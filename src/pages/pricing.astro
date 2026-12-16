@@ -24,7 +24,10 @@ const trialLabel = placeholders.trialAvailable ? `Request a ${pricing.trialDays}
       <div class="card" id="buy">
         <h3>Your yearly price</h3>
         <label for="agents">Number of agents</label>
-        <input id="agents" type="number" inputmode="numeric" min="1" max={MAX_AGENTS} step="1" value={startAgents} />
+        <input id="agents" type="number" inputmode="numeric" min="1" max={MAX_AGENTS} step="1" value={startAgents} aria-describedby="agents-match" />
+        <div class="callout" id="agents-match">
+          <p><strong>Your agent quantity must match your FortiVoice agent license count.</strong> Enter the number of call center agent licenses on your FortiVoice (its dashboard shows the license information). The appliance checks this, and if the FortiVoice has more agent licenses than your Amplytx seats, wallboards and reports pause after a 14-day notice until seats are added.</p>
+        </div>
 
         <table class="est" aria-live="polite">
           <tbody>
@@ -53,6 +56,7 @@ const trialLabel = placeholders.trialAvailable ? `Request a ${pricing.trialDays}
         <h3 style="margin-top:22px">How billing works</h3>
         <ul>
           <li>One yearly invoice for the platform fee and every agent seat.</li>
+          <li>The number of agents is the number of call center agent licenses on your FortiVoice.</li>
           <li>Agents added during the year are charged only up to your renewal date.</li>
           <li>Invoices, card details and renewal are in the <a href={site.zohoCustomerPortalUrl}>customer billing portal</a>.</li>
           <li>If you do not auto-renew, the appliance shows a reminder in the last 30 days. There is no grace period after the renewal date.</li>
