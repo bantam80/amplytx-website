@@ -1,9 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import { site, placeholders, pricing } from '../config';
+import { site } from '../config';
+const sent = Astro.url.searchParams.get('sent') === '1';
 const topics = [
-  ['demo', 'Request a demo'], ['quote', 'Pricing or a quote'], ['trial', placeholders.trialAvailable ? `Request a ${pricing.trialDays}-day trial` : 'Ask about a trial'],
-  ['partner', 'Partner program'], ['security', 'Security question'], ['support', 'Support'], ['other', 'Something else'],
+  ['demo', 'Request a demo'], ['quote', 'Pricing or a quote'],
+  ['partner', 'Partner programme'], ['security', 'Security question'], ['support', 'Support'], ['other', 'Something else'],
 ];
 ---
 <Base title="Contact" description="Request a demo, ask for a quote, or join the partner program." crumbs={[{ name: 'Contact', path: '/contact' }]}>

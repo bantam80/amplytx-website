@@ -9,7 +9,7 @@ const { heading = 'See it on a live call', text = 'Book a 30-minute live demo on
     <p class="lead" style="margin-inline:auto">{text}</p>
     <div class="actions" style="justify-content:center">
       <a class="btn" href={site.demoBookingUrl} target="_blank" rel="noopener">Book Now</a>
-      <a class="btn ghost" href={placeholders.trialAvailable ? '/contact?topic=trial' : '/pricing'}>{placeholders.trialAvailable ? 'Request a 30-day trial' : 'See pricing'}</a>
+      <a class="btn ghost" href={placeholders.trialAvailable ? '/pricing#trial' : '/pricing'}>{placeholders.trialAvailable ? 'Try it for 30 days' : 'See pricing'}</a>
     </div>
   </div>
 </div>
