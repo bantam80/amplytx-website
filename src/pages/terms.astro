@@ -1,9 +1,152 @@
 ---
+// Terms of service for Amplytx CC Studio. Amplifire, Inc. is the contracting party; Amplytx is its
+// brand. Adapted from Amplifire's Standard Terms and Conditions and its incorporated policies
+// (REV 2026.02, https://amplifiresolutions.com/legal) to a yearly software subscription for an
+// appliance the customer runs: the telecom, E911, messaging, numbering, hardware and onsite terms
+// are left out because this product has none of them. Pricing facts come from src/config.ts and
+// /pricing; product facts from the Fortivoice CC Studio repo (ADR-022, docs/install/updates.md).
 import Base from '../layouts/Base.astro';
+import Mail from '../components/Mail.astro';
+import { site, legal } from '../config';
+const p = site.product;
+const b = site.brand;
+const entity = legal.entityName;
 ---
-<Base title="Terms" noindex>
-  <section>
+<Base title="Terms of service" description={`The terms under which ${legal.entityName} licenses ${p}: a yearly subscription for a wallboard and reporting appliance you run on your own network.`} crumbs={[{ name: 'Terms of service', path: '/terms/' }]}>
+  <section class="prose">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Terms of service</nav>
     <h1>Terms of service</h1>
-    <p><strong>Draft placeholder.</strong> Replace with the reviewed terms before launch.</p>
+    <p class="meta">Effective date: {legal.termsEffectiveDate || <mark data-missing>[effective date]</mark>}</p>
+
+    <p>These terms govern your subscription to and use of {p}. Please read them before you buy. By completing a purchase, accepting a quote that refers to these terms, or installing or using {p}, you agree to them on behalf of the organisation you represent, and you confirm that you have authority to do so.</p>
+
+    <h2 id="parties">1. Who these terms are between</h2>
+    <p>{b} is a brand of {entity || <mark data-missing>[legal entity name]</mark>}{legal.dba && ` (doing business as ${legal.dba})`}. {b} is not a separate company. These terms are an agreement between {entity} ("we", "us") and the organisation that buys or uses {p} ("you", the customer).</p>
+    <p>If you have a separate written agreement with {entity} that is signed by both parties and expressly covers {p}, that agreement takes precedence where it conflicts with these terms.</p>
+
+    <h2 id="definitions">2. Definitions</h2>
+    <ul>
+      <li><strong>Software</strong> means the {p} appliance (the virtual machine image you download from us), the software in it, the updates we publish for it and its documentation.</li>
+      <li><strong>Subscription</strong> means your right to use the Software for a term, for the number of agent seats you have paid for.</li>
+      <li><strong>Order</strong> means a purchase through our checkout on this website, a quote from us that you accept, or an order placed through an authorised reseller.</li>
+      <li><strong>Users</strong> means the people you allow to use the Software, such as your employees and contractors.</li>
+      <li><strong>Customer Data</strong> means the call, agent, queue, user and other data the Software collects or stores for you.</li>
+      <li><strong>Licensing service</strong> means the service we run that registers your appliance and renews its licence.</li>
+    </ul>
+
+    <h2 id="licence">3. Your licence</h2>
+    <p>For the term of your Subscription, and as long as you pay for it and follow these terms, we grant you a non-exclusive, non-transferable licence to install and use the Software on one appliance per licence, for your own internal business purposes, for up to the number of agent seats in your Subscription.</p>
+    <p>You must not, and must not let anyone else:</p>
+    <ul>
+      <li>copy, modify, reverse engineer, decompile or disassemble the Software, except as the law allows despite this restriction;</li>
+      <li>bypass, disable or interfere with the licence checks, signed licences, the appliance's clock checks or other technical limits of the Software;</li>
+      <li>use the Software for more agents or appliances than you have paid for;</li>
+      <li>resell, sublicense, rent or lease the Software, or use it to provide a service to third parties, unless you are an authorised reseller or have our written permission;</li>
+      <li>use the Software unlawfully, to infringe anyone's rights, or in a way that harms our services or other customers.</li>
+    </ul>
+    <p>The Software includes open-source components. Each is licensed under its own licence, and nothing in these terms limits your rights under those licences.</p>
+
+    <h2 id="responsibilities">4. What you are responsible for</h2>
+    <p>{p} runs on your own infrastructure, so these things are yours to provide and look after:</p>
+    <ul>
+      <li>the virtual machine host, network, power and internet access the appliance needs, and a FortiVoice system it can reach;</li>
+      <li>securing the appliance and the network around it, including its administrator accounts, user access, certificates and sign-in settings;</li>
+      <li>backups: setting up the appliance's backup to storage you control, keeping your backup passphrase and the appliance's recovery key safe, and keeping your own copies of anything you need. We do not hold a copy of your data or your keys and cannot recover them;</li>
+      <li>your accounts with others that you connect to the Software, such as your phone system, directory, mail server, identity provider and AI provider, and paying for them;</li>
+      <li>giving your staff, agents and callers any notices, and getting any consents, that the law requires for the call and agent data you collect and how you use it;</li>
+      <li>deciding whether {p} is suitable for your legal, regulatory and industry requirements.</li>
+    </ul>
+    <p>Tell us promptly at <Mail to={site.contactEmail} /> if you suspect unauthorised access to the Software or misuse of your licence.</p>
+
+    <h2 id="data">5. Your data and privacy</h2>
+    <p>Customer Data is yours and stays on your appliance and the storage you choose. We do not receive it, and we do not access your appliance unless you give us access to help with a support request. If you send us a support bundle or give us access, we use what we receive only for that request.</p>
+    <p>The appliance sends our licensing service only what licensing needs: its registration, its licence, and a health report (software version, number of agents, up or down, error counts, update state). We may use health reports, combined across appliances so that no customer or person is identified, to improve {p}. Our <a href="/privacy/">privacy policy</a> describes the information we handle and how.</p>
+    <p>{p} is not designed to process health, payment card or other specially regulated data, and we do not agree to receive such data unless we sign an addendum saying so.</p>
+
+    <h2 id="ask">6. Ask and other third-party services</h2>
+    <p>Ask is an optional feature. It uses an AI provider you choose, under your own account and agreement with that provider, and you pay that provider directly. The appliance sends your questions and the data needed to answer them straight to that provider; we are not part of that exchange and are not responsible for the provider's service. Answers from AI can be wrong: check them before you rely on them.</p>
+    <p>{p} works with FortiVoice and other third-party products that we do not control. Fortinet, your hypervisor's vendor and other providers may change their products in ways that affect {p}. We will make reasonable efforts to keep {p} compatible with the versions listed on our <a href="/compatibility">compatibility page</a>, but we are not responsible for third-party products or changes to them.</p>
+
+    <h2 id="fees">7. Fees, billing and taxes</h2>
+    <ul>
+      <li><strong>Price.</strong> The price is on our <a href="/pricing">pricing page</a> or in your quote: a yearly platform fee plus a fee for each agent seat, billed together once a year in advance, in US dollars.</li>
+      <li><strong>Payment.</strong> Payment at checkout is taken by our billing provider, Zoho Billing, and its payment gateway. If we agree to invoice you instead, payment is due within 30 days of the invoice date.</li>
+      <li><strong>Adding agents.</strong> Agent seats you add during the year are charged only for the time left until your renewal date.</li>
+      <li><strong>Taxes.</strong> We do not charge sales tax on {p}. Our prices do not include any other taxes, duties or withholdings that apply where you are; if any apply, you are responsible for them, except taxes on our income.</li>
+      <li><strong>Billing questions.</strong> If you think an invoice is wrong, tell us in writing within 60 days of its date, saying which amount and why. Amounts not in dispute remain due.</li>
+      <li><strong>Late payment.</strong> On invoiced amounts that are overdue and not disputed in good faith, we may charge interest of 1.5% a month, or the highest rate the law allows if that is lower.</li>
+      <li><strong>Price changes.</strong> We may change our prices for future terms. A change applies to your Subscription only from your next renewal, and we will tell you at least 30 days before that renewal.</li>
+      <li><strong>Refunds.</strong> Fees are not refundable, except as section 11 (warranty) and section 9 (ending the Subscription) say.</li>
+    </ul>
+
+    <h2 id="resellers">8. Buying through a reseller</h2>
+    <p>If you buy {p} through an authorised reseller, your price, invoicing and payment terms are between you and the reseller, and the reseller may provide your first-line support. These terms still govern your use of the Software. A reseller is not our agent and cannot change these terms or make promises on our behalf. If we do not receive payment for your Subscription, we may suspend your licence as section 9 describes, after giving you notice.</p>
+
+    <h2 id="term">9. Term, renewal, expiry and ending the Subscription</h2>
+    <ul>
+      <li><strong>Term.</strong> Your Subscription lasts one year from the date of your Order, unless your Order says otherwise.</li>
+      <li><strong>Renewal.</strong> If your Subscription is set to renew automatically, it renews for another year at the end of each term, and we charge the payment method on file. You can turn off automatic renewal in the <a href={site.zohoCustomerPortalUrl}>customer billing portal</a> at any time before the renewal date. If your Subscription does not renew automatically, the appliance shows a reminder in the last 30 days of the term.</li>
+      <li><strong>Expiry.</strong> There is no grace period. When the term ends without renewal, the licence expires: the live wallboards stop, the appliance's website is limited to its licence pages, and it is no longer offered updates. The appliance keeps collecting call data, so renewing restores full use without a gap in your data.</li>
+      <li><strong>Cancelling.</strong> You may stop renewal at any time; the Subscription then ends at the end of the term you have paid for. There is no refund for the rest of that term.</li>
+      <li><strong>Suspension.</strong> If an amount that is not in dispute is unpaid, we may suspend your licence after giving you 10 days' written notice and a chance to pay. We may also suspend a licence immediately if we reasonably believe it is being misused, has been copied or tampered with, or that continuing would create a security or legal risk, and we will tell you why.</li>
+      <li><strong>Ending for breach.</strong> Either of us may end these terms if the other materially breaches them and does not fix the breach within 30 days of written notice. If you end them because of our uncured breach, we will refund the fees you prepaid for the rest of the term.</li>
+      <li><strong>After the Subscription ends.</strong> You must stop using the Software, except for its licence pages. Your Customer Data stays on your appliance and in your backups; we hold no copy, so there is nothing for us to return or delete.</li>
+    </ul>
+
+    <h2 id="support">10. Updates and support</h2>
+    <p>While your Subscription is active, you are entitled to the updates we publish. The appliance checks for updates every night, and an administrator decides when to install one; it never updates itself. We may ask you to install the latest update before we can help with an issue the update fixes.</p>
+    <p>Support is by email to <Mail to={site.contactEmail} />, during business hours: Monday to Friday, 8:00 AM to 5:00 PM Eastern Time, except U.S. public holidays. It covers installing, setting up and using {p}, and problems with the Software. We respond on a commercially reasonable, best-effort basis and do not guarantee response or fix times. Work on your own network, phone system or other systems is outside included support; we can quote for it separately.</p>
+
+    <h2 id="warranty">11. Warranty and disclaimers</h2>
+    <p>For 90 days after you first buy {p}, we warrant that the Software will perform materially as its documentation describes. If it does not, tell us within that time, and we will correct it or, if we cannot do so within a reasonable time, refund the fees you paid for the rest of the term. That is your only remedy under this warranty.</p>
+    <p>Except for that warranty, the Software is provided "as is". We do not warrant that it will be uninterrupted or error-free, that its data or reports will be complete or accurate in every case, or that it will meet your legal or regulatory requirements. To the extent the law allows, we disclaim all other warranties, express or implied, including warranties of merchantability, fitness for a particular purpose and non-infringement.</p>
+    <p>{p} is a monitoring and reporting tool. Do not use it as the only means of running emergency, life-safety or other high-risk call handling.</p>
+
+    <h2 id="indemnity">12. Indemnities</h2>
+    <p><strong>From us.</strong> We will defend you against any third-party claim that the Software, as we provide it, infringes a patent or copyright, and pay any damages a court finally awards or that we agree in a settlement. If such a claim is made or likely, we may get you the right to keep using the Software, change or replace it, or end your Subscription and refund the fees you prepaid for the rest of the term. This does not apply to claims caused by third-party products, your data, changes not made by us, use against the documentation or these terms, or combining the Software with things we did not provide.</p>
+    <p><strong>From you.</strong> You will defend us against any third-party claim arising from your Customer Data, your use of the Software in breach of these terms or the law, or your failure to give notices or obtain consents you are required to, and pay any damages a court finally awards or that you agree in a settlement.</p>
+    <p>The party asking for protection must tell the other promptly, let it control the defence and settlement, and give reasonable help. No settlement may impose an admission or obligation on the protected party without its consent.</p>
+
+    <h2 id="liability">13. Limits of liability</h2>
+    <p>Neither of us is liable to the other for indirect, special, incidental, consequential or punitive damages, or for lost profits, revenue, goodwill or data, or business interruption, even if told they were possible.</p>
+    <p>Each party's total liability arising out of or relating to these terms or {p} is limited to the amounts paid or payable by you for {p} in the 12 months before the event that gave rise to the claim.</p>
+    <p>These limits do not apply to your obligation to pay fees, either party's indemnity obligations, fraud or wilful misconduct, your breach of section 3 (licence), or anything else the law does not allow to be limited.</p>
+
+    <h2 id="confidentiality">14. Confidentiality</h2>
+    <p>Each of us will protect the other's non-public business and technical information with reasonable care, use it only for these terms, and disclose it only where the law requires, after notice where the law allows. This lasts for three years after the Subscription ends, and for trade secrets as long as they remain trade secrets. We may name you as a customer in customer lists unless you tell us not to; anything else public, such as a case study or using your logo, needs your written approval.</p>
+
+    <h2 id="ip">15. Ownership and feedback</h2>
+    <p>We and our licensors own the Software, the {b} brand and everything we provide, including all intellectual property in them. You own your Customer Data. If you send us suggestions or feedback, we may use them without any obligation to you.</p>
+
+    <h2 id="law">16. Governing law and disputes</h2>
+    <p>These terms are governed by the laws of {legal.governingLaw || <mark data-missing>[governing law]</mark>}. Each party agrees to the exclusive jurisdiction of {legal.venue || <mark data-missing>[courts]</mark>}, except that either party may seek an injunction in any court with jurisdiction, and we may bring a claim for unpaid fees in any court with jurisdiction. To the extent the law allows, each party waives any right to a jury trial and to take part in a class action. Any claim must be brought within two years after it arises, except claims for unpaid fees, breach of confidentiality, misuse of intellectual property or indemnity, or where the law does not allow the period to be shortened.</p>
+
+    <h2 id="public-sector">17. Public-sector customers</h2>
+    <p>If you are a government or public-sector body, laws on appropriations, procurement, public records or immunity may apply to you. Contact us before you buy; where {entity}'s Public Sector Rider is attached to your Order, it modifies these terms as it describes.</p>
+
+    <h2 id="general">18. General</h2>
+    <ul>
+      <li><strong>Compliance.</strong> Each party will comply with the export control, sanctions and anti-corruption laws that apply to it. You must not use or export the Software where those laws forbid it.</li>
+      <li><strong>Force majeure.</strong> Neither of us is liable for delays or failures caused by events beyond our reasonable control. This does not excuse paying fees for a Subscription already provided.</li>
+      <li><strong>Assignment.</strong> Neither of us may transfer these terms without the other's written consent, except to an affiliate or a successor in a merger, reorganisation or sale of all or most of its business or assets.</li>
+      <li><strong>Notices.</strong> We send notices about your Subscription by email to your billing contact. Legal notices to us must be sent in writing to {entity}, {legal.postalAddress || <mark data-missing>[postal address]</mark>}, Attn: Legal Notices, with a copy to <Mail to={legal.privacyEmail} />.</li>
+      <li><strong>Changes to these terms.</strong> We may update these terms. Updates apply to new Orders and renewals after we publish them. During a term you have already paid for, an update will not materially reduce your rights or increase your obligations unless the law requires it.</li>
+      <li><strong>Order of precedence.</strong> If documents conflict: a written agreement signed by both parties, then an accepted quote, then these terms, then our documentation. Terms in your purchase order do not apply.</li>
+      <li><strong>Independent parties.</strong> We are independent contractors. These terms give no rights to anyone else.</li>
+      <li><strong>Survival.</strong> Sections that by their nature should continue after the Subscription ends do so, including fees owed, ownership, confidentiality, disclaimers, indemnities, limits of liability and governing law.</li>
+      <li><strong>Whole agreement.</strong> These terms, your Order and our <a href="/privacy/">privacy policy</a> are the whole agreement about {p}. If a court finds part of these terms unenforceable, the rest still applies. Not enforcing a term is not a waiver of it.</li>
+    </ul>
+
+    <h2 id="contact">19. Contact</h2>
+    <p>{entity}{legal.dba && ` (${legal.dba})`}<br />{legal.postalAddress || <mark data-missing>[postal address]</mark>}<br /><Mail to={site.contactEmail} /></p>
   </section>
 </Base>
+
+<style>
+  .prose { max-width: 780px; }
+  .prose h1 { font-size: clamp(2rem, 4vw, 2.6rem); }
+  .prose h2 { font-size: 1.4rem; margin-top: 36px; }
+  .meta { color: var(--muted); }
+  .prose li { margin-bottom: 6px; }
+  mark[data-missing] { background: #ffe08a; color: #3a2a00; padding: 0 4px; border-radius: 4px; }
+</style>

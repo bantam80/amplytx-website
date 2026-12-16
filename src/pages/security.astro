@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { site } from '../config';
 ---
-<Base title="Security and privacy" description="Your call data stays on your own appliance. Here is what stays with you, what Amplytx sees, and how sign-in works." crumbs={[{ name: 'Security', path: '/security' }]}>
+<Base title="Security and privacy" description="Your call data stays on your own appliance. Here is what stays with you, what we receive, and how sign-in works." crumbs={[{ name: 'Security', path: '/security' }]}>
   <section class="prose">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Security</nav>
     <h1>Security and privacy</h1>
@@ -12,18 +12,19 @@ import { site } from '../config';
     <ul>
       <li>Call records, agent activity and queue statistics</li>
       <li>Wallboards, reports and scheduled report contents</li>
-      <li>Questions you type into Ask</li>
-      <li>User passwords and your phone-system, directory and mail credentials</li>
+      <li>Users, passwords and sign-in</li>
+      <li>Your phone-system, directory, mail and AI provider credentials</li>
+      <li>Backups, which go to storage you choose, encrypted with your passphrase</li>
     </ul>
-    <h2>What Amplytx sees</h2>
+    <h2>What we receive</h2>
     <ul>
-      <li>Account, billing and licence details</li>
-      <li>Appliance status: a random name, software version, up or down</li>
-      <li>Sign-in details when you use Microsoft or Google: name, email and an account identifier</li>
+      <li>Billing details, through our billing provider, Zoho Billing</li>
+      <li>Your billing contact, your licence and your appliance's registration</li>
+      <li>A basic health report from the appliance: software version, number of agents, up or down, error counts</li>
     </ul>
-    <p>Our <a href="/privacy">privacy policy</a> lists every item, why we need it and how long we keep it.</p>
+    <p>Our <a href="/privacy/">privacy policy</a> lists every item, why we need it and how long we keep it.</p>
     <h2>Sign-in</h2>
-    <p>Staff sign in with a password or with a Microsoft or Google work account. From Google we ask only for basic profile information. We never request access to mail, files or calendars.</p>
+    <p>Staff sign in to the appliance with a password, through your directory, or with your own Microsoft, Google or other single sign-on app. Sign-in happens between the appliance and your identity provider; we are not part of it.</p>
     <h2>Ask and AI providers</h2>
     <p>Ask is optional. If you use it, your appliance talks directly to the AI provider you picked, with your own key and your own agreement. Amplytx is not in the middle.</p>
     <h2>Website</h2>

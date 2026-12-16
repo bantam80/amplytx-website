@@ -121,9 +121,9 @@ Start-VM -Name ccs-appliance</code></pre>
 
     <h2 id="recovery-key">The recovery key</h2>
     <p>The recovery key is the only other way to open the data disk. The website shows it to the first administrator who signs in, and asks them to save it and type its last 8 letters back. Keep it outside the appliance: in a password manager or vault that does not run on this appliance, or as a sealed paper copy. Do not keep it in the VM's notes, on its disks or with its backups. It also resets a forgotten console PIN.</p>
-    <p>{site.company} does not keep a copy and cannot recover or reset it. If you lose the key and the appliance can no longer unlock its data disk by itself, the data cannot be recovered. If you have lost it but the appliance still starts by itself, make a new one at once: <strong>Settings › System › Disk protection › New recovery key</strong> (the website asks for your password), or <strong>Disk protection › New recovery key</strong> in the console menu. The old key stops working at once.</p>
+    <p>{site.brand} does not keep a copy and cannot recover or reset it. If you lose the key and the appliance can no longer unlock its data disk by itself, the data cannot be recovered. If you have lost it but the appliance still starts by itself, make a new one at once: <strong>Settings › System › Disk protection › New recovery key</strong> (the website asks for your password), or <strong>Disk protection › New recovery key</strong> in the console menu. The old key stops working at once.</p>
 
     <h2 id="help">Help</h2>
-    <p>Questions about an install? <a href="/contact?topic=support">Contact support</a> or email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>
+    <p>Questions about an install? <a href="/contact?topic=support">Contact support</a> or email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>. Support hours, updates and your licence are covered by our <a href="/terms/#support">terms of service</a>; what the appliance sends us is in our <a href="/privacy/">privacy policy</a>.</p>
   </article>
 </Base>

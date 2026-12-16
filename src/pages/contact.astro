@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { placeholders, pricing } from '../config';
+import { site, placeholders, pricing } from '../config';
 const sent = Astro.url.searchParams.get('sent') === '1';
 const topics = [
   ['demo', 'Request a demo'], ['quote', 'Pricing or a quote'], ['trial', placeholders.trialAvailable ? `Request a ${pricing.trialDays}-day trial` : 'Ask about a trial'],
@@ -11,7 +11,7 @@ const topics = [
   <section>
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Contact</nav>
     <h1>Talk to us</h1>
-    <p class="lead">Tell us about your FortiVoice and what you want to see. We reply by email.</p>
+    <p class="lead">Tell us about your FortiVoice and what you want to see. We reply by email. You can also email us directly at <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>
     {sent && <p class="card" role="status">Thanks. We have your message and will reply soon.</p>}
     <form method="post" action="/api/contact" style="max-width:560px">
       <label for="topic">What is this about?</label>
@@ -27,7 +27,7 @@ const topics = [
       <label for="message">How can we help?</label>
       <textarea id="message" name="message" rows="5" required maxlength="4000"></textarea>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-      <p class="note" style="margin-top:12px">We use what you send only to reply. See the <a href="/privacy">privacy policy</a>.</p>
+      <p class="note" style="margin-top:12px">We use what you send only to reply. See the <a href="/privacy/">privacy policy</a>.</p>
       <p><button class="btn" type="submit">Send</button></p>
     </form>
   </section>

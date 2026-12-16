@@ -3,7 +3,7 @@
 // https://amplytx.com/buy/thank-you (see `zohoCheckout` in src/config.ts). Not indexed and left
 // out of the sitemap (astro.config.mjs).
 import Base from '../../layouts/Base.astro';
-import { site } from '../../config';
+import { site, legal } from '../../config';
 ---
 <Base title="Thank you for your order" description={`What happens after you buy ${site.product}.`} noindex>
   <section class="prose">
@@ -30,5 +30,8 @@ import { site } from '../../config';
 
     <h2>Invoices, payment and renewal</h2>
     <p>Your invoices, card details and renewal are in the <a href={site.zohoCustomerPortalUrl}>customer billing portal</a>, run by our billing provider, Zoho Billing. Agents you add during the year are charged only up to your renewal date. If you do not auto-renew, the appliance shows a reminder in the last 30 days before the renewal date.</p>
+
+    <h2>Your agreement</h2>
+    <p>Your subscription is with {legal.entityName}, under our <a href="/terms/">terms of service</a>. {site.brand} is a brand of {legal.entityName} Our <a href="/privacy/">privacy policy</a> explains the little information we receive about your appliance.</p>
   </section>
 </Base>

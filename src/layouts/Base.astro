@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { site, placeholders } from '../config';
+import { site, legal, placeholders } from '../config';
 interface Crumb { name: string; path: string }
 interface Props { title?: string; description?: string; crumbs?: Crumb[]; schema?: object[]; noindex?: boolean }
 const { title, description = site.tagline, crumbs = [], schema = [], noindex = false } = Astro.props;
@@ -17,7 +17,8 @@ const nav = [
   ['/resources', 'Resources'],
 ] as const;
 const graph: object[] = [
-  { '@context': 'https://schema.org', '@type': 'Organization', name: site.company, url: site.url, logo: new URL('/logo.png', site.url).href },
+  // The organisation is Amplifire, Inc.; Amplytx is its brand, not a company of its own.
+  { '@context': 'https://schema.org', '@type': 'Organization', name: legal.entityName, legalName: legal.entityName, url: site.url, email: site.contactEmail, brand: { '@type': 'Brand', name: site.brand, logo: new URL('/logo.png', site.url).href } },
   { '@context': 'https://schema.org', '@type': 'WebSite', name: site.product, url: site.url },
   ...schema,
 ];
@@ -59,9 +60,9 @@ if (crumbs.length) {
     <a class="skip" href="#main">Skip to content</a>
     <header class="top">
       <div class="top-in">
-        <a class="brand" href="/" aria-label={`${site.company} home`}>
+        <a class="brand" href="/" aria-label={`${site.brand} home`}>
           <img src="/logo-96.png" alt="" width="36" height="36" />
-          <span>{site.company}</span>
+          <span>{site.brand}</span>
         </a>
         <nav aria-label="Main">
           {nav.map(([href, label]) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
@@ -74,7 +75,7 @@ if (crumbs.length) {
     <footer>
       <div class="foot">
         <div>
-          <a class="brand" href="/"><img src="/logo-96.png" alt="" width="32" height="32" /><span>{site.company}</span></a>
+          <a class="brand" href="/"><img src="/logo-96.png" alt="" width="32" height="32" /><span>{site.brand}</span></a>
           <p class="note" style="margin-top:12px">{site.tagline}</p>
           {placeholders.partnerBadgeUrl
             ? <img src={placeholders.partnerBadgeUrl} alt="Fortinet partner" height="44" />
@@ -103,13 +104,13 @@ if (crumbs.length) {
         <div>
           <h2>Legal</h2>
           <ul>
-            <li><a href="/privacy">Privacy policy</a></li>
-            <li><a href="/terms">Terms</a></li>
+            <li><a href="/privacy/">Privacy policy</a></li>
+            <li><a href="/terms/">Terms of service</a></li>
             <li><a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></li>
           </ul>
         </div>
       </div>
-      <p class="legal">&copy; {new Date().getFullYear()} {site.company}. {site.product} is a trademark of {site.company}. Fortinet, FortiVoice and FortiFone are trademarks of Fortinet, Inc.</p>
+      <p class="legal">&copy; {new Date().getFullYear()} {legal.entityName} {site.brand} is a brand of {legal.entityName} {site.brand} and {site.product} are trademarks of {legal.entityName} Fortinet, FortiVoice and FortiFone are trademarks of Fortinet, Inc.</p>
     </footer>
   </body>
 </html>

@@ -2,7 +2,10 @@
 // Every value containing REPLACE is a placeholder for the owner to fill in; scripts/deploy.mjs
 // refuses to deploy while any built page still contains REPLACE.
 export const site = {
-  company: 'Amplytx',
+  // Amplytx is a brand of Amplifire, Inc., not a company or legal entity of its own (owner,
+  // 2026-12-16). Use `brand` for the name shown on the site and `legal.entityName` wherever a
+  // company is meant: copyright, contracting party, data controller, schema.org Organization.
+  brand: 'Amplytx',
   product: 'Amplytx CC Studio',
   tagline: 'Live contact centre wallboards and reports for FortiVoice, on a box in your own network.',
   url: 'https://amplytx.com',
@@ -21,7 +24,9 @@ export const site = {
   applianceDownloadUrl: 'https://amplytx.com/download',
   // Sender of the registration code email after payment.
   registrationEmailFrom: 'no-reply@mail.amplytx.com',
-  contactEmail: 'sales@amplytx.com',
+  // The one public contact address: a real, monitored Amplifire inbox (owner, 2026-12-16). There is
+  // no other public inbox, and none on amplytx.com. The contact form delivers here too (functions/api/contact.ts).
+  contactEmail: 'support@amplifiresolutions.com',
 };
 
 // Zoho Billing hosted checkout. The Buy button on /pricing goes to
@@ -84,13 +89,24 @@ export const pricing = {
   trialDays: 30,
 };
 
-// Facts the privacy policy needs. Empty strings render as a highlighted gap marked data-missing,
-// and scripts/deploy.mjs refuses to deploy while any page still has one.
+// Facts the privacy policy and terms need. Empty strings render as a highlighted gap marked
+// data-missing, and scripts/deploy.mjs refuses to deploy while any page still has one.
+// Company facts come from Amplifire's own legal terms (https://amplifiresolutions.com/legal,
+// Standard Terms REV 2026.02, effective 1 January 2026); never invent them here.
 export const legal = {
-  entityName: 'Amplifire, Inc.', // registered legal name of the company, e.g. "Amplytx LLC"
-  postalAddress: '2100 Westshore Dr #1016, Cumming, GA 30041', // postal address for privacy requests
-  privacyEmail: 'support@amplifiresolutions.com', // inbox that handles privacy requests
-  effectiveDate: '18 November 2026', // set when the owner approves the text, e.g. "1 December 2026"
+  entityName: 'Amplifire, Inc.', // registered legal name of the company that owns the Amplytx brand
+  dba: 'Amplifire Solutions', // Amplifire's trade name, as its Standard Terms give it
+  // Postal address for privacy requests and legal notices: the notice address in Amplifire's
+  // Standard Terms section 17 (checked 2026-12-16). Until then this site showed
+  // "2100 Westshore Dr #1016, Cumming, GA 30041"; the owner confirms which is current.
+  postalAddress: '112B North Main St., Cumming, GA 30040',
+  privacyEmail: 'support@amplifiresolutions.com', // inbox that handles privacy requests and legal-notice copies
+  amplifireLegalUrl: 'https://amplifiresolutions.com/legal',
+  // Governing law and courts: as in Amplifire's Standard Terms section 16.
+  governingLaw: 'the State of Georgia, USA',
+  venue: 'the state and federal courts located in Forsyth County, Georgia',
+  effectiveDate: '16 December 2026', // privacy policy; set to the day the owner approves the text
+  termsEffectiveDate: '16 December 2026', // terms; set to the day the owner approves the text
   securityLogRetentionDays: 90, // approved with the policy text 2026-11-18
   requestResponseDays: 30, // approved with the policy text 2026-11-18
 };
@@ -100,7 +116,7 @@ export const legal = {
 export const placeholders = {
   demoVideoUrl: '', // YouTube/Vimeo embed URL or an MP4 in /public
   partnerBadgeUrl: '', // Fortinet partner badge image (owner has the right to use it), e.g. '/fortinet-partner.png'
-  partnerStatement: 'Amplytx is a Fortinet partner.',
+  partnerStatement: 'Amplytx is a brand of Amplifire, Inc., a Fortinet partner.',
   screenshots: [] as string[], // real wallboard screenshots from the lab appliance, e.g. '/shots/wallboard.png'
   trialAvailable: false, // switch to true once a trial exists
 };

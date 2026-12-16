@@ -1,0 +1,6 @@
+---
+// A mailto link that shows the address.
+interface Props { to: string }
+const { to } = Astro.props;
+---
+<a href={`mailto:${to}`}>{to}</a>
