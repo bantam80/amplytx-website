@@ -27,6 +27,8 @@ export const site = {
   // The one public contact address: a real, monitored Amplifire inbox (owner, 2026-12-16). There is
   // no other public inbox, and none on amplytx.com. The contact form delivers here too (functions/api/contact.ts).
   contactEmail: 'support@amplifiresolutions.com',
+  // Amplifire's support ticket portal; support hours Monday to Friday, 8 AM to 5 PM Eastern (owner, 2026-12-16).
+  supportPortalUrl: 'https://support.amplifiresolutions.com/',
 };
 
 // Zoho Billing hosted checkout. The Buy button on /pricing goes to

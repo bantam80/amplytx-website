@@ -36,6 +36,7 @@ const entity = legal.entityName;
 
     <h2 id="licence">3. Your licence</h2>
     <p>For the term of your Subscription, and as long as you pay for it and follow these terms, we grant you a non-exclusive, non-transferable licence to install and use the Software on one appliance per licence, for your own internal business purposes, for up to the number of agent seats in your Subscription.</p>
+    <p><strong>Agent seats.</strong> You need one agent seat for each agent licence on the FortiVoice system the appliance monitors. For example, if your FortiVoice has 100 agent licences, you need 100 agent seats.</p>
     <p>You must not, and must not let anyone else:</p>
     <ul>
       <li>copy, modify, reverse engineer, decompile or disassemble the Software, except as the law allows despite this restriction;</li>
@@ -95,7 +96,9 @@ const entity = legal.entityName;
 
     <h2 id="support">10. Updates and support</h2>
     <p>While your Subscription is active, you are entitled to the updates we publish. The appliance checks for updates every night, and an administrator decides when to install one; it never updates itself. We may ask you to install the latest update before we can help with an issue the update fixes.</p>
-    <p>Support is by email to <Mail to={site.contactEmail} />, during business hours: Monday to Friday, 8:00 AM to 5:00 PM Eastern Time, except U.S. public holidays. It covers installing, setting up and using {p}, and problems with the Software. We respond on a commercially reasonable, best-effort basis and do not guarantee response or fix times. Work on your own network, phone system or other systems is outside included support; we can quote for it separately.</p>
+    <p>Support is through our ticket portal at <a href={site.supportPortalUrl}>{site.supportPortalUrl.replace('https://', '').replace(/\/$/, '')}</a> or by email to <Mail to={site.contactEmail} />, during business hours: Monday to Friday, 8:00 AM to 5:00 PM Eastern Time, except U.S. public holidays. It covers installing, setting up and using {p}, and problems with the Software. We respond on a commercially reasonable, best-effort basis and do not guarantee response or fix times. Work on your own network, phone system or other systems is outside included support; we can quote for it separately.</p>
+
+    <p><strong>Trials.</strong> If we give you a trial, it lasts 30 days and you install the appliance yourself. A trial is free, is provided as is without the warranty in section 11, and ends automatically at the end of the trial period unless you buy a Subscription.</p>
 
     <h2 id="warranty">11. Warranty and disclaimers</h2>
     <p>For 90 days after you first buy {p}, we warrant that the Software will perform materially as its documentation describes. If it does not, tell us within that time, and we will correct it or, if we cannot do so within a reasonable time, refund the fees you paid for the rest of the term. That is your only remedy under this warranty.</p>
