@@ -33,7 +33,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   if (env.ZEPTOMAIL_TOKEN) {
     channels.push(sendMail(env, {
       to, fromName: 'Amplytx website', replyTo: { address: lead.email, name: lead.name },
-      subject: `amplytx.com contact: ${lead.topic || 'enquiry'} from ${lead.name}`,
+      subject: `amplytx.com contact: ${lead.topic || 'inquiry'} from ${lead.name}`,
       text: [`Topic: ${lead.topic || '(none)'}`, `Name: ${lead.name}`, `Email: ${lead.email}`, `Company: ${lead.company || '(not given)'}`,
         '', lead.message, '', '-- Sent from the contact form on amplytx.com. Reply to answer the visitor.'].join('\n'),
     }));

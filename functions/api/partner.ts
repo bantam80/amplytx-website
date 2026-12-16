@@ -58,7 +58,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       `FortiVoice experience: ${a.fortivoice_experience || '(not given)'}`,
       `Approximate number of FortiVoice customers: ${a.fortivoice_customers || '(not given)'}`,
       '', 'Message:', a.message, '',
-      'The applicant agreed to be contacted about the partner programme (privacy policy: https://amplytx.com/privacy/).',
+      'The applicant agreed to be contacted about the partner program (privacy policy: https://amplytx.com/privacy/).',
       '-- Reply to this email to answer the applicant.',
     ].join('\n'),
   });

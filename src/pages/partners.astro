@@ -1,23 +1,22 @@
 ---
-// Partner programme and application form. Applications are emailed by functions/api/partner.ts to
+// Partner program and application form. Applications are emailed by functions/api/partner.ts to
 // site.partnerApplicationsTo (config, never shown here). Partner pricing and materials sit in a partner
 // portal for approved partners (owner, 2026-12-16), so this page publishes neither.
 import Base from '../layouts/Base.astro';
 import { site, legal } from '../config';
-const sent = Astro.url.searchParams.get('sent') === '1';
 ---
 <Base title="Partners and resellers" description="Resell and support Amplytx CC Studio for your FortiVoice customers. Apply to join the partner program." crumbs={[{ name: 'Partners', path: '/partners' }]}>
   <section>
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Partners</nav>
     <p class="eyebrow">Partner program</p>
     <h1>Give your FortiVoice customers real reporting</h1>
-    <p class="lead">If you sell, install or support FortiVoice, {site.product} fills the gap your customers notice first: live wallboards and contact-centre reporting. {site.brand} is a brand of {legal.entityName}</p>
+    <p class="lead">If you sell, install or support FortiVoice, {site.product} fills the gap your customers notice first: live wallboards and contact-center reporting. {site.brand} is a brand of {legal.entityName}</p>
     <div class="actions"><a class="btn" href="#apply">Become a partner</a></div>
   </section>
   <div class="band"><div class="wrap">
     <h2>Why partner with us</h2>
     <div class="grid">
-      <div class="card"><h3>A product your customers ask for</h3><p>Live wallboards and contact-centre reports for FortiVoice, on an appliance in the customer's own network.</p></div>
+      <div class="card"><h3>A product your customers ask for</h3><p>Live wallboards and contact-center reports for FortiVoice, on an appliance in the customer's own network.</p></div>
       <div class="card"><h3>Recurring revenue</h3><p>Yearly subscriptions per agent seat, renewed each year. Partner pricing is in the partner portal.</p></div>
       <div class="card"><h3>Easy to deploy</h3><p>A virtual appliance for VMware, Hyper-V or Proxmox, a registration code and a short setup. You keep the customer relationship.</p></div>
       <div class="card"><h3>Partner portal</h3><p>Approved partners get access to partner pricing, sales and marketing materials in our partner portal.</p></div>
@@ -35,7 +34,7 @@ const sent = Astro.url.searchParams.get('sent') === '1';
   <div class="band" id="apply"><div class="wrap">
     <h2>Become a partner</h2>
     <p class="lead">Tell us about your business. We review every application and reply by email.</p>
-    {sent && <p class="card" role="status">Thanks. We have your application and will be in touch.</p>}
+    <p class="card" role="status" id="sent" hidden>Thanks. We have your application and will be in touch.</p>
     <form method="post" action="/api/partner" class="apply">
       <div class="two">
         <div><label for="first_name">First name</label><input id="first_name" name="first_name" required maxlength="80" autocomplete="given-name" /></div>
@@ -54,10 +53,14 @@ const sent = Astro.url.searchParams.get('sent') === '1';
       <label for="message">Message</label>
       <textarea id="message" name="message" rows="4" required maxlength="4000" placeholder="What would you like to know, and how do you plan to offer it?"></textarea>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-      <label class="check"><input type="checkbox" name="consent" value="yes" required /> I agree that {legal.entityName} may use these details to review my application and contact me about the partner programme, as described in the <a href="/privacy/">privacy policy</a>.</label>
+      <label class="check"><input type="checkbox" name="consent" value="yes" required /> I agree that {legal.entityName} may use these details to review my application and contact me about the partner program, as described in the <a href="/privacy/">privacy policy</a>.</label>
       <p><button class="btn" type="submit">Send application</button></p>
     </form>
   </div></div>
+  <script>
+    // The site is static, so the query string is read in the browser, not at build time.
+    if (new URLSearchParams(location.search).get('sent') === '1') document.getElementById('sent')?.removeAttribute('hidden');
+  </script>
 </Base>
 
 <style>

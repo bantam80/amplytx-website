@@ -16,3 +16,9 @@ test('the contact page shows its thanks message for ?sent=1 in the browser', () 
   assert.match(s, /id="sent" hidden>Thanks\. We have your message/);
   assert.match(s, /q\.get\('sent'\) === '1'/);
 });
+
+test('the partners page shows its thanks message for ?sent=1 in the browser', () => {
+  const s = readFileSync('src/pages/partners.astro', 'utf8');
+  assert.match(s, /id="sent" hidden>Thanks\. We have your application/);
+  assert.match(s, /get\('sent'\) === '1'/);
+});

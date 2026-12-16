@@ -16,7 +16,7 @@ const problems = [
   { p: 'Supervisors and the floor see different numbers', t: 'One shared view', d: 'The same live wallboard on a supervisor\'s desk and on a TV for the whole floor, from the same data. Display links put a wallboard on a screen without anyone signing in, and you can revoke them at any time.' },
 ];
 const more = [
-  { t: 'Wallboards you design', d: 'Pick the metrics, the queues, the chart or tile, the thresholds and the colours in the wallboard editor, with a live preview.' },
+  { t: 'Wallboards you design', d: 'Pick the metrics, the queues, the chart or tile, the thresholds and the colors in the wallboard editor, with a live preview.' },
   { t: 'Ask: AI report and wallboard design', d: 'Ask a question in plain words and get a table or a ready-to-check wallboard widget, or describe a wallboard and get a draft to review. The appliance works out every number itself. Optional, using your own key for Claude, ChatGPT or Gemini.' },
   { t: 'Runs on your network', d: 'A virtual appliance beside your FortiVoice. Your call data stays on it and is never sent to us.' },
 ];
@@ -26,13 +26,13 @@ const app = {
   offers: { '@type': 'Offer', price: String(pricing.platformPerYear), priceCurrency: 'USD', description: `Platform fee per year, plus $${pricing.perAgentPerMonth} per agent per month` },
 };
 ---
-<Base description="Live wallboards and contact-centre reports for FortiVoice, with AI-assisted report design. Amplytx CC Studio runs on your own network." schema={[app]}>
+<Base description="Live wallboards and contact-center reports for FortiVoice, with AI-assisted report design. Amplytx CC Studio runs on your own network." schema={[app]}>
   <section class="hero">
     <div class="split">
       <div>
         <p class="eyebrow">For FortiVoice contact centers</p>
         <h1>Live wallboards and reports for FortiVoice.</h1>
-        <p class="lead">FortiVoice runs your calls well. {site.product} adds what it lacks: live wallboards, contact-centre reports and AI-assisted report design, on an appliance in your own network.</p>
+        <p class="lead">FortiVoice runs your calls well. {site.product} adds what it lacks: live wallboards, contact-center reports and AI-assisted report design, on an appliance in your own network.</p>
         <div class="actions">
           <a class="btn" href={site.demoBookingUrl} target="_blank" rel="noopener">Book a demo</a>
           <a class="btn ghost" href="/pricing">See pricing</a>
@@ -52,7 +52,7 @@ const app = {
       <p class="eyebrow">Why we built it</p>
       <h2>FortiVoice is a great PBX. Its reporting is the gap.</h2>
       <p class="lead">FortiVoice is easy to use and manage, feature rich, cost effective and reliable. Where it falls short is reporting: limited report features, reports that are hard to read, and almost no wallboards or dashboards.</p>
-      <p>Contact centres need robust call and queue reporting, wallboards they can configure themselves, and modern AI tools for designing reports. That is why we built {site.product}.</p>
+      <p>Contact centers need robust call and queue reporting, wallboards they can configure themselves, and modern AI tools for designing reports. That is why we built {site.product}.</p>
       <p>It works alongside FortiVoice, not instead of it. FortiVoice keeps handling your calls and its own reports stay available; {site.product} reads its call and agent data and turns it into live wallboards and reports.</p>
     </div>
   </div>
@@ -111,7 +111,7 @@ const app = {
         <li><h3>Connect your phone system</h3><p>Point it at your FortiVoice and it starts collecting call and agent data.</p></li>
         <li><h3>Open the wallboard</h3><p>Invite your team, pick a wallboard and put it on a screen.</p></li>
       </ol>
-      <p class="note" style="margin-top:18px">Your call data stays on the appliance you run. The only thing it sends to {site.brand} is what licensing needs: its registration, licence and a basic health report. If you turn on Ask, your questions go to the AI provider you chose, with your own key. See the <a href="/privacy/">privacy policy</a> for exactly what we receive.</p>
+      <p class="note" style="margin-top:18px">Your call data stays on the appliance you run. The only thing it sends to {site.brand} is what licensing needs: its registration, license and a basic health report. If you turn on Ask, your questions go to the AI provider you chose, with your own key. See the <a href="/privacy/">privacy policy</a> for exactly what we receive.</p>
     </div>
   </div>
 
