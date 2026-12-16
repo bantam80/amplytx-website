@@ -36,7 +36,7 @@ const entity = legal.entityName;
 
     <h2 id="licence">3. Your licence</h2>
     <p>For the term of your Subscription, and as long as you pay for it and follow these terms, we grant you a non-exclusive, non-transferable licence to install and use the Software on one appliance per licence, for your own internal business purposes, for up to the number of agent seats in your Subscription.</p>
-    <p><strong>Agent seats.</strong> You need one agent seat for each agent licence on the FortiVoice system the appliance monitors. For example, if your FortiVoice has 100 agent licences, you need 100 agent seats.</p>
+    <p><strong>Agent seats.</strong> You need one agent seat for each call-centre agent licence on the FortiVoice system the appliance monitors. For example, if your FortiVoice has 100 call-centre agent licences, you need 100 agent seats.</p>
     <p>You must not, and must not let anyone else:</p>
     <ul>
       <li>copy, modify, reverse engineer, decompile or disassemble the Software, except as the law allows despite this restriction;</li>
@@ -71,13 +71,13 @@ const entity = legal.entityName;
     <h2 id="fees">7. Fees, billing and taxes</h2>
     <ul>
       <li><strong>Price.</strong> The price is on our <a href="/pricing">pricing page</a> or in your quote: a yearly platform fee plus a fee for each agent seat, billed together once a year in advance, in US dollars.</li>
-      <li><strong>Payment.</strong> Payment at checkout is taken by our billing provider, Zoho Billing, and its payment gateway. If we agree to invoice you instead, payment is due within 30 days of the invoice date.</li>
+      <li><strong>Payment.</strong> Payment at checkout is taken by our billing provider, Zoho Billing, and its payment gateway. If you choose to pay by invoice at checkout, or we agree to invoice you, the invoice is due within 30 days of its date. Paying by invoice at checkout also gives you the 30-day no-obligation start in section 9.</li>
       <li><strong>Adding agents.</strong> Agent seats you add during the year are charged only for the time left until your renewal date.</li>
       <li><strong>Taxes.</strong> We do not charge sales tax on {p}. Our prices do not include any other taxes, duties or withholdings that apply where you are; if any apply, you are responsible for them, except taxes on our income.</li>
       <li><strong>Billing questions.</strong> If you think an invoice is wrong, tell us in writing within 60 days of its date, saying which amount and why. Amounts not in dispute remain due.</li>
-      <li><strong>Late payment.</strong> On invoiced amounts that are overdue and not disputed in good faith, we may charge interest of 1.5% a month, or the highest rate the law allows if that is lower.</li>
-      <li><strong>Price changes.</strong> We may change our prices for future terms. A change applies to your Subscription only from your next renewal, and we will tell you at least 30 days before that renewal.</li>
-      <li><strong>Refunds.</strong> Fees are not refundable, except as section 11 (warranty) and section 9 (ending the Subscription) say.</li>
+      <li><strong>Late payment.</strong> On invoiced amounts that are overdue and not disputed in good faith (other than an invoice cancelled under the no-obligation start in section 9), we may charge interest of 1.5% a month, or the highest rate the law allows if that is lower.</li>
+      <li><strong>Price changes.</strong> At each renewal we may increase the yearly fees for your Subscription by the greater of five percent (5%) or the increase in the U.S. Consumer Price Index (CPI-U) over the previous 12 months, but not by more than eight percent (8%). We will tell you at least 30 days before the renewal. A change to our published prices does not affect a term you have already paid for.</li>
+      <li><strong>Refunds.</strong> Fees are non-refundable. The only exceptions are the remedies in section 11 (warranty) and section 12 (infringement claims).</li>
     </ul>
 
     <h2 id="resellers">8. Buying through a reseller</h2>
@@ -86,19 +86,18 @@ const entity = legal.entityName;
     <h2 id="term">9. Term, renewal, expiry and ending the Subscription</h2>
     <ul>
       <li><strong>Term.</strong> Your Subscription lasts one year from the date of your Order, unless your Order says otherwise.</li>
+      <li><strong>30-day no-obligation start.</strong> If you choose to pay by invoice at checkout, your licence starts straight away and the first 30 days are free of obligation: you install the appliance yourself and can try every feature. If you pay the invoice within those 30 days, your Subscription continues as a paid term from the date of your Order. If you do not, the Subscription ends at the end of day 30, the invoice is cancelled and you owe nothing. There is no grace period after day 30: the appliance pauses as described under Expiry below. During the 30 days the Software is provided as is, without the warranty in section 11.</li>
       <li><strong>Renewal.</strong> If your Subscription is set to renew automatically, it renews for another year at the end of each term, and we charge the payment method on file. You can turn off automatic renewal in the <a href={site.zohoCustomerPortalUrl}>customer billing portal</a> at any time before the renewal date. If your Subscription does not renew automatically, the appliance shows a reminder in the last 30 days of the term.</li>
       <li><strong>Expiry.</strong> There is no grace period. When the term ends without renewal, the licence expires and the appliance pauses: wallboards, display links, reports, Ask, alerts and scheduled reports stop, and only administrators can sign in, to reach the licence pages. Updates cannot be installed while it is paused. The appliance keeps recording call data, so when the renewal reaches it, everything comes back without a gap in your history.</li>
       <li><strong>Cancelling.</strong> You may stop renewal at any time; the Subscription then ends at the end of the term you have paid for. There is no refund for the rest of that term.</li>
       <li><strong>Suspension.</strong> If an amount that is not in dispute is unpaid, we may suspend your licence after giving you 10 days' written notice and a chance to pay. We may also suspend a licence immediately if we reasonably believe it is being misused, has been copied or tampered with, or that continuing would create a security or legal risk, and we will tell you why.</li>
-      <li><strong>Ending for breach.</strong> Either of us may end these terms if the other materially breaches them and does not fix the breach within 30 days of written notice. If you end them because of our uncured breach, we will refund the fees you prepaid for the rest of the term.</li>
+      <li><strong>Ending for breach.</strong> Either of us may end these terms if the other materially breaches them and does not fix the breach within 30 days of written notice.</li>
       <li><strong>After the Subscription ends.</strong> You must stop using the Software, except for its licence pages. Your Customer Data stays on your appliance and in your backups; we hold no copy, so there is nothing for us to return or delete.</li>
     </ul>
 
     <h2 id="support">10. Updates and support</h2>
     <p>While your Subscription is active, you are entitled to the updates we publish. The appliance checks for updates every night, and an administrator decides when to install one; it never updates itself. We may ask you to install the latest update before we can help with an issue the update fixes.</p>
     <p>Support is through our ticket portal at <a href={site.supportPortalUrl}>{site.supportPortalUrl.replace('https://', '').replace(/\/$/, '')}</a> or by email to <Mail to={site.contactEmail} />, during business hours: Monday to Friday, 8:00 AM to 5:00 PM Eastern Time, except U.S. public holidays. It covers installing, setting up and using {p}, and problems with the Software. We respond on a commercially reasonable, best-effort basis and do not guarantee response or fix times. Work on your own network, phone system or other systems is outside included support; we can quote for it separately.</p>
-
-    <p><strong>Trials.</strong> If we give you a trial, it lasts 30 days and you install the appliance yourself. A trial is free, is provided as is without the warranty in section 11, and ends automatically at the end of the trial period unless you buy a Subscription.</p>
 
     <h2 id="warranty">11. Warranty and disclaimers</h2>
     <p>For 90 days after you first buy {p}, we warrant that the Software will perform materially as its documentation describes. If it does not, tell us within that time, and we will correct it or, if we cannot do so within a reasonable time, refund the fees you paid for the rest of the term. That is your only remedy under this warranty.</p>
