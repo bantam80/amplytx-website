@@ -34,6 +34,7 @@ test('an application is emailed to the partner recipient with the applicant as R
   assert.equal(r.status, 303);
   assert.equal(r.headers.get('location'), 'https://amplytx.com/partners?sent=1#apply');
   const m = JSON.parse(calls[0].init.body);
+  assert.equal(m.from.address, 'noreply@amplytx.com');
   assert.deepEqual(m.to, [{ email_address: { address: 'eday@amplifiresolutions.com' } }]);
   assert.deepEqual(m.reply_to, [{ address: 'pat@example.com', name: 'Pat Example' }]);
   assert.match(m.subject, /Example Networks/);
