@@ -40,7 +40,7 @@ test('ZeptoMail delivery emails support with the visitor as Reply-To', async () 
   assert.equal(calls[0].url, 'https://api.zeptomail.com/v1.1/email');
   assert.equal(calls[0].init.headers.authorization, 'Zoho-enczapikey tok');
   const m = JSON.parse(calls[0].init.body);
-  assert.equal(m.from.address, 'no-reply@mail.amplytx.com');
+  assert.equal(m.from.address, 'noreply@amplytx.com');
   assert.deepEqual(m.to, [{ email_address: { address: 'support@amplifiresolutions.com' } }]);
   assert.deepEqual(m.reply_to, [{ address: 'pat@example.com', name: 'Pat Bcc: x@evil.example' }]);
   assert.doesNotMatch(m.subject, /[\r\n]/);
@@ -67,4 +67,12 @@ test('the honeypot and bad input send nothing', async () => {
   assert.equal((await onRequestPost({ request: post({ website: 'spam' }), env: { ZEPTOMAIL_TOKEN: 'tok' } })).status, 303);
   assert.equal((await onRequestPost({ request: post({ email: 'not-an-email' }), env: { ZEPTOMAIL_TOKEN: 'tok' } })).status, 400);
   assert.equal(calls.length, 0);
+});
+
+test('the sender is noreply@amplytx.com unless MAIL_FROM names a valid address', async () => {
+  for (const [MAIL_FROM, want] of [[undefined, 'noreply@amplytx.com'], ['website@amplytx.com', 'website@amplytx.com'], ['not an address', 'noreply@amplytx.com']]) {
+    const calls = record();
+    await onRequestPost({ request: post({}), env: { ZEPTOMAIL_TOKEN: 'tok', MAIL_FROM } });
+    assert.equal(JSON.parse(calls[0].init.body).from.address, want);
+  }
 });

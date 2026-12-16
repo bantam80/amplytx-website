@@ -1,18 +1,21 @@
 // Cloudflare Pages Function: POST /api/contact
 // Validates the contact form and delivers it to a real inbox. Two channels, either or both:
-//   ZEPTOMAIL_TOKEN   (Pages secret) a ZeptoMail Send Mail token of the mail.amplytx.com Mail Agent.
-//                     The message is emailed from no-reply@mail.amplytx.com to CONTACT_TO, with the
+//   ZEPTOMAIL_TOKEN   (Pages secret) a ZeptoMail Send Mail token of the Mail Agent that sends as
+//                     amplytx.com. The message is emailed from MAIL_FROM to CONTACT_TO, with the
 //                     visitor as Reply-To. ZEPTOMAIL_URL overrides the API host for another region.
+// MAIL_FROM (Pages variable) overrides the sender, noreply@amplytx.com by default: the address the
+// licensing service already sends from, verified in ZeptoMail. (no-reply@mail.amplytx.com is refused.)
 //   ZOHO_LEAD_WEBHOOK (Pages secret) a Zoho CRM/Flow webhook URL; the lead is POSTed to it as JSON.
 // CONTACT_TO (Pages variable) overrides the recipient, support@amplifiresolutions.com by default
 // (src/config.ts site.contactEmail). The visitor sees "sent" only if at least one channel accepted the
 // message; with no channel set, or every channel failing, they are told to email us instead.
 // Secrets are never logged or put in a response.
-interface Env { ZEPTOMAIL_TOKEN?: string; ZEPTOMAIL_URL?: string; ZOHO_LEAD_WEBHOOK?: string; CONTACT_TO?: string }
+interface Env { ZEPTOMAIL_TOKEN?: string; ZEPTOMAIL_URL?: string; ZOHO_LEAD_WEBHOOK?: string; CONTACT_TO?: string; MAIL_FROM?: string }
 
 export const CONTACT_EMAIL = 'support@amplifiresolutions.com';
-const FROM = { address: 'no-reply@mail.amplytx.com', name: 'Amplytx website' };
+export const DEFAULT_FROM = 'noreply@amplytx.com';
 const EMAIL_RE = /^[^@\s<>",;]+@[^@\s<>",;]+\.[^@\s<>",;]+$/;
+const sender = (env: Env) => ({ address: env.MAIL_FROM && EMAIL_RE.test(env.MAIL_FROM.trim()) ? env.MAIL_FROM.trim() : DEFAULT_FROM, name: 'Amplytx website' });
 
 const fallback = (status: number) =>
   new Response(`We could not send your message. Please email ${CONTACT_EMAIL} instead.`, {
@@ -31,7 +34,7 @@ async function sendEmail(env: Env, to: string, lead: Record<string, string>): Pr
     method: 'POST',
     headers: { authorization: key, 'content-type': 'application/json', accept: 'application/json' },
     body: JSON.stringify({
-      from: FROM,
+      from: sender(env),
       to: [{ email_address: { address: to } }],
       reply_to: [{ address: lead.email, name: lead.name }],
       subject: `amplytx.com contact: ${lead.topic || 'enquiry'} from ${lead.name}`.slice(0, 200),

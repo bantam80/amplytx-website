@@ -22,8 +22,9 @@ export const site = {
   // image files of `appliance.version` below. The registration email links here too
   // (CCS_APPLIANCE_DOWNLOAD_URL in the licensing service).
   applianceDownloadUrl: 'https://amplytx.com/download',
-  // Sender of the registration code email after payment.
-  registrationEmailFrom: 'no-reply@mail.amplytx.com',
+  // Sender of the registration code email after payment: the address the licensing service sends from
+  // (verified in ZeptoMail). The website forms send from it too (functions/api/contact.ts DEFAULT_FROM).
+  registrationEmailFrom: 'noreply@amplytx.com',
   // The one public contact address: a real, monitored Amplifire inbox (owner, 2026-12-16). There is
   // no other public inbox, and none on amplytx.com. The contact form delivers here too (functions/api/contact.ts).
   contactEmail: 'support@amplifiresolutions.com',
