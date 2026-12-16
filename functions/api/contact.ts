@@ -37,7 +37,7 @@ async function sendEmail(env: Env, to: string, lead: Record<string, string>): Pr
       from: sender(env),
       to: [{ email_address: { address: to } }],
       reply_to: [{ address: lead.email, name: lead.name }],
-      subject: `amplytx.com contact: ${lead.topic || 'enquiry'} from ${lead.name}`.slice(0, 200),
+      subject: `amplytx.com contact: ${lead.topic || 'inquiry'} from ${lead.name}`.slice(0, 200),
       textbody: text,
       track_clicks: false,
       track_opens: false,

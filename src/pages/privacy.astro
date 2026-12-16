@@ -26,7 +26,7 @@ const licensing = site.portalUrl.replace('https://', '');
     <h2 id="summary">The short version</h2>
     <ul>
       <li><strong>Your call data never comes to us.</strong> {p} runs as an appliance on your own virtual machine host. Call records, agent activity, queue statistics, wallboards, reports, users and backups stay on the appliance and on storage you choose.</li>
-      <li><strong>We keep what licensing needs.</strong> Our licensing service keeps your billing contact, your licence and your appliance's registration, plus a small health report from the appliance (software version, agent count, up or down, error counts).</li>
+      <li><strong>We keep what licensing needs.</strong> Our licensing service keeps your billing contact, your license and your appliance's registration, plus a small health report from the appliance (software version, agent count, up or down, error counts).</li>
       <li><strong>Payments go through Zoho Billing.</strong> Card details are entered on Zoho's checkout page and handled by Zoho and its payment gateway. We never see full card numbers.</li>
       <li><strong>No tracking.</strong> This website has no analytics or advertising cookies or trackers. We do not sell personal information.</li>
     </ul>
@@ -34,7 +34,7 @@ const licensing = site.portalUrl.replace('https://', '');
     <h2 id="product">How {p} works</h2>
     <ol>
       <li><strong>The appliance</strong> is a virtual machine our customer runs on its own hypervisor, beside its FortiVoice phone system. It collects and stores the customer's call and agent data and shows the wallboards and reports. Customers download it from this website (files served from Cloudflare R2).</li>
-      <li><strong>Our licensing service</strong> ({licensing}) registers each appliance and renews its signed licence. Customers do not sign in to it; only the appliance talks to it.</li>
+      <li><strong>Our licensing service</strong> ({licensing}) registers each appliance and renews its signed license. Customers do not sign in to it; only the appliance talks to it.</li>
       <li><strong>Our update service</strong> (updates.amplytx.com) publishes software updates. The appliance checks it once a night, and installs an update only when an administrator chooses to.</li>
       <li><strong>This website</strong> is for information and for buying {p}. It is hosted on Cloudflare Pages.</li>
     </ol>
@@ -50,23 +50,23 @@ const licensing = site.portalUrl.replace('https://', '');
       <li>backups, which the appliance writes to storage the customer chooses, encrypted with a passphrase only the customer knows;</li>
       <li>emails the appliance sends (invitations, password links and reports), which go only through the customer's own mail server.</li>
     </ul>
-    <p>The customer decides what is collected on its appliance and how it is used. If you work for one of our customers and have a question about that information, please contact your organisation.</p>
+    <p>The customer decides what is collected on its appliance and how it is used. If you work for one of our customers and have a question about that information, please contact your organization.</p>
     <p><strong>Ask (optional).</strong> Ask lets users ask questions about their data in plain language, and can help design wallboards. It works only if the customer enters its own API key for an AI provider it chooses (Anthropic, OpenAI or Google). After a consent screen, the appliance sends the question and the data needed to answer it straight to that provider, with caller numbers masked, under the customer's own agreement with that provider. We do not receive the questions, the data or the answers.</p>
 
     <h2 id="collect">Information we collect and process</h2>
 
     <h3>When you buy or renew</h3>
     <p>Purchases, renewals and invoices are handled by Zoho Billing, using its hosted checkout page and payment gateway. We receive the name, company, billing contact email address, billing address, phone number if given, what was bought and the payment status. Card details are entered with Zoho and its payment gateway; we do not receive or store full card numbers. Invoices and accounting records are kept in Zoho Billing and Zoho Books. You can see your invoices and change your payment method in the customer billing portal, which Zoho runs for us.</p>
-    <p>If you buy through a reseller, the reseller gives us your organisation's name and a billing or technical contact so that we can issue your licence. The reseller's own privacy policy covers the information it holds.</p>
+    <p>If you buy through a reseller, the reseller gives us your organization's name and a billing or technical contact so that we can issue your license. The reseller's own privacy policy covers the information it holds.</p>
 
-    <h3>Licence and appliance registration</h3>
+    <h3>License and appliance registration</h3>
     <p>To license each appliance, our licensing service keeps:</p>
     <ul>
-      <li>the billing contact's name and email address, to send the registration code and licence notices;</li>
-      <li>the customer's organisation name;</li>
-      <li>the licence: its identifier, agent seats, term and whether it renews automatically;</li>
-      <li>the registration code (stored only as a one-way hash) and the appliance's registration: an appliance identifier, the certificate we issue to it and the licence it belongs to;</li>
-      <li>the appliance's health report, sent each time it renews its licence (about every five minutes while it is online): software version, number of agents, up or down, error counts and update state. It contains no call data, names, passwords or configuration;</li>
+      <li>the billing contact's name and email address, to send the registration code and license notices;</li>
+      <li>the customer's organization name;</li>
+      <li>the license: its identifier, agent seats, term and whether it renews automatically;</li>
+      <li>the registration code (stored only as a one-way hash) and the appliance's registration: an appliance identifier, the certificate we issue to it and the license it belongs to;</li>
+      <li>the appliance's health report, sent each time it renews its license (about every five minutes while it is online): software version, number of agents, up or down, error counts and update state. It contains no call data, names, passwords or configuration;</li>
       <li>the network address the appliance connects from, in our security logs.</li>
     </ul>
 
@@ -74,7 +74,7 @@ const licensing = site.portalUrl.replace('https://', '');
     <p>Once a night the appliance downloads the update service's signed list of releases. The request carries only what any download carries: the appliance's public network address and the name and version of the updater. When an administrator installs an update, the appliance downloads the release files the same way. No customer data is sent.</p>
 
     <h3>Emails we send</h3>
-    <p>We send registration codes, licence reminders and expiry notices to the billing contact from <code>{site.registrationEmailFrom}</code>, through ZeptoMail (a Zoho service). We do not track whether these emails are opened or their links clicked. Zoho Billing sends invoices and payment receipts. We never send email on behalf of an appliance.</p>
+    <p>We send registration codes, license reminders and expiry notices to the billing contact from <code>{site.registrationEmailFrom}</code>, through ZeptoMail (a Zoho service). We do not track whether these emails are opened or their links clicked. Zoho Billing sends invoices and payment receipts. We never send email on behalf of an appliance.</p>
 
     <h3>Support</h3>
     <p>When you contact support we keep your messages, contact details and anything you attach. If an administrator chooses to send us a support bundle from the appliance, it contains the appliance's logs with secrets removed and no call data. We use it only to help with that request.</p>
@@ -90,53 +90,53 @@ const licensing = site.portalUrl.replace('https://', '');
       <thead><tr><th>What we do</th><th>Information used</th><th>Legal basis</th></tr></thead>
       <tbody>
         <tr><td>Take payment, issue invoices, keep tax and accounting records</td><td>Purchase and billing information</td><td>Performing our contract; legal obligations</td></tr>
-        <tr><td>Issue licences, register appliances, renew licences, send registration codes and licence notices</td><td>Billing contact, licence and registration information</td><td>Performing our contract</td></tr>
+        <tr><td>Issue licenses, register appliances, renew licenses, send registration codes and license notices</td><td>Billing contact, license and registration information</td><td>Performing our contract</td></tr>
         <tr><td>Check appliance health and support customers</td><td>Health reports, support messages and support bundles</td><td>Performing our contract; our legitimate interest in supporting our product</td></tr>
         <tr><td>Publish updates and deliver downloads</td><td>Network address and request details</td><td>Our legitimate interest in providing secure updates</td></tr>
-        <tr><td>Reply to enquiries</td><td>Contact form and email details</td><td>Our legitimate interest in replying to people who contact us; steps you ask for before a contract</td></tr>
-        <tr><td>Keep our services secure and prevent abuse or misuse of licences</td><td>Security logs, registration information</td><td>Our legitimate interest in security; legal obligations</td></tr>
+        <tr><td>Reply to inquiries</td><td>Contact form and email details</td><td>Our legitimate interest in replying to people who contact us; steps you ask for before a contract</td></tr>
+        <tr><td>Keep our services secure and prevent abuse or misuse of licenses</td><td>Security logs, registration information</td><td>Our legitimate interest in security; legal obligations</td></tr>
         <tr><td>Improve {p}</td><td>Health reports, combined across appliances so that no customer or person is identified</td><td>Our legitimate interest in improving our product</td></tr>
       </tbody>
     </table>
-    <p>We do not send marketing email. If that changes, we will ask for your consent first, and every such email will have an unsubscribe link. Service emails (registration codes, licence notices, invoices) are part of the service and are sent whatever you choose.</p>
+    <p>We do not send marketing email. If that changes, we will ask for your consent first, and every such email will have an unsubscribe link. Service emails (registration codes, license notices, invoices) are part of the service and are sent whatever you choose.</p>
 
     <h2 id="share">Who we share information with</h2>
     <p>We use these service providers to run {p}. They process information for us to provide their service:</p>
     <table>
       <thead><tr><th>Provider</th><th>What they do for us</th></tr></thead>
       <tbody>
-        <tr><td>Zoho</td><td>Zoho Billing (checkout, subscriptions, the customer billing portal and its payment gateway), Zoho Books (accounting), Zoho CRM (customer and enquiry records) and ZeptoMail (sending our emails).</td></tr>
+        <tr><td>Zoho</td><td>Zoho Billing (checkout, subscriptions, the customer billing portal and its payment gateway), Zoho Books (accounting), Zoho CRM (customer and inquiry records) and ZeptoMail (sending our emails).</td></tr>
         <tr><td>Cloudflare</td><td>Hosts this website (Cloudflare Pages), stores and serves the appliance downloads (Cloudflare R2), and carries traffic to our licensing and update services.</td></tr>
       </tbody>
     </table>
-    <p>We also share information with the reseller you bought through, if any, about your licence and its renewal; with our professional advisers; with a buyer or successor if all or part of our business is sold or reorganised; and where the law requires it or it is needed to protect our services, our customers or others.</p>
+    <p>We also share information with the reseller you bought through, if any, about your license and its renewal; with our professional advisers; with a buyer or successor if all or part of our business is sold or reorganized; and where the law requires it or it is needed to protect our services, our customers or others.</p>
     <p>We do not sell personal information and do not share it for advertising.</p>
 
     <h2 id="transfers">Where information is stored</h2>
-    <p>We store and process the account, licensing and billing information we hold in the United States. Our licensing service runs in the United States; Zoho Billing, Zoho Books, Zoho CRM and ZeptoMail keep our records in Zoho's United States data centre; and Cloudflare hosts this website and the appliance downloads. Cloudflare delivers them through its global network, so a request may be handled at a Cloudflare location near the visitor.</p>
+    <p>We store and process the account, licensing and billing information we hold in the United States. Our licensing service runs in the United States; Zoho Billing, Zoho Books, Zoho CRM and ZeptoMail keep our records in Zoho's United States data center; and Cloudflare hosts this website and the appliance downloads. Cloudflare delivers them through its global network, so a request may be handled at a Cloudflare location near the visitor.</p>
     <p>Call data does not come to us: it stays on the customer's appliance and on storage the customer chooses. If a customer turns on the optional Ask feature, the appliance sends each question, and the figures needed to answer it, to the AI provider the customer has chosen, under the customer's own key and that provider's terms; that provider may process it in other countries.</p>
     <p>If you are outside the United States, the information we hold about you is transferred to and processed in the United States. Where the law requires safeguards for such transfers, we rely on the data protection terms our providers offer for that purpose.</p>
 
     <h2 id="retention">How long we keep information</h2>
     <ul>
       <li><strong>Billing and accounting records:</strong> as long as tax and accounting law requires.</li>
-      <li><strong>Licence, registration and health information:</strong> while the licence is active, and afterwards as long as we need it to deal with renewals, questions or disputes.</li>
+      <li><strong>License, registration and health information:</strong> while the license is active, and afterwards as long as we need it to deal with renewals, questions or disputes.</li>
       <li><strong>Support requests:</strong> up to seven years, unless the law requires us to keep them longer.</li>
       <li><strong>Security logs:</strong> {legal.securityLogRetentionDays} days, unless we need them longer to investigate a specific security incident or abuse.</li>
-      <li><strong>Contact form enquiries:</strong> as long as needed to deal with the enquiry and any customer relationship that follows.</li>
+      <li><strong>Contact form inquiries:</strong> as long as needed to deal with the inquiry and any customer relationship that follows.</li>
     </ul>
 
     <h2 id="security">How we protect information</h2>
     <ul>
       <li>Traffic between browsers, appliances, our services and our providers is encrypted.</li>
-      <li>Each appliance proves its identity with its own certificate, and its licences are digitally signed. Software updates are signed and checked by the appliance before it installs them.</li>
+      <li>Each appliance proves its identity with its own certificate, and its licenses are digitally signed. Software updates are signed and checked by the appliance before it installs them.</li>
       <li>Access to our systems and data is limited to the people and services that need it.</li>
       <li>We keep very little: call data, user accounts and the customer's credentials stay on the customer's appliance.</li>
     </ul>
     <p>No method of transmission or storage is completely secure. If a security incident affects your information, we will tell you without undue delay, as the law requires.</p>
 
     <h2 id="roles">Customers and their staff</h2>
-    <p>For the information described in this policy (billing, licences, appliance registrations, health reports, support and enquiries), we are the controller. For the call and staff information on a customer's appliance, the customer is the controller. We receive it only if the customer chooses to give it to us for support, and then we use it only for that request, on the customer's instructions.</p>
+    <p>For the information described in this policy (billing, licenses, appliance registrations, health reports, support and inquiries), we are the controller. For the call and staff information on a customer's appliance, the customer is the controller. We receive it only if the customer chooses to give it to us for support, and then we use it only for that request, on the customer's instructions.</p>
 
     <h2 id="rights">Your rights</h2>
     <p>Depending on where you live, you may have the right to ask us to:</p>

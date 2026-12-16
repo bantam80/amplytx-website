@@ -34,7 +34,7 @@ test('the only contact address is support@amplifiresolutions.com', () => {
   }
 });
 
-test('the copyright and schema.org organisation are Amplifire, Inc.', () => {
+test('the copyright and schema.org organization are Amplifire, Inc.', () => {
   const html = page('/');
   assert.match(html, /&copy; \d{4} Amplifire, Inc\. Amplytx is a brand of Amplifire, Inc\./);
   assert.match(html, /"@type":"Organization","name":"Amplifire, Inc\."/);

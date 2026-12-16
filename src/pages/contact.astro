@@ -1,18 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
 import { site, placeholders, pricing } from '../config';
-const sent = Astro.url.searchParams.get('sent') === '1';
 const topics = [
   ['demo', 'Request a demo'], ['quote', 'Pricing or a quote'], ['trial', placeholders.trialAvailable ? `Request a ${pricing.trialDays}-day trial` : 'Ask about a trial'],
-  ['partner', 'Partner programme'], ['security', 'Security question'], ['support', 'Support'], ['other', 'Something else'],
+  ['partner', 'Partner program'], ['security', 'Security question'], ['support', 'Support'], ['other', 'Something else'],
 ];
 ---
-<Base title="Contact" description="Request a demo, ask for a quote, or join the partner programme." crumbs={[{ name: 'Contact', path: '/contact' }]}>
+<Base title="Contact" description="Request a demo, ask for a quote, or join the partner program." crumbs={[{ name: 'Contact', path: '/contact' }]}>
   <section>
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Contact</nav>
     <h1>Talk to us</h1>
     <p class="lead">Tell us about your FortiVoice and what you want to see. We reply by email. You can also email us directly at <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>
-    {sent && <p class="card" role="status">Thanks. We have your message and will reply soon.</p>}
+    <p class="card" role="status" id="sent" hidden>Thanks. We have your message and will reply soon.</p>
     <form method="post" action="/api/contact" style="max-width:560px">
       <label for="topic">What is this about?</label>
       <select id="topic" name="topic">
@@ -32,7 +31,10 @@ const topics = [
     </form>
   </section>
   <script>
-    const t = new URLSearchParams(location.search).get('topic');
+    // The site is static, so the query string is read in the browser, not at build time.
+    const q = new URLSearchParams(location.search);
+    if (q.get('sent') === '1') document.getElementById('sent')?.removeAttribute('hidden');
+    const t = q.get('topic');
     const sel = document.getElementById('topic') as HTMLSelectElement | null;
     if (t && sel && [...sel.options].some((o) => o.value === t)) sel.value = t;
   </script>

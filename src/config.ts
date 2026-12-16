@@ -7,10 +7,10 @@ export const site = {
   // company is meant: copyright, contracting party, data controller, schema.org Organization.
   brand: 'Amplytx',
   product: 'Amplytx CC Studio',
-  tagline: 'Live contact centre wallboards and reports for FortiVoice, on a box in your own network.',
+  tagline: 'Live contact center wallboards and reports for FortiVoice, on a box in your own network.',
   url: 'https://amplytx.com',
   portalUrl: 'https://portal.amplytx.com',
-  // Zoho Billing customer portal of the LIVE organisation (Amplifire 665827946), where customers
+  // Zoho Billing customer portal of the LIVE organization (Amplifire 665827946), where customers
   // see invoices, change the payment method and renew. Zoho Billing > Settings > Customer Portal
   // shows the URL. The live org serves its pages on its own domain, billing.amplifiresolutions.com
   // (the Beta org on billing.zohosecure.com). The portal is the live org's existing one, shared
@@ -39,7 +39,7 @@ export const site = {
 // Product Catalog > Products > Amplytx CC Studio > Edit > Redirection URL =
 // https://amplytx.com/buy/thank-you (set in the Beta and the live org, 2026-12-13).
 export const zohoCheckout = {
-  // The LIVE organisation's (Amplifire 665827946) hosted payment page URL up to (not including)
+  // The LIVE organization's (Amplifire 665827946) hosted payment page URL up to (not including)
   // the plan code, ending in '/': the ccs-platform plan > Share Hosted Payment Page link. The live
   // org serves it on its custom domain billing.amplifiresolutions.com; the domain is not fixed
   // anywhere else, so take it from Zoho as shown. Checked 2026-12-13 without paying:

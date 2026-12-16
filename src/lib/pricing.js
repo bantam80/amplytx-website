@@ -27,7 +27,7 @@ export const SEAT_YEARLY_CENTS = 12 * SEAT_MONTHLY_CENTS;
 export const VOLUME_STEP_AGENTS = 25;
 export const VOLUME_STEP_PERCENT = 1;
 export const VOLUME_MAX_PERCENT = 20;
-/** The most seats a licence carries. */
+/** The most seats a license carries. */
 export const MAX_AGENTS = 100_000;
 /** Reseller price lists, percent off list. 0 is a direct sale. */
 export const RESELLER_TIERS = /** @type {const} */ ([0, 10, 20, 30]);

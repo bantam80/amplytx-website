@@ -35,7 +35,7 @@ const secureBootNotice =
       <li>4 vCPU and 8 GiB of memory to start with;</li>
       <li>an IP address the FortiVoice and your browsers can reach, and outbound HTTPS to the licensing service.</li>
     </ul>
-    <p>Add the virtual TPM and turn on Secure Boot before the first start. Then start the VM, open its console and follow the setup there: console PIN, network, administrator password, time and licence. When it is done, the console shows the website address and its certificate fingerprint. Sign in there and save your <a href="#recovery-key">recovery key</a> first.</p>
+    <p>Add the virtual TPM and turn on Secure Boot before the first start. Then start the VM, open its console and follow the setup there: console PIN, network, administrator password, time and license. When it is done, the console shows the website address and its certificate fingerprint. Sign in there and save your <a href="#recovery-key">recovery key</a> first.</p>
 
     <h2 id="virtual-tpm">Virtual TPM</h2>
     <h3>What it protects</h3>
@@ -99,7 +99,7 @@ Start-VM -Name ccs-appliance</code></pre>
       <li>It seals the key to the virtual TPM and the current Secure Boot state, and checks the seal by opening the data disk with the TPM.</li>
       <li>Only when that works does it remove the key file's slot from the data disk and delete the key file from the boot disk.</li>
     </ol>
-    <p>The red warning then goes away, the Overview's <strong>Disk protection</strong> card shows <strong>Virtual TPM</strong>, and the console's status screen says <code>Disk protection: virtual TPM</code>. Your data, settings and licence stay as they were, the data is not re-encrypted, and your recovery key stays the same and keeps working.</p>
+    <p>The red warning then goes away, the Overview's <strong>Disk protection</strong> card shows <strong>Virtual TPM</strong>, and the console's status screen says <code>Disk protection: virtual TPM</code>. Your data, settings and license stay as they were, the data is not re-encrypted, and your recovery key stays the same and keeps working.</p>
     <p>If the TPM cannot open the data disk on that start, the appliance removes the new seal, starts with the key file as before and keeps showing the warning. Check that the device is a TPM 2.0, then <a href="/contact?topic=support">contact support</a>.</p>
     <h3 id="after-vtpm">Afterwards</h3>
     <ul>
@@ -124,6 +124,6 @@ Start-VM -Name ccs-appliance</code></pre>
     <p>{site.brand} does not keep a copy and cannot recover or reset it. If you lose the key and the appliance can no longer unlock its data disk by itself, the data cannot be recovered. If you have lost it but the appliance still starts by itself, make a new one at once: <strong>Settings › System › Disk protection › New recovery key</strong> (the website asks for your password), or <strong>Disk protection › New recovery key</strong> in the console menu. The old key stops working at once.</p>
 
     <h2 id="help">Help</h2>
-    <p>Questions about an install? <a href="/contact?topic=support">Contact support</a> or email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>. Support hours, updates and your licence are covered by our <a href="/terms/#support">terms of service</a>; what the appliance sends us is in our <a href="/privacy/">privacy policy</a>.</p>
+    <p>Questions about an install? <a href="/contact?topic=support">Contact support</a> or email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>. Support hours, updates and your license are covered by our <a href="/terms/#support">terms of service</a>; what the appliance sends us is in our <a href="/privacy/">privacy policy</a>.</p>
   </article>
 </Base>

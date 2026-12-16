@@ -17,7 +17,7 @@ const nav = [
   ['/resources', 'Resources'],
 ] as const;
 const graph: object[] = [
-  // The organisation is Amplifire, Inc.; Amplytx is its brand, not a company of its own.
+  // The organization is Amplifire, Inc.; Amplytx is its brand, not a company of its own.
   { '@context': 'https://schema.org', '@type': 'Organization', name: legal.entityName, legalName: legal.entityName, url: site.url, email: site.contactEmail, brand: { '@type': 'Brand', name: site.brand, logo: new URL('/logo.png', site.url).href } },
   { '@context': 'https://schema.org', '@type': 'WebSite', name: site.product, url: site.url },
   ...schema,
@@ -86,7 +86,7 @@ if (crumbs.length) {
           <ul>
             <li><a href="/product">Overview</a></li>
             <li><a href="/fortivoice-wallboard">FortiVoice wallboard</a></li>
-            <li><a href="/fortivoice-call-center-reporting">Call centre reporting</a></li>
+            <li><a href="/fortivoice-call-center-reporting">Call center reporting</a></li>
             <li><a href="/pricing">Pricing</a></li>
             <li><a href="/compatibility">Compatibility</a></li>
           </ul>

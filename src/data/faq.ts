@@ -1,7 +1,7 @@
 // Shared FAQ answers. Keep every answer true of what is built and tested today.
 export const faq = [
   { q: 'What is Amplytx CC Studio?', a: 'Amplytx CC Studio is live wallboard and reporting software for FortiVoice phone systems. It runs as a virtual appliance on your own network and shows live agent, queue and call information, plus historical reports.' },
-  { q: 'Does my call data leave my network?', a: 'No. Call records, agent activity, queue statistics, wallboards and reports stay on the appliance you run. Amplytx receives only billing, licence and basic appliance-health information. The privacy policy lists it in full.' },
+  { q: 'Does my call data leave my network?', a: 'No. Call records, agent activity, queue statistics, wallboards and reports stay on the appliance you run. Amplytx receives only billing, license and basic appliance-health information. The privacy policy lists it in full.' },
   { q: 'Which FortiVoice versions and platforms does it work with?', a: 'It is tested with FortiVoice 7.4.x on-premises systems. The compatibility page lists exactly what is tested and what is not yet, and we will say so plainly rather than guess.' },
   { q: 'How is it priced?', a: 'One plan with every feature: a platform fee of $2,500 per year plus $3 per agent per month, billed together once a year. Every agent seat gets a volume discount of 1% for each full 25 agents, up to 20% from 500 agents. The platform fee is not discounted.' },
   { q: 'Do you charge sales tax?', a: 'No. We do not charge sales tax on Amplytx CC Studio.' },

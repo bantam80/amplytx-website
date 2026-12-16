@@ -18,34 +18,34 @@ const entity = legal.entityName;
     <h1>Terms of service</h1>
     <p class="meta">Effective date: {legal.termsEffectiveDate || <mark data-missing>[effective date]</mark>}</p>
 
-    <p>These terms govern your subscription to and use of {p}. Please read them before you buy. By completing a purchase, accepting a quote that refers to these terms, or installing or using {p}, you agree to them on behalf of the organisation you represent, and you confirm that you have authority to do so.</p>
+    <p>These terms govern your subscription to and use of {p}. Please read them before you buy. By completing a purchase, accepting a quote that refers to these terms, or installing or using {p}, you agree to them on behalf of the organization you represent, and you confirm that you have authority to do so.</p>
 
     <h2 id="parties">1. Who these terms are between</h2>
-    <p>{b} is a brand of {entity || <mark data-missing>[legal entity name]</mark>}{legal.dba && ` (doing business as ${legal.dba})`}. {b} is not a separate company. These terms are an agreement between {entity} ("we", "us") and the organisation that buys or uses {p} ("you", the customer).</p>
+    <p>{b} is a brand of {entity || <mark data-missing>[legal entity name]</mark>}{legal.dba && ` (doing business as ${legal.dba})`}. {b} is not a separate company. These terms are an agreement between {entity} ("we", "us") and the organization that buys or uses {p} ("you", the customer).</p>
     <p>If you have a separate written agreement with {entity} that is signed by both parties and expressly covers {p}, that agreement takes precedence where it conflicts with these terms.</p>
 
     <h2 id="definitions">2. Definitions</h2>
     <ul>
       <li><strong>Software</strong> means the {p} appliance (the virtual machine image you download from us), the software in it, the updates we publish for it and its documentation.</li>
       <li><strong>Subscription</strong> means your right to use the Software for a term, for the number of agent seats you have paid for.</li>
-      <li><strong>Order</strong> means a purchase through our checkout on this website, a quote from us that you accept, or an order placed through an authorised reseller.</li>
+      <li><strong>Order</strong> means a purchase through our checkout on this website, a quote from us that you accept, or an order placed through an authorized reseller.</li>
       <li><strong>Users</strong> means the people you allow to use the Software, such as your employees and contractors.</li>
       <li><strong>Customer Data</strong> means the call, agent, queue, user and other data the Software collects or stores for you.</li>
-      <li><strong>Licensing service</strong> means the service we run that registers your appliance and renews its licence.</li>
+      <li><strong>Licensing service</strong> means the service we run that registers your appliance and renews its license.</li>
     </ul>
 
-    <h2 id="licence">3. Your licence</h2>
-    <p>For the term of your Subscription, and as long as you pay for it and follow these terms, we grant you a non-exclusive, non-transferable licence to install and use the Software on one appliance per licence, for your own internal business purposes, for up to the number of agent seats in your Subscription.</p>
-    <p><strong>Agent seats.</strong> You need one agent seat for each call-centre agent licence on the FortiVoice system the appliance monitors. For example, if your FortiVoice has 100 call-centre agent licences, you need 100 agent seats.</p>
+    <h2 id="license">3. Your license</h2>
+    <p>For the term of your Subscription, and as long as you pay for it and follow these terms, we grant you a non-exclusive, non-transferable license to install and use the Software on one appliance per license, for your own internal business purposes, for up to the number of agent seats in your Subscription.</p>
+    <p><strong>Agent seats.</strong> You need one agent seat for each call-center agent license on the FortiVoice system the appliance monitors. For example, if your FortiVoice has 100 call-center agent licenses, you need 100 agent seats.</p>
     <p>You must not, and must not let anyone else:</p>
     <ul>
       <li>copy, modify, reverse engineer, decompile or disassemble the Software, except as the law allows despite this restriction;</li>
-      <li>bypass, disable or interfere with the licence checks, signed licences, the appliance's clock checks or other technical limits of the Software;</li>
+      <li>bypass, disable or interfere with the license checks, signed licenses, the appliance's clock checks or other technical limits of the Software;</li>
       <li>use the Software for more agents or appliances than you have paid for;</li>
-      <li>resell, sublicense, rent or lease the Software, or use it to provide a service to third parties, unless you are an authorised reseller or have our written permission;</li>
+      <li>resell, sublicense, rent or lease the Software, or use it to provide a service to third parties, unless you are an authorized reseller or have our written permission;</li>
       <li>use the Software unlawfully, to infringe anyone's rights, or in a way that harms our services or other customers.</li>
     </ul>
-    <p>The Software includes open-source components. Each is licensed under its own licence, and nothing in these terms limits your rights under those licences.</p>
+    <p>The Software includes open-source components. Each is licensed under its own license, and nothing in these terms limits your rights under those licenses.</p>
 
     <h2 id="responsibilities">4. What you are responsible for</h2>
     <p>{p} runs on your own infrastructure, so these things are yours to provide and look after:</p>
@@ -57,11 +57,11 @@ const entity = legal.entityName;
       <li>giving your staff, agents and callers any notices, and getting any consents, that the law requires for the call and agent data you collect and how you use it;</li>
       <li>deciding whether {p} is suitable for your legal, regulatory and industry requirements.</li>
     </ul>
-    <p>Tell us promptly at <Mail to={site.contactEmail} /> if you suspect unauthorised access to the Software or misuse of your licence.</p>
+    <p>Tell us promptly at <Mail to={site.contactEmail} /> if you suspect unauthorized access to the Software or misuse of your license.</p>
 
     <h2 id="data">5. Your data and privacy</h2>
     <p>Customer Data is yours and stays on your appliance and the storage you choose. We do not receive it, and we do not access your appliance unless you give us access to help with a support request. If you send us a support bundle or give us access, we use what we receive only for that request.</p>
-    <p>The appliance sends our licensing service only what licensing needs: its registration, its licence, and a health report (software version, number of agents, up or down, error counts). We may use health reports, combined across appliances so that no customer or person is identified, to improve {p}. Our <a href="/privacy/">privacy policy</a> describes the information we handle and how.</p>
+    <p>The appliance sends our licensing service only what licensing needs: its registration, its license, and a health report (software version, number of agents, up or down, error counts). We may use health reports, combined across appliances so that no customer or person is identified, to improve {p}. Our <a href="/privacy/">privacy policy</a> describes the information we handle and how.</p>
     <p>{p} is not designed to process health, payment card or other specially regulated data, and we do not agree to receive such data unless we sign an addendum saying so.</p>
 
     <h2 id="ask">6. Ask and other third-party services</h2>
@@ -75,24 +75,24 @@ const entity = legal.entityName;
       <li><strong>Adding agents.</strong> Agent seats you add during the year are charged only for the time left until your renewal date.</li>
       <li><strong>Taxes.</strong> We do not charge sales tax on {p}. Our prices do not include any other taxes, duties or withholdings that apply where you are; if any apply, you are responsible for them, except taxes on our income.</li>
       <li><strong>Billing questions.</strong> If you think an invoice is wrong, tell us in writing within 60 days of its date, saying which amount and why. Amounts not in dispute remain due.</li>
-      <li><strong>Late payment.</strong> On invoiced amounts that are overdue and not disputed in good faith (other than an invoice cancelled under the no-obligation start in section 9), we may charge interest of 1.5% a month, or the highest rate the law allows if that is lower.</li>
+      <li><strong>Late payment.</strong> On invoiced amounts that are overdue and not disputed in good faith (other than an invoice canceled under the no-obligation start in section 9), we may charge interest of 1.5% a month, or the highest rate the law allows if that is lower.</li>
       <li><strong>Price changes.</strong> At each renewal we may increase the yearly fees for your Subscription by the greater of five percent (5%) or the increase in the U.S. Consumer Price Index (CPI-U) over the previous 12 months, but not by more than eight percent (8%). We will tell you at least 30 days before the renewal. A change to our published prices does not affect a term you have already paid for.</li>
       <li><strong>Refunds.</strong> Fees are non-refundable. The only exceptions are the remedies in section 11 (warranty) and section 12 (infringement claims).</li>
     </ul>
 
     <h2 id="resellers">8. Buying through a reseller</h2>
-    <p>If you buy {p} through an authorised reseller, your price, invoicing and payment terms are between you and the reseller, and the reseller may provide your first-line support. These terms still govern your use of the Software. A reseller is not our agent and cannot change these terms or make promises on our behalf. If we do not receive payment for your Subscription, we may suspend your licence as section 9 describes, after giving you notice.</p>
+    <p>If you buy {p} through an authorized reseller, your price, invoicing and payment terms are between you and the reseller, and the reseller may provide your first-line support. These terms still govern your use of the Software. A reseller is not our agent and cannot change these terms or make promises on our behalf. If we do not receive payment for your Subscription, we may suspend your license as section 9 describes, after giving you notice.</p>
 
     <h2 id="term">9. Term, renewal, expiry and ending the Subscription</h2>
     <ul>
       <li><strong>Term.</strong> Your Subscription lasts one year from the date of your Order, unless your Order says otherwise.</li>
-      <li><strong>30-day no-obligation start.</strong> If you choose to pay by invoice at checkout, your licence starts straight away and the first 30 days are free of obligation: you install the appliance yourself and can try every feature. If you pay the invoice within those 30 days, your Subscription continues as a paid term from the date of your Order. If you do not, the Subscription ends at the end of day 30, the invoice is cancelled and you owe nothing. There is no grace period after day 30: the appliance pauses as described under Expiry below. During the 30 days the Software is provided as is, without the warranty in section 11.</li>
+      <li><strong>30-day no-obligation start.</strong> If you choose to pay by invoice at checkout, your license starts straight away and the first 30 days are free of obligation: you install the appliance yourself and can try every feature. If you pay the invoice within those 30 days, your Subscription continues as a paid term from the date of your Order. If you do not, the Subscription ends at the end of day 30, the invoice is canceled and you owe nothing. There is no grace period after day 30: the appliance pauses as described under Expiry below. During the 30 days the Software is provided as is, without the warranty in section 11.</li>
       <li><strong>Renewal.</strong> If your Subscription is set to renew automatically, it renews for another year at the end of each term, and we charge the payment method on file. You can turn off automatic renewal in the <a href={site.zohoCustomerPortalUrl}>customer billing portal</a> at any time before the renewal date. If your Subscription does not renew automatically, the appliance shows a reminder in the last 30 days of the term.</li>
-      <li><strong>Expiry.</strong> There is no grace period. When the term ends without renewal, the licence expires and the appliance pauses: wallboards, display links, reports, Ask, alerts and scheduled reports stop, and only administrators can sign in, to reach the licence pages. Updates cannot be installed while it is paused. The appliance keeps recording call data, so when the renewal reaches it, everything comes back without a gap in your history.</li>
-      <li><strong>Cancelling.</strong> You may stop renewal at any time; the Subscription then ends at the end of the term you have paid for. There is no refund for the rest of that term.</li>
-      <li><strong>Suspension.</strong> If an amount that is not in dispute is unpaid, we may suspend your licence after giving you 10 days' written notice and a chance to pay. We may also suspend a licence immediately if we reasonably believe it is being misused, has been copied or tampered with, or that continuing would create a security or legal risk, and we will tell you why.</li>
+      <li><strong>Expiry.</strong> There is no grace period. When the term ends without renewal, the license expires and the appliance pauses: wallboards, display links, reports, Ask, alerts and scheduled reports stop, and only administrators can sign in, to reach the license pages. Updates cannot be installed while it is paused. The appliance keeps recording call data, so when the renewal reaches it, everything comes back without a gap in your history.</li>
+      <li><strong>Canceling.</strong> You may stop renewal at any time; the Subscription then ends at the end of the term you have paid for. There is no refund for the rest of that term.</li>
+      <li><strong>Suspension.</strong> If an amount that is not in dispute is unpaid, we may suspend your license after giving you 10 days' written notice and a chance to pay. We may also suspend a license immediately if we reasonably believe it is being misused, has been copied or tampered with, or that continuing would create a security or legal risk, and we will tell you why.</li>
       <li><strong>Ending for breach.</strong> Either of us may end these terms if the other materially breaches them and does not fix the breach within 30 days of written notice.</li>
-      <li><strong>After the Subscription ends.</strong> You must stop using the Software, except for its licence pages. Your Customer Data stays on your appliance and in your backups; we hold no copy, so there is nothing for us to return or delete.</li>
+      <li><strong>After the Subscription ends.</strong> You must stop using the Software, except for its license pages. Your Customer Data stays on your appliance and in your backups; we hold no copy, so there is nothing for us to return or delete.</li>
     </ul>
 
     <h2 id="support">10. Updates and support</h2>
@@ -107,12 +107,12 @@ const entity = legal.entityName;
     <h2 id="indemnity">12. Indemnities</h2>
     <p><strong>From us.</strong> We will defend you against any third-party claim that the Software, as we provide it, infringes a patent or copyright, and pay any damages a court finally awards or that we agree in a settlement. If such a claim is made or likely, we may get you the right to keep using the Software, change or replace it, or end your Subscription and refund the fees you prepaid for the rest of the term. This does not apply to claims caused by third-party products, your data, changes not made by us, use against the documentation or these terms, or combining the Software with things we did not provide.</p>
     <p><strong>From you.</strong> You will defend us against any third-party claim arising from your Customer Data, your use of the Software in breach of these terms or the law, or your failure to give notices or obtain consents you are required to, and pay any damages a court finally awards or that you agree in a settlement.</p>
-    <p>The party asking for protection must tell the other promptly, let it control the defence and settlement, and give reasonable help. No settlement may impose an admission or obligation on the protected party without its consent.</p>
+    <p>The party asking for protection must tell the other promptly, let it control the defense and settlement, and give reasonable help. No settlement may impose an admission or obligation on the protected party without its consent.</p>
 
     <h2 id="liability">13. Limits of liability</h2>
     <p>Neither of us is liable to the other for indirect, special, incidental, consequential or punitive damages, or for lost profits, revenue, goodwill or data, or business interruption, even if told they were possible.</p>
     <p>Each party's total liability arising out of or relating to these terms or {p} is limited to the amounts paid or payable by you for {p} in the 12 months before the event that gave rise to the claim.</p>
-    <p>These limits do not apply to your obligation to pay fees, either party's indemnity obligations, fraud or wilful misconduct, your breach of section 3 (licence), or anything else the law does not allow to be limited.</p>
+    <p>These limits do not apply to your obligation to pay fees, either party's indemnity obligations, fraud or willful misconduct, your breach of section 3 (license), or anything else the law does not allow to be limited.</p>
 
     <h2 id="confidentiality">14. Confidentiality</h2>
     <p>Each of us will protect the other's non-public business and technical information with reasonable care, use it only for these terms, and disclose it only where the law requires, after notice where the law allows. This lasts for three years after the Subscription ends, and for trade secrets as long as they remain trade secrets. We may name you as a customer in customer lists unless you tell us not to; anything else public, such as a case study or using your logo, needs your written approval.</p>
@@ -130,7 +130,7 @@ const entity = legal.entityName;
     <ul>
       <li><strong>Compliance.</strong> Each party will comply with the export control, sanctions and anti-corruption laws that apply to it. You must not use or export the Software where those laws forbid it.</li>
       <li><strong>Force majeure.</strong> Neither of us is liable for delays or failures caused by events beyond our reasonable control. This does not excuse paying fees for a Subscription already provided.</li>
-      <li><strong>Assignment.</strong> Neither of us may transfer these terms without the other's written consent, except to an affiliate or a successor in a merger, reorganisation or sale of all or most of its business or assets.</li>
+      <li><strong>Assignment.</strong> Neither of us may transfer these terms without the other's written consent, except to an affiliate or a successor in a merger, reorganization or sale of all or most of its business or assets.</li>
       <li><strong>Notices.</strong> We send notices about your Subscription by email to your billing contact. Legal notices to us must be sent in writing to {entity}, {legal.postalAddress || <mark data-missing>[postal address]</mark>}, Attn: Legal Notices, with a copy to <Mail to={legal.privacyEmail} />.</li>
       <li><strong>Changes to these terms.</strong> We may update these terms. Updates apply to new Orders and renewals after we publish them. During a term you have already paid for, an update will not materially reduce your rights or increase your obligations unless the law requires it.</li>
       <li><strong>Order of precedence.</strong> If documents conflict: a written agreement signed by both parties, then an accepted quote, then these terms, then our documentation. Terms in your purchase order do not apply.</li>
