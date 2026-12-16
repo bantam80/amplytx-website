@@ -1,30 +1,78 @@
 ---
+// Facts from the product repo (Fortivoice CC Studio, branch dev, read 2026-12-16):
+// FortiVoice: docs/10-fortivoice-integration.md, capability.go (supportedVersions = 7.4.2 only).
+// Image: infra/appliance/image/build.sh, ovf/ccs-appliance.ovf.in (4 vCPU, 8192 MB, vmx-20, data disk
+// default 100 GB), README.md (system disk about 11 GiB), docs/install/proxmox.md (Proxmox VE 8.3+,
+// tested on 8.3.0), docs/install/securing-the-appliance.md (vTPM, Secure Boot).
+// Ports: mkosi.extra/usr/lib/ccs/firewall/ccs.nft, docs/02-probe-design.md, smdr/client.go (1752),
+// mail/smtp.go, auth/ldapdir, docs/install/backup.md (SMB, SFTP).
 import Base from '../layouts/Base.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { site } from '../config';
+import { site, appliance } from '../config';
 ---
-<Base title="FortiVoice compatibility" description="Exactly which FortiVoice versions and platforms Amplytx CC Studio is tested with, and which are not yet." crumbs={[{ name: 'Compatibility', path: '/compatibility' }]}>
+<Base title="FortiVoice compatibility and requirements" description="Which FortiVoice versions Amplytx CC Studio is tested with, the virtual machine image formats, and what your IT team needs to provide." crumbs={[{ name: 'Compatibility', path: '/compatibility' }]}>
   <section>
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Compatibility</nav>
-    <h1>FortiVoice compatibility</h1>
+    <h1>Compatibility and requirements</h1>
     <p class="lead">We list what we have tested and nothing else. If your system is not listed as tested, ask us before you buy.</p>
+
+    <h2 id="fortivoice">FortiVoice</h2>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>FortiVoice platform</th><th>Status</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td>FortiVoice 7.4.x, on-premises (virtual)</td><td><span class="pill ok">Tested</span></td><td>Tested on 7.4.2.</td></tr>
-          <tr><td>FortiVoice 7.4.x, on-premises (hardware appliance)</td><td><span class="pill no">Not yet tested</span></td><td>Ask us about your model.</td></tr>
-          <tr><td>Other FortiVoice 7.x releases</td><td><span class="pill no">Not yet tested</span></td><td>Ask us about your version.</td></tr>
-          <tr><td>FortiVoice 6.4 and earlier</td><td><span class="pill no">Not yet tested</span></td><td></td></tr>
-          <tr><td>FortiVoice Cloud</td><td><span class="pill no">Not supported yet</span></td><td>Tell us if you need it.</td></tr>
+          <tr><td>FortiVoice 7.4.2, on-premises virtual machine</td><td><span class="pill ok">Tested</span></td><td>Tested on FortiVoice-VM 7.4.2 (GA), build 707.</td></tr>
+          <tr><td>FortiVoice 7.4.2, hardware appliance</td><td><span class="pill no">Not yet tested</span></td><td>Same software release; ask us about your model.</td></tr>
+          <tr><td>Other FortiVoice releases</td><td><span class="pill no">Not yet tested</span></td><td>On a release we have not verified, the appliance keeps its FortiVoice data sources switched off until that release is verified. Ask us about your version.</td></tr>
+          <tr><td>FortiVoice Cloud</td><td><span class="pill no">Not supported</span></td><td>Tell us if you need it.</td></tr>
         </tbody>
       </table>
     </div>
-    <h2>The appliance</h2>
-    <p>{site.product} runs as a virtual machine on your own servers. Supported hypervisors and image formats: <span class="tbc">to be confirmed</span>.</p>
+    <p>One appliance serves one FortiVoice system; a high-availability pair counts as one system. {site.product} works alongside FortiVoice's own reporting and does not change how FortiVoice handles calls. It reads FortiVoice with a read-only administrator account. During setup it asks once for a full administrator to switch on call-record sending; that login is not stored.</p>
+
+    <h2 id="appliance">The appliance image</h2>
+    <p>{site.product} runs as a virtual machine on your own servers. Each release (currently {appliance.version}) is published in three formats on the <a href="/download">download page</a>:</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Hypervisor</th><th>Image</th><th>Status</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Proxmox VE 8.3 or later (KVM)</td><td><code>.qcow2</code> or <code>.ova</code></td><td><span class="pill ok">Tested</span></td><td>Tested on Proxmox VE 8.3.0. See the <a href="/docs/install/">install guide</a>.</td></tr>
+          <tr><td>VMware ESXi / vSphere 8.0 or later</td><td><code>.ova</code></td><td><span class="pill">Image provided</span></td><td>Virtual hardware version 20. Not yet in our own test reports: book a demo or ask us before you buy.</td></tr>
+          <tr><td>Microsoft Hyper-V</td><td><code>.vhdx</code></td><td><span class="pill">Image provided</span></td><td>Generation 2 VM, with the "Microsoft UEFI Certificate Authority" Secure Boot template. Not yet in our own test reports: ask us before you buy.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Resources</h3>
+    <ul>
+      <li><strong>4 vCPUs and 8 GB of memory</strong>, as the image ships.</li>
+      <li><strong>Two disks:</strong> the system disk from the image (about 11 GB, thin-provisioned) and an empty data disk for the database and settings, 100 GB by default; you choose its size when you import.</li>
+      <li><strong>One network adapter</strong> on a network that can reach your FortiVoice.</li>
+    </ul>
+
+    <h3 id="security-hardware">Virtual TPM and Secure Boot</h3>
+    <p>Give the VM a <strong>virtual TPM 2.0</strong> and turn on <strong>UEFI Secure Boot</strong>. The data disk is encrypted, and the virtual TPM keeps its key sealed to the VM, so a copy of the VM's disks cannot be opened elsewhere. Without a virtual TPM the appliance asks you to accept reduced protection at setup and then shows a permanent warning. Without Secure Boot it cannot prove that it started its own software. See <a href="/docs/install/#virtual-tpm">virtual TPM</a> and <a href="/docs/install/#secure-boot">Secure Boot</a> in the install guide.</p>
+
+    <h2 id="network">Network access</h2>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>From</th><th>To</th><th>Port</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Browsers and wall displays</td><td>Appliance</td><td>TCP 443 (HTTPS)</td><td>The appliance's website and wallboards</td></tr>
+          <tr><td>FortiVoice</td><td>Appliance</td><td>TCP 8443 (HTTPS)</td><td>FortiVoice sends call records and call events</td></tr>
+          <tr><td>Appliance</td><td>FortiVoice</td><td>TCP 443 (HTTPS)</td><td>Live agent and queue status, and the FortiVoice API</td></tr>
+          <tr><td>Appliance</td><td>FortiVoice</td><td>TCP 1752</td><td>Optional: SMDR call records</td></tr>
+          <tr><td>Appliance</td><td>Internet</td><td>TCP 443 (HTTPS)</td><td>The {site.brand} licensing service (portal.amplytx.com) and update service</td></tr>
+          <tr><td>Appliance</td><td>Your network</td><td>DNS, NTP</td><td>Name resolution and time</td></tr>
+          <tr><td>Appliance</td><td>Your servers</td><td>587, 465 or 25 (SMTP), 636 (LDAPS), 445 (SMB) or 22 (SFTP)</td><td>Optional: your mail server, directory sign-in and backup storage</td></tr>
+          <tr><td>Appliance</td><td>Internet</td><td>TCP 443 (HTTPS)</td><td>Optional: your own sign-in provider (Microsoft, Google or other OpenID Connect) and, if you use Ask, the AI provider you chose</td></tr>
+        </tbody>
+      </table>
+    </div>
+
     <h2>Browsers</h2>
     <p>Current versions of Chrome, Edge, Firefox and Safari. Wallboards run well on a TV browser or a small PC.</p>
     <p class="note">Fortinet, FortiVoice and FortiFone are trademarks of Fortinet, Inc. This page describes compatibility only.</p>
   </section>
-  <CtaBand heading="Not sure about your system?" text="Tell us your FortiVoice version and model and we will tell you where it stands." />
+  <CtaBand heading="Not sure about your system?" text="Book a 30-minute live demo and bring your FortiVoice version and model. We will tell you where it stands." />
 </Base>

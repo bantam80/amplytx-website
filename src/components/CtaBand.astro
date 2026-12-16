@@ -1,15 +1,15 @@
 ---
-import { placeholders } from '../config';
+import { site, placeholders } from '../config';
 interface Props { heading?: string; text?: string }
-const { heading = 'See it on your own FortiVoice', text = 'Tell us about your phone system and we will show you a live wallboard and the reports you would get.' } = Astro.props;
+const { heading = 'See it on a live call', text = 'Book a 30-minute live demo on Microsoft Teams. We will show you the wallboards, the reports and Ask, and answer your questions about your FortiVoice.' } = Astro.props;
 ---
 <div class="band">
   <div class="wrap cta">
     <h2>{heading}</h2>
     <p class="lead" style="margin-inline:auto">{text}</p>
     <div class="actions" style="justify-content:center">
-      <a class="btn" href="/contact?topic=demo">Request a demo</a>
-      <a class="btn ghost" href="/pricing">{placeholders.trialAvailable ? 'Start a trial' : 'See pricing'}</a>
+      <a class="btn" href={site.demoBookingUrl} target="_blank" rel="noopener">Book Now</a>
+      <a class="btn ghost" href={placeholders.trialAvailable ? '/contact?topic=trial' : '/pricing'}>{placeholders.trialAvailable ? 'Request a 30-day trial' : 'See pricing'}</a>
     </div>
   </div>
 </div>
