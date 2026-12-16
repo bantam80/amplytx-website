@@ -4,7 +4,7 @@ import Faq from '../components/Faq.astro';
 import { site, legal, pricing, placeholders, zohoCheckout } from '../config';
 import { faq } from '../data/faq';
 import { yearlyQuote, dollars, checkoutUrl, MAX_AGENTS } from '../lib/pricing.js';
-const items = faq.filter((f) => /licensed agent|priced|agents during|tax|grace period|support include|free trial|IT team|Which FortiVoice|AI account/.test(f.q));
+const items = faq.filter((f) => /licensed agent|priced|agents during|tax|grace period|support include|free trial|IT team|AI account/.test(f.q));
 const offer = {
   '@context': 'https://schema.org', '@type': 'Product', name: site.product, description: site.tagline,
   offers: { '@type': 'Offer', price: String(pricing.platformPerYear), priceCurrency: 'USD', url: `${site.url}/pricing` },
@@ -13,7 +13,6 @@ const offer = {
 const startAgents = 50;
 const q = yearlyQuote({ agents: startAgents });
 const buyHref = checkoutUrl(zohoCheckout, { agents: startAgents });
-const trialLabel = placeholders.trialAvailable ? `Request a ${pricing.trialDays}-day trial` : 'Ask about a trial';
 ---
 <Base title="Pricing" description="$2,500 a year for the platform plus $3 per agent per month, billed yearly, with volume discounts up to 20%." crumbs={[{ name: 'Pricing', path: '/pricing' }]} schema={[offer]}>
   <section>
@@ -25,7 +24,7 @@ const trialLabel = placeholders.trialAvailable ? `Request a ${pricing.trialDays}
         <h3>Your yearly price</h3>
         <label for="agents">Number of agents</label>
         <input id="agents" type="number" inputmode="numeric" min="1" max={MAX_AGENTS} step="1" value={startAgents} />
-        <p class="note" style="margin-top:6px">One agent seat for each agent licence on your FortiVoice. <a href="#faq">Pricing questions</a></p>
+        <p class="note" style="margin-top:6px">One agent seat for each call-centre agent licence on your FortiVoice. <a href="#faq">Pricing questions</a></p>
 
         <table class="est" aria-live="polite">
           <tbody>
@@ -38,9 +37,8 @@ const trialLabel = placeholders.trialAvailable ? `Request a ${pricing.trialDays}
         <p class="note">No sales tax is charged.</p>
         <div class="actions">
           <a class="btn" id="buy-now" href={buyHref} data-checkout={JSON.stringify(zohoCheckout)}>Buy now</a>
-          <a class="btn ghost" href="/contact?topic=trial">{trialLabel}</a>
         </div>
-        <p class="note" style="margin-top:12px">Checkout and card payment happen on our billing provider's secure page (Zoho Billing). Need a quote or to pay by invoice? <a href="/contact?topic=quote">Ask for a quote</a>.</p>
+        <p class="note" style="margin-top:12px">Checkout and card payment happen on our billing provider's secure page (Zoho Billing). To try it first, choose pay by invoice at checkout for a {pricing.trialDays}-day no-obligation start (<a href="#trial">how it works</a>). Need a formal quote? <a href="/contact?topic=quote">Ask for a quote</a>.</p>
         <p class="note">Billing and invoices come from {legal.entityName}, the company behind the {site.brand} brand, on its Zoho billing pages.</p>
         <p class="note">Buying means you agree to our <a href="/terms/">terms of service</a>. Our <a href="/privacy/">privacy policy</a> explains what we receive.</p>
       </div>
@@ -70,7 +68,7 @@ const trialLabel = placeholders.trialAvailable ? `Request a ${pricing.trialDays}
       <p class="eyebrow">After you buy</p>
       <h2>From checkout to wallboard</h2>
       <ol class="steps">
-        <li><h3>Pay at checkout</h3><p>Pay by card on the secure checkout page. Your invoice is emailed to you.</p></li>
+        <li><h3>Pay at checkout</h3><p>Pay by card on the secure checkout page, or choose pay by invoice for a {pricing.trialDays}-day no-obligation start. Your invoice is emailed to you.</p></li>
         <li><h3>Get your registration code</h3><p>Within minutes, an email from {site.registrationEmailFrom} brings your registration code.</p></li>
         <li><h3>Download and import</h3><p>Download the appliance and import it into your virtual machine host, beside your FortiVoice.</p></li>
         <li><h3>Enter the code</h3><p>Open the appliance in your browser at its address on your network, go to the license page and enter the code.</p></li>
@@ -78,11 +76,11 @@ const trialLabel = placeholders.trialAvailable ? `Request a ${pricing.trialDays}
     </div>
   </div>
 
-  <section>
-    <h2>Try it first</h2>
-    <p class="lead">Request a free {pricing.trialDays}-day trial with every feature. We email you a registration code; you download the appliance and install it yourself on your own virtual machine host. See <a href="#faq">what your IT team needs</a>.</p>
+  <section id="trial">
+    <h2>Try it first: {pricing.trialDays} days free of obligation</h2>
+    <p class="lead">Choose Buy now and pay by invoice at checkout. Your registration code arrives by email; you download the appliance and install it yourself on your own virtual machine host, with every feature. Pay the invoice within {pricing.trialDays} days to keep it as your paid year. If you do not, the licence ends at day {pricing.trialDays} and you owe nothing; there is no grace period after that. See <a href="#faq">what your IT team needs</a> and the <a href="/terms/#term">terms</a>.</p>
     <div class="actions">
-      <a class="btn" href="/contact?topic=trial">{trialLabel}</a>
+      <a class="btn" href="#buy">Buy now</a>
       <a class="btn ghost" href={site.demoBookingUrl} target="_blank" rel="noopener">Book a demo</a>
     </div>
   </section>

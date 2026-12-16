@@ -39,8 +39,8 @@ const app = {
         </div>
         <ul class="trust">
           <li>Call data stays on your appliance</li>
-          <li>Tested with FortiVoice 7.4.2</li>
-          <li>Free 30-day trial</li>
+          <li>Images for VMware, Hyper-V and Proxmox</li>
+          <li>30 days free of obligation</li>
         </ul>
       </div>
       <ProductMock />
@@ -67,6 +67,22 @@ const app = {
       {more.map((f) => <div class="card"><h3>{f.t}</h3><p>{f.d}</p></div>)}
     </div>
     <p style="margin-top:22px"><a href="/product">See the full product tour →</a></p>
+  </section>
+
+  <section id="screens">
+    <p class="eyebrow">In the product</p>
+    <h2>One question, a finished report</h2>
+    <figure class="shot">
+      <img src="/shots/ask-report-figures.webp" width="1280" height="544" loading="lazy" decoding="async"
+        alt="A saved Ask report: 375 calls offered, 202 answered, 137 abandoned, a 36.5% abandon rate, a 32.2% service level and a 26-second average wait over the last 24 hours, with a bar chart of calls offered by queue." />
+      <figcaption><strong>Problem: nobody knows where unanswered calls cluster.</strong> A supervisor asked Ask for &ldquo;a performance analysis of the last 24 hours across all queues&rdquo; and got the day's figures, with calls offered by queue in a chart.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="/shots/ask-report-summary.webp" width="1280" height="331" loading="lazy" decoding="async"
+        alt="The same report as a table per queue for Customer Support and Helpdesk, a totals row with Export CSV buttons, and a written summary of the day." />
+      <figcaption><strong>Problem: building a report by hand takes hours.</strong> The same answer as tables you can export to CSV, with a plain-English summary. Save it, print it, or email it on a schedule.</figcaption>
+    </figure>
+    <p class="note">Screenshots from our lab appliance, using test calls. The figures are not from a customer.</p>
   </section>
 
   <div class="band" id="how-it-works">
@@ -98,4 +114,7 @@ const app = {
 <style>
   .problem { color: var(--muted); font-size: .95rem; margin: 0 0 4px; }
   .problem::before { content: 'Problem: '; font-weight: 600; }
+  .shot { margin: 18px 0 26px; }
+  .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+  .shot figcaption { margin-top: 8px; color: var(--muted); font-size: .95rem; }
 </style>
