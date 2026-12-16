@@ -1,10 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import Faq from '../components/Faq.astro';
-import { site, pricing, placeholders, zohoCheckout } from '../config';
+import { site, legal, pricing, placeholders, zohoCheckout } from '../config';
 import { faq } from '../data/faq';
 import { yearlyQuote, dollars, checkoutUrl, MAX_AGENTS } from '../lib/pricing.js';
-const items = faq.filter((f) => /priced|AI account|Which FortiVoice|tax|agents during/.test(f.q));
+const items = faq.filter((f) => /licensed agent|priced|agents during|tax|grace period|support include|free trial|IT team|Which FortiVoice|AI account/.test(f.q));
 const offer = {
   '@context': 'https://schema.org', '@type': 'Product', name: site.product, description: site.tagline,
   offers: { '@type': 'Offer', price: String(pricing.platformPerYear), priceCurrency: 'USD', url: `${site.url}/pricing` },
@@ -28,7 +28,7 @@ const invoiceHref = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || site.turnstile
         <label for="agents">Number of agents</label>
         <input id="agents" type="number" inputmode="numeric" min="1" max={MAX_AGENTS} step="1" value={startAgents} aria-describedby="agents-match" />
         <div class="callout" id="agents-match">
-          <p><strong>Your agent quantity must match your FortiVoice agent license count.</strong> Enter the number of call center agent licenses on your FortiVoice (its dashboard shows the license information). The appliance checks this, and if the FortiVoice has more agent licenses than your Amplytx seats, wallboards and reports pause after a 14-day notice until seats are added.</p>
+          <p><strong>Your agent quantity must match your FortiVoice agent license count.</strong> Enter the number of call center agent licenses on your FortiVoice (its dashboard shows them). If the FortiVoice has more, wallboards and reports pause after a 14-day notice until seats are added. <a href="#faq">Pricing questions</a></p>
         </div>
 
         <table class="est" aria-live="polite">
@@ -45,6 +45,7 @@ const invoiceHref = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || site.turnstile
           <a class="btn ghost" href="/contact?topic=trial">{trialLabel}</a>
         </div>
         <p class="note" style="margin-top:12px">Checkout and card payment happen on our billing provider's secure page (Zoho Billing). Need a quote or to pay by invoice? <a href={invoiceHref}>Ask for a quote</a>.</p>
+        <p class="note">Billing and invoices come from {legal.entityName}, the company behind the {site.brand} brand, on its Zoho billing pages.</p>
         <p class="note">Buying means you agree to our <a href="/terms/">terms of service</a>. Our <a href="/privacy/">privacy policy</a> explains what we receive.</p>
       </div>
       <div class="card">
@@ -84,10 +85,10 @@ const invoiceHref = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || site.turnstile
 
   <section>
     <h2>Try it first</h2>
-    <p class="lead">We set up {placeholders.trialAvailable ? `${pricing.trialDays}-day trials` : 'trials'} ourselves. Tell us about your FortiVoice and we will send you everything you need.</p>
+    <p class="lead">Request a free {pricing.trialDays}-day trial with every feature. We email you a registration code; you download the appliance and install it yourself on your own virtual machine host. See <a href="#faq">what your IT team needs</a>.</p>
     <div class="actions">
       <a class="btn" href="/contact?topic=trial">{trialLabel}</a>
-      <a class="btn ghost" href="/contact?topic=demo">Request a demo</a>
+      <a class="btn ghost" href={site.demoBookingUrl} target="_blank" rel="noopener">Book a demo</a>
     </div>
   </section>
 

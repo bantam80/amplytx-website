@@ -67,7 +67,7 @@ if (crumbs.length) {
         <nav aria-label="Main">
           {nav.map(([href, label]) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
           <a href={site.zohoCustomerPortalUrl}>Customer sign in</a>
-          <a class="btn sm" href="/contact?topic=demo">Request a demo</a>
+          <a class="btn sm" href="/#demo">Book a demo</a>
         </nav>
       </div>
     </header>
@@ -94,6 +94,7 @@ if (crumbs.length) {
         <div>
           <h2>Company</h2>
           <ul>
+            <li><a href="/#about">About Amplifire</a></li>
             <li><a href="/partners">Partners</a></li>
             <li><a href="/security">Security</a></li>
             <li><a href="/resources">Resources</a></li>

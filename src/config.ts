@@ -35,6 +35,12 @@ export const site = {
   // page keeps linking "Ask for a quote" to the contact form. A build can set it with the
   // environment variable PUBLIC_TURNSTILE_SITE_KEY (local tests use Cloudflare's test key).
   turnstileSiteKey: '0x4AAAAAAG1MW3uj_D05F5rj',
+  // Partner applications from /partners are emailed here by functions/api/partner.ts (owner, 2026-12-16).
+  // Not shown on any page; PARTNER_TO (Pages variable) overrides it.
+  partnerApplicationsTo: 'eday@amplifiresolutions.com',
+  // Live demos: a 30-minute Microsoft Teams call booked through Calendly (owner, 2026-12-16).
+  // Shown as a "Book Now" link, never as the written-out address.
+  demoBookingUrl: 'https://calendly.com/amplifiresupport/30min',
 };
 
 // Zoho Billing hosted checkout. The Buy button on /pricing goes to
@@ -121,9 +127,8 @@ export const legal = {
 // Placeholders the owner will fill in after the redesign is published. Empty means "show the
 // friendly coming-soon version"; nothing here blocks a deploy.
 export const placeholders = {
-  demoVideoUrl: '', // YouTube/Vimeo embed URL or an MP4 in /public
   partnerBadgeUrl: '', // Fortinet partner badge image (owner has the right to use it), e.g. '/fortinet-partner.png'
   partnerStatement: 'Amplytx is a brand of Amplifire, Inc., an authorized Fortinet partner.', // owner confirmed 2026-12-16; no claim that Fortinet endorses Amplytx
   screenshots: [] as string[], // real wallboard screenshots from the lab appliance, e.g. '/shots/wallboard.png'
-  trialAvailable: false, // switch to true once a trial exists
+  trialAvailable: true, // 30-day trial, self-installed (owner, 2026-12-16)
 };
