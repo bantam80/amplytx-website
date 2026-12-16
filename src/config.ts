@@ -98,10 +98,9 @@ export const pricing = {
 export const legal = {
   entityName: 'Amplifire, Inc.', // registered legal name of the company that owns the Amplytx brand
   dba: 'Amplifire Solutions', // Amplifire's trade name, as its Standard Terms give it
-  // Postal address for privacy requests and legal notices: the notice address in Amplifire's
-  // Standard Terms section 17 (checked 2026-12-16). Until then this site showed
-  // "2100 Westshore Dr #1016, Cumming, GA 30041"; the owner confirms which is current.
-  postalAddress: '112B North Main St., Cumming, GA 30040',
+  // Postal address for privacy requests and legal notices, confirmed by the owner on 2026-12-16.
+  // (Amplifire's own legal page still gives an older notice address; this one is current.)
+  postalAddress: '2100 Westshore Dr #1016, Cumming, GA 30041',
   privacyEmail: 'support@amplifiresolutions.com', // inbox that handles privacy requests and legal-notice copies
   amplifireLegalUrl: 'https://amplifiresolutions.com/legal',
   // Governing law and courts: as in Amplifire's Standard Terms section 16.
