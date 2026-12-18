@@ -16,8 +16,11 @@ export interface Mail { to: string; replyTo: { address: string; name: string }; 
 
 // Sends one plain-text email. Returns true only if ZeptoMail accepted it.
 export async function sendMail(env: MailEnv, m: Mail): Promise<boolean> {
-  if (!env.ZEPTOMAIL_TOKEN) return false;
-  const key = env.ZEPTOMAIL_TOKEN.startsWith('Zoho-enczapikey ') ? env.ZEPTOMAIL_TOKEN : `Zoho-enczapikey ${env.ZEPTOMAIL_TOKEN}`;
+  // Pasted secrets often carry a trailing newline or space, which makes the header invalid (as in
+  // functions/_shared/mail.ts, e167b63).
+  const raw = env.ZEPTOMAIL_TOKEN?.trim();
+  if (!raw) return false;
+  const key = `Zoho-enczapikey ${raw.replace(/^zoho-enczapikey\s+/i, '')}`;
   const base = (env.ZEPTOMAIL_URL || 'https://api.zeptomail.com').replace(/\/+$/, '');
   if (!base.startsWith('https://')) return false;
   try {
