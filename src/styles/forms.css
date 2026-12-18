@@ -1,0 +1,28 @@
+/* The contact and partner forms (markup in src/lib/forms.ts, rendered with set:html, so these rules
+   cannot be scoped). Imported by src/pages/contact.astro and src/pages/partners.astro. */
+.site-form { max-width: 560px; }
+.site-form.apply { max-width: 720px; }
+.site-form .opt { color: var(--muted); font-weight: 400; }
+.site-form .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 20px; }
+.site-form .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin-top: 16px; }
+.site-form .check input { width: auto; margin-top: 4px; }
+.field-error { color: #ff8a80; font-size: .92rem; font-weight: 600; margin: 6px 0 0; }
+.form-status { border: 1px solid #ff8a80; border-left-width: 4px; border-radius: 10px; padding: 12px 14px; margin: 8px 0 12px; font-weight: 600; }
+.form-status:focus { outline: 2px solid var(--fg); outline-offset: 2px; }
+[aria-invalid="true"] { border-color: #ff8a80; }
+@media (prefers-color-scheme: light) {
+  .field-error { color: #b42318; }
+  .form-status, [aria-invalid="true"] { border-color: #b42318; }
+}
+.sent-msg { display: none; }
+.sent-msg:target, .sent-msg.show { display: block; }
+.sent-msg:focus { outline: 2px solid var(--fg); outline-offset: 2px; }
+/* Topic notes: only the chosen topic's note shows (CSS :has, so no script is needed). */
+.topic-hint { display: none; margin: 10px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.topic-hint p { margin: 0 0 8px; }
+.topic-hint p:last-child { margin-bottom: 0; }
+.contact-form:has(#topic option[value="demo"]:checked) .topic-hint[data-topic="demo"],
+.contact-form:has(#topic option[value="sales"]:checked) .topic-hint[data-topic="sales"],
+.contact-form:has(#topic option[value="support"]:checked) .topic-hint[data-topic="support"],
+.contact-form:has(#topic option[value="partner"]:checked) .topic-hint[data-topic="partner"],
+.contact-form:has(#topic option[value="security"]:checked) .topic-hint[data-topic="security"] { display: block; }

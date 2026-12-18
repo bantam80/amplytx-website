@@ -1,41 +1,38 @@
 ---
+// The form's markup comes from src/lib/forms.ts, which functions/api/contact.ts also uses to send the
+// page back with the visitor's values and errors when a submission without JavaScript fails.
 import Base from '../layouts/Base.astro';
 import { site } from '../config';
-const topics = [
-  ['demo', 'Request a demo'], ['quote', 'Pricing or a quote'],
-  ['partner', 'Partner program'], ['security', 'Security question'], ['support', 'Support'], ['other', 'Something else'],
-];
+import { contactForm } from '../lib/forms';
+import '../styles/forms.css';
 ---
-<Base title="Contact" description="Request a demo, ask for a quote, or join the partner program." crumbs={[{ name: 'Contact', path: '/contact/' }]}>
+<Base title="Contact" description="Book a demo, ask a sales or security question, get support, or talk to us about partnering." crumbs={[{ name: 'Contact', path: '/contact/' }]}>
   <section>
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Contact</nav>
     <h1>Talk to us</h1>
-    <p class="lead">Tell us about your FortiVoice and what you want to see. We reply by email. You can also email us directly at <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>
-    <p class="card" role="status" id="sent" hidden>Thanks. We have your message and will reply soon.</p>
-    <form method="post" action="/api/contact" style="max-width:560px">
-      <label for="topic">What is this about?</label>
-      <select id="topic" name="topic">
-        {topics.map(([v, l]) => <option value={v}>{l}</option>)}
-      </select>
-      <label for="name">Name</label>
-      <input id="name" name="name" required maxlength="120" autocomplete="name" />
-      <label for="email">Work email</label>
-      <input id="email" name="email" type="email" required maxlength="200" autocomplete="email" />
-      <label for="company">Company</label>
-      <input id="company" name="company" maxlength="200" autocomplete="organization" />
-      <label for="message">How can we help?</label>
-      <textarea id="message" name="message" rows="5" required maxlength="4000"></textarea>
-      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-      <p class="note" style="margin-top:12px">We use what you send only to reply. See the <a href="/privacy/">privacy policy</a>.</p>
-      <p><button class="btn" type="submit">Send</button></p>
-    </form>
+    <p class="lead">Tell us about your FortiVoice and what you need. We reply by email. You can also email us directly at <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>
+    <p class="card sent-msg" role="status" id="sent" tabindex="-1">Thanks. We have your message and will reply soon.</p>
+    <Fragment set:html={contactForm()} />
   </section>
   <script>
+    import { enhanceForm } from '../lib/form-enhance';
+    import { site } from '../config';
     // The site is static, so the query string is read in the browser, not at build time.
     const q = new URLSearchParams(location.search);
-    if (q.get('sent') === '1') document.getElementById('sent')?.removeAttribute('hidden');
-    const t = q.get('topic');
+    const sent = document.getElementById('sent')!;
+    if (q.get('sent') === '1') sent.classList.add('show');
+    const form = document.getElementById('contact-form') as HTMLFormElement | null;
     const sel = document.getElementById('topic') as HTMLSelectElement | null;
+    const button = form?.querySelector('button[type="submit"]');
+    const syncSubmit = () => { const o = sel?.selectedOptions[0]; if (o?.dataset.submit && button) button.textContent = o.dataset.submit; };
+    // ?topic= picks the topic; old links (quote, trial) mean a sales question. A page the server sent
+    // back after an error has no ?topic= and keeps the visitor's choice.
+    const aliases: Record<string, string> = { quote: 'sales', trial: 'sales', pricing: 'sales' };
+    const raw = (q.get('topic') ?? '').toLowerCase();
+    const t = aliases[raw] ?? raw;
     if (t && sel && [...sel.options].some((o) => o.value === t)) sel.value = t;
+    syncSubmit();
+    sel?.addEventListener('change', syncSubmit);
+    if (form) enhanceForm(form, sent, site.contactEmail);
   </script>
 </Base>

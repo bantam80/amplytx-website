@@ -3,18 +3,27 @@
 // (src/lib/mailer.ts) to site.partnerApplicationsTo, with the applicant as Reply-To. PARTNER_TO (Pages
 // variable) overrides the recipient. Without ZEPTOMAIL_TOKEN, or if ZeptoMail refuses, the applicant is
 // told it was not sent and to email us instead; the page never claims a send that did not happen.
+// Answers as /api/contact does: JSON for the page's script, otherwise a 303 to the thanks message or
+// the partners page with the form re-rendered, values kept and errors shown (src/lib/forms.ts).
 import { site } from '../../src/config.ts';
-import { sendMail, field, notSent, EMAIL_RE, type MailEnv } from '../../src/lib/mailer.ts';
+import { sendMail, field, EMAIL_RE, type MailEnv } from '../../src/lib/mailer.ts';
+import { partnerForm, sent, failed, notSentMessage, type Errors, type AssetsEnv } from '../../src/lib/forms.ts';
 
-interface Env extends MailEnv { PARTNER_TO?: string }
+interface Env extends MailEnv, AssetsEnv { PARTNER_TO?: string }
 
 const PHONE_RE = /^\+?[0-9 ().-]{7,25}$/;
 const SITE_RE = /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i;
+const PAGE = '/partners/';
 
-export const REQUIRED = ['first_name', 'last_name', 'company', 'job_title', 'email', 'phone', 'company_website', 'region', 'message'] as const;
+const MISSING: Record<string, string> = {
+  first_name: 'Enter your first name.', last_name: 'Enter your last name.', company: 'Enter your company name.',
+  job_title: 'Enter your job title.', email: 'Enter your work email.', phone: 'Enter a phone number.',
+  company_website: 'Enter your company website.', region: 'Enter your state or region.', message: 'Tell us about your business.',
+};
+export const REQUIRED = Object.keys(MISSING) as (keyof typeof MISSING)[];
 
 export function readApplication(form: FormData) {
-  const a = {
+  const a: Record<string, string> = {
     first_name: field(form, 'first_name', 80), last_name: field(form, 'last_name', 80),
     company: field(form, 'company', 200), job_title: field(form, 'job_title', 120),
     email: field(form, 'email', 200), phone: field(form, 'phone', 40),
@@ -24,27 +33,27 @@ export function readApplication(form: FormData) {
     fortivoice_customers: field(form, 'fortivoice_customers', 40),
     consent: field(form, 'consent', 10),
   };
-  const missing = REQUIRED.filter((k) => !a[k]);
-  const problems: string[] = [];
-  if (missing.length) problems.push(`fill in ${missing.join(', ').replaceAll('_', ' ')}`);
-  if (a.email && !EMAIL_RE.test(a.email)) problems.push('give a valid work email');
-  if (a.phone && !PHONE_RE.test(a.phone)) problems.push('give a valid phone number');
-  if (a.company_website && !SITE_RE.test(a.company_website)) problems.push('give your company website address');
-  if (a.consent !== 'yes') problems.push('tick the box to agree that we may contact you');
-  return { a, problems };
+  const errors: Errors = {};
+  for (const k of REQUIRED) if (!a[k]) errors[k] = MISSING[k];
+  if (a.email && !EMAIL_RE.test(a.email)) errors.email = 'Enter a valid work email, like name@company.com.';
+  if (a.phone && !PHONE_RE.test(a.phone)) errors.phone = 'Enter a valid phone number, like +1 555 010 0100.';
+  if (a.company_website && !SITE_RE.test(a.company_website)) errors.company_website = 'Enter your company website address, like example.com.';
+  if (a.consent !== 'yes') errors.consent = 'Tick the box so we may contact you about your application.';
+  const n = Object.keys(errors).length;
+  if (n) errors._form = n === 1 ? 'Please correct the field marked below.' : `Please correct the ${n} fields marked below.`;
+  return { a, errors };
 }
 
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
   const form = await request.formData();
-  const done = new URL('/partners?sent=1#apply', request.url).href;
-  if (String(form.get('website') ?? '') !== '') return Response.redirect(done, 303); // honeypot, as on /contact
-  const { a, problems } = readApplication(form);
-  if (problems.length) {
-    return new Response(`Please go back and ${problems.join('; ')}.`, { status: 400, headers: { 'content-type': 'text/plain; charset=utf-8' } });
-  }
+  if (String(form.get('website') ?? '') !== '') return sent(request, PAGE); // honeypot, as on /contact
+  const { a, errors } = readApplication(form);
+  const fail = (status: number, e: Errors) =>
+    failed(request, env, { status, page: PAGE, marker: 'partner', values: a, errors: e, render: partnerForm, title: 'Become a partner' });
+  if (errors._form) return fail(400, errors);
   if (!env.ZEPTOMAIL_TOKEN) {
     console.error('partner: ZEPTOMAIL_TOKEN is not set; application not sent');
-    return notSent(503, site.contactEmail);
+    return fail(503, { _form: notSentMessage() });
   }
   const to = env.PARTNER_TO && EMAIL_RE.test(env.PARTNER_TO) ? env.PARTNER_TO : site.partnerApplicationsTo;
   const name = `${a.first_name} ${a.last_name}`;
@@ -64,7 +73,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   });
   if (!ok) {
     console.error('partner: ZeptoMail did not accept the application');
-    return notSent(502, site.contactEmail);
+    return fail(502, { _form: notSentMessage() });
   }
-  return Response.redirect(done, 303);
+  return sent(request, PAGE);
 };

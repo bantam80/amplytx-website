@@ -13,12 +13,18 @@ test('no page reads the query string at build time', () => {
 
 test('the contact page shows its thanks message for ?sent=1 in the browser', () => {
   const s = readFileSync('src/pages/contact.astro', 'utf8');
-  assert.match(s, /id="sent" hidden>Thanks\. We have your message/);
+  assert.match(s, /class="card sent-msg" role="status" id="sent" tabindex="-1">Thanks\. We have your message/);
   assert.match(s, /q\.get\('sent'\) === '1'/);
 });
 
 test('the partners page shows its thanks message for ?sent=1 in the browser', () => {
   const s = readFileSync('src/pages/partners.astro', 'utf8');
-  assert.match(s, /id="sent" hidden>Thanks\. We have your application/);
+  assert.match(s, /class="card sent-msg" role="status" id="sent" tabindex="-1">Thanks\. We have your application/);
   assert.match(s, /get\('sent'\) === '1'/);
+});
+
+test('the thanks message also shows without a script: the redirect ends in #sent and CSS :target shows it', () => {
+  const css = readFileSync('src/styles/forms.css', 'utf8');
+  assert.match(css, /\.sent-msg \{ display: none; \}/);
+  assert.match(css, /\.sent-msg:target, \.sent-msg\.show \{ display: block; \}/);
 });
