@@ -1,25 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
-import ProductMock from '../components/ProductMock.astro';
+import ProductCapture from '../components/ProductCapture.astro';
+import WorkflowSection from '../components/WorkflowSection.astro';
+import ArchitectureDiagram from '../components/ArchitectureDiagram.astro';
 import BookDemo from '../components/BookDemo.astro';
 import AboutAmplifire from '../components/AboutAmplifire.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { site, pricing } from '../config';
 import { faq } from '../data/faq';
-// The supervisor's problem, then what answers it. Value story in the owner's words (2026-12-16);
-// no measured-improvement claims. Keep every capability true of the shipped appliance.
-const problems = [
-  { p: 'Service slips before anyone notices', t: 'Live queue visibility', d: 'Calls waiting, longest wait, agents available and service level against your target, updating as calls happen. Thresholds turn a tile amber or red, so a supervisor sees trouble while there is still time to act.' },
-  { p: 'Nobody knows where unanswered calls cluster', t: 'Abandoned calls in plain sight', d: 'Abandoned calls and abandon rate per queue, live on the wallboard with alerts when they pass your limit, and over time in charts and reports, so you can see which queues lose callers and when.' },
-  { p: 'Performance reviews mean hours of exporting', t: 'Reports on demand or on a schedule', d: 'Queue and agent reports from the data the appliance already holds, run when you need them or emailed on a schedule, instead of assembling spreadsheets from call logs.' },
-  { p: 'Supervisors and the floor see different numbers', t: 'One shared view', d: 'The same live wallboard on a supervisor\'s desk and on a TV for the whole floor, from the same data. Display links put a wallboard on a screen without anyone signing in, and you can revoke them at any time.' },
-];
-const more = [
-  { t: 'Wallboards you design', d: 'Pick the metrics, the queues, the chart or tile, the thresholds and the colors in the wallboard editor, with a live preview.' },
-  { t: 'Ask: AI report and wallboard design', d: 'Ask a question in plain words and get a table or a ready-to-check wallboard widget, or describe a wallboard and get a draft to review. The appliance works out every number itself. Optional, using your own key for Claude, ChatGPT or Gemini.' },
-  { t: 'Runs on your network', d: 'A virtual appliance beside your FortiVoice. Your call data stays on it and is never sent to us.' },
-];
+import { HERO, shownWorkflows, moreFeatures } from '../data/captures';
+// Workflow-led (W5, 2026-12-18): each workflow is built around one capture and says only what it shows
+// (src/data/captures.ts; tests/captures.test.mjs). D4: Book a demo first, See pricing second, the tour
+// as a text link.
+const shown = shownWorkflows();
+const more = moreFeatures.filter((f) => !f.coveredBy || !shown.some((w) => w.id === f.coveredBy));
 const app = {
   '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: site.product, applicationCategory: 'BusinessApplication',
   operatingSystem: 'Virtual appliance', description: site.tagline,
@@ -28,22 +23,23 @@ const app = {
 ---
 <Base description="Live wallboards and contact-center reports for FortiVoice, with AI-assisted report design. Amplytx CC Studio runs on your own network." schema={[app]}>
   <section class="hero">
-    <div class="split">
+    <div class="split hero-split">
       <div>
-        <p class="eyebrow">For FortiVoice contact centers</p>
-        <h1>Live wallboards and reports for FortiVoice.</h1>
-        <p class="lead">FortiVoice runs your calls well. {site.product} adds live wallboards, contact-center reports and AI-assisted report design, on an appliance in your own network.</p>
+        <p class="eyebrow">Live wallboards and reports for FortiVoice</p>
+        <h1>See where callers wait. Know when to step in.</h1>
+        <p class="lead">{site.product} adds live wallboards, contact-center reports and optional AI-assisted report design to FortiVoice, on an appliance in your own network.</p>
         <div class="actions">
           <a class="btn" href={site.demoBookingUrl} target="_blank" rel="noopener">Book a demo</a>
           <a class="btn ghost" href="/pricing/">See pricing</a>
         </div>
-        <ul class="trust">
-          <li>Call data stays on your appliance</li>
-          <li>Images for VMware, Hyper-V and Proxmox</li>
-          <li>30 days free of obligation</li>
-        </ul>
+        <p class="tour-link"><a href="/product/">Take the 2-minute tour →</a></p>
       </div>
-      <ProductMock />
+      <ProductCapture id={HERO} eager sizes="(min-width: 1120px) 560px, (min-width: 900px) 50vw, calc(100vw - 48px)" />
+      <ul class="trust">
+        <li>Call data stays on your appliance</li>
+        <li>Images for VMware, Hyper-V and Proxmox</li>
+        <li>30 days free of obligation</li>
+      </ul>
     </div>
   </section>
 
@@ -57,49 +53,18 @@ const app = {
     </div>
   </div>
 
-  <section id="features">
-    <p class="eyebrow">What supervisors get</p>
-    <h2>The problems it solves</h2>
-    <div class="grid problems">
-      {problems.map((x) => <div class="card"><p class="problem">{x.p}</p><h3>{x.t}</h3><p>{x.d}</p></div>)}
+  <section id="workflows">
+    <p class="eyebrow">In the product</p>
+    <h2>What a supervisor sees</h2>
+    <p class="lead">Screenshots from our lab appliance. The names and figures are not from a customer.</p>
+    <div class="workflows">
+      {shown.map((w, i) => <WorkflowSection w={w} index={i} />)}
     </div>
-    <div class="grid" style="margin-top:20px">
-      {more.map((f) => <div class="card"><h3>{f.t}</h3><p>{f.d}</p></div>)}
+    <h3 class="more-title">Also in the product</h3>
+    <div class="grid feature-grid">
+      {more.map((f) => <div class="card"><h3>{f.title}</h3><p>{f.text}</p></div>)}
     </div>
     <p style="margin-top:22px"><a href="/product/">See the full product tour →</a></p>
-  </section>
-
-  <section id="screens">
-    <p class="eyebrow">In the product</p>
-    <h2>The wallboard, live</h2>
-    <figure class="shot">
-      <img src="/shots/wallboard-queue-overview.webp" width="1200" height="665" loading="lazy" decoding="async"
-        alt="Queue overview wallboard: 5 callers waiting in Customer Support with the longest wait, service level, abandoned calls and 2 callers waiting over the service-level target, a chart of calls offered per hour, abandoned calls by queue and today's queue figures." />
-      <figcaption><strong>Problem: supervisors find out about a queue backlog when callers complain.</strong> The queue overview shows who is waiting, the longest wait, service level and callers over your target, live, beside today's calls per hour and abandoned calls by queue.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="/shots/wallboard-agents-callers.webp" width="1200" height="665" loading="lazy" decoding="async"
-        alt="Agent leaderboard with five agents on a call, two available, one away after a missed call and one logged out, with calls and average talk time, above a list of five callers waiting in Customer Support with their wait times and masked caller numbers." />
-      <figcaption><strong>Problem: nobody can see who is on a call and who is still waiting.</strong> Each agent's live state and today's calls, next to the callers waiting right now and how long they have waited. Caller numbers are masked in this shot.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="/shots/wallboard-agent-status.webp" width="1200" height="665" loading="lazy" decoding="async"
-        alt="Agent status wallboard: tiles for each agent showing Available, Ringing, Away after a missed call or Logged out, with extension, calls answered and last call, counts of agents available and on a call, and a table of calls handled today." />
-      <figcaption><strong>Problem: agent availability is a guess.</strong> Tiles show who is available, ringing, away after a missed call or logged out, with the counts a supervisor watches and each agent's calls today.</figcaption>
-    </figure>
-
-    <h2>One question, a finished report</h2>
-    <figure class="shot">
-      <img src="/shots/ask-report-figures.webp" width="1280" height="544" loading="lazy" decoding="async"
-        alt="A saved Ask report: 375 calls offered, 202 answered, 137 abandoned, a 36.5% abandon rate, a 32.2% service level and a 26-second average wait over the last 24 hours, with a bar chart of calls offered by queue." />
-      <figcaption><strong>Problem: nobody knows where unanswered calls cluster.</strong> A supervisor asked Ask for &ldquo;a performance analysis of the last 24 hours across all queues&rdquo; and got the day's figures, with calls offered by queue in a chart.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="/shots/ask-report-summary.webp" width="1280" height="331" loading="lazy" decoding="async"
-        alt="The same report as a table per queue for Customer Support and Helpdesk, a totals row with Export CSV buttons, and a written summary of the day." />
-      <figcaption><strong>Problem: building a report by hand takes hours.</strong> The same answer as tables you can export to CSV, with a plain-English summary. Save it, print it, or email it on a schedule.</figcaption>
-    </figure>
-    <p class="note">Screenshots from our lab appliance, using test calls and test agents. The names and figures are not from a customer.</p>
   </section>
 
   <div class="band" id="how-it-works">
@@ -111,9 +76,15 @@ const app = {
         <li><h3>Connect your phone system</h3><p>Point it at your FortiVoice and it starts collecting call and agent data.</p></li>
         <li><h3>Open the wallboard</h3><p>Invite your team, pick a wallboard and put it on a screen.</p></li>
       </ol>
-      <p class="note" style="margin-top:18px">Your call data stays on the appliance you run. The only thing it sends to {site.brand} is what licensing needs: its registration, license and a basic health report. If you turn on Ask, your questions go to the AI provider you chose, with your own key. See the <a href="/privacy/">privacy policy</a> for exactly what we receive.</p>
     </div>
   </div>
+
+  <section id="architecture">
+    <p class="eyebrow">Runs on your network</p>
+    <h2>Where your data goes</h2>
+    <p class="lead">Your call data stays on the appliance you run. Amplytx receives only the license check with its health report, and a nightly check for updates. Email, backups and Ask go only to services you set up.</p>
+    <ArchitectureDiagram />
+  </section>
 
   <section id="demo">
     <p class="eyebrow">Live demo</p>
@@ -129,9 +100,15 @@ const app = {
 </Base>
 
 <style>
-  .problem { color: var(--muted); font-size: .95rem; margin: 0 0 4px; }
-  .problem::before { content: 'Problem: '; font-weight: 600; }
-  .shot { margin: 18px 0 26px; }
-  .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
-  .shot figcaption { margin-top: 8px; color: var(--muted); font-size: .95rem; }
+  /* Phones: headline, actions, then the capture inside the first screen (390 x 844), then the trust list.
+     Wide: the capture beside the copy, the trust list under the copy. */
+  .hero-split { grid-template-areas: "copy" "shot" "trust"; row-gap: 28px; }
+  .hero-split > :first-child { grid-area: copy; }
+  .hero-split > :global(.product-capture) { grid-area: shot; align-self: center; }
+  .hero-split > .trust { grid-area: trust; margin-top: 0; }
+  @media (max-width: 899px) { .hero { padding-top: 36px; } }
+  @media (min-width: 900px) { .hero-split { grid-template-areas: "copy shot" "trust shot"; row-gap: 26px; align-items: start; align-content: center; } }
+  .tour-link { margin: 16px 0 0; font-weight: 600; }
+  .workflows { margin-top: 36px; }
+  .more-title { margin-top: 64px; }
 </style>

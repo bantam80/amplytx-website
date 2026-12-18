@@ -1,8 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-import ProductMock from '../components/ProductMock.astro';
+import ProductCapture from '../components/ProductCapture.astro';
+import WorkflowSection from '../components/WorkflowSection.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { site } from '../config';
+import { PRODUCT_HERO, shownWorkflows } from '../data/captures';
+// The product tour (W5, D10): stills with captions, no video. The same workflows and captures as the
+// home page (src/data/captures.ts), with each workflow's second capture where it has one.
+const shown = shownWorkflows();
 const blocks = [
   { t: 'Live wallboards', d: 'Show agents, queues and calls as they change. Put a wallboard on a floor display or open it at a supervisor desk.', l: ['Agent states and activity', 'Queue waiting and longest wait', 'Service level against your target'] },
   { t: 'Reports', d: 'Historical reports for queues, agents and calls, so managers can review the day, the week and the month.', l: ['Queue and agent history', 'Scheduled reports sent by email', 'Reports stay on your appliance'] },
@@ -10,18 +15,26 @@ const blocks = [
   { t: 'People and access', d: 'Invite staff by email, upload a list, and give each person roles. Your own sign-in (passwords, AD/LDAP, Microsoft, Google or OIDC).', l: ['Roles per person', 'Bulk invitation from a simple spreadsheet', 'Audit trail of sign-ins'] },
 ];
 ---
-<Base title="Product" description="Live wallboards, reports, plain-language questions and role-based access for FortiVoice, on your own network." crumbs={[{ name: 'Product', path: '/product/' }]}>
-  <section>
+<Base title="Product" description="A tour of Amplytx CC Studio in screenshots: live queue and agent wallboards, reports and Ask for FortiVoice, on your own network." crumbs={[{ name: 'Product', path: '/product/' }]}>
+  <section class="hero">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Product</nav>
     <div class="split">
       <div>
-        <h1>The product, in one page</h1>
-        <p class="lead">{site.product} gives a FortiVoice team live visibility and clear reports, on an appliance in your own network. Your call data is never sent to us.</p>
-        <div class="actions"><a class="btn" href={site.demoBookingUrl} target="_blank" rel="noopener">Book a demo</a><a class="btn ghost" href="/pricing/">Pricing</a></div>
+        <h1>The product tour</h1>
+        <p class="lead">{site.product} gives a FortiVoice team live visibility and clear reports, on an appliance in your own network. Here it is, one screen at a time.</p>
+        <div class="actions"><a class="btn" href={site.demoBookingUrl} target="_blank" rel="noopener">Book a demo</a><a class="btn ghost" href="/pricing/">See pricing</a></div>
       </div>
-      <ProductMock />
+      <ProductCapture id={PRODUCT_HERO} eager />
     </div>
   </section>
+
+  <section id="tour" aria-label="Product tour">
+    <p class="note">Screenshots from our lab appliance. The names and figures are not from a customer. Select a screenshot to open it at full size.</p>
+    <ol class="tour">
+      {shown.map((w, i) => <li><WorkflowSection w={w} index={i} detail level={2} /></li>)}
+    </ol>
+  </section>
+
   {blocks.map((b, i) => (
     <div class={i % 2 === 0 ? 'band' : ''}>
       <div class="wrap">
@@ -37,3 +50,8 @@ const blocks = [
   </section>
   <CtaBand />
 </Base>
+
+<style>
+  .tour { list-style: none; margin: 28px 0 0; padding: 0; }
+  .tour > li + li { margin-top: 64px; }
+</style>

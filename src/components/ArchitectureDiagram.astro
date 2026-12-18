@@ -1,0 +1,141 @@
+---
+// Short architecture diagram for the home page (W5): FortiVoice -> the appliance on your network ->
+// browsers and TVs, with dashed lines to where the appliance sends data. Every outbound label comes
+// from src/data/flows.ts (the "What leaves the appliance" table on /security/ and /privacy/): the
+// build fails if a flow is renamed or a destination no longer matches, so the two cannot drift.
+// Two drawings of the same content: wide (>= 700 px) and tall (phones), so the text stays readable.
+// Each is an <svg role="img"> with a <title> and <desc>; the list under it says the same in text.
+import { flows } from '../data/flows';
+import { site } from '../config';
+
+// Outbound lines, in drawing order. `box` is the short destination drawn in the diagram; it must be
+// part of that flow's `to` text in flows.ts. Software updates and sign-in are in the full table only.
+const OUT = [
+  { flow: 'License check and health report', box: 'Amplytx licensing service' },
+  { flow: 'Ask (optional AI questions)', box: 'AI provider you chose' },
+  { flow: 'Email', box: 'Your own mail server (SMTP)' },
+  { flow: 'Backups', box: 'Your own storage' },
+] as const;
+const out = OUT.map((o) => {
+  const row = flows.find((r) => r.flow === o.flow);
+  if (!row) throw new Error(`ArchitectureDiagram: no flow "${o.flow}" in src/data/flows.ts`);
+  if (!row.to.toLowerCase().includes(o.box.toLowerCase())) throw new Error(`ArchitectureDiagram: "${o.box}" is not in the "to" of "${o.flow}"`);
+  return { ...o, to: row.to };
+});
+
+// Word-wrap for SVG text (no automatic wrapping in SVG).
+const wrap = (s: string, max: number) => s.split(' ').reduce<string[]>((lines, word) => {
+  const last = lines[lines.length - 1];
+  if (last !== undefined && (last + ' ' + word).length <= max) lines[lines.length - 1] = last + ' ' + word;
+  else lines.push(word);
+  return lines;
+}, []);
+
+const core = [
+  { name: 'FortiVoice', sub: 'your phone system' },
+  { name: site.product, sub: 'appliance, on your network', main: true },
+  { name: 'Browsers and TVs', sub: 'on your network' },
+];
+const inLabels = ['call and agent data', 'wallboards, reports'];
+
+const title = `How ${site.product} connects`;
+const desc = `FortiVoice sends call and agent data to the ${site.product} appliance on your network, which shows wallboards and reports in browsers and on TVs on your network. Dashed lines show four places the appliance sends data: ${out.map((o) => `${o.flow} to ${o.box}`).join('; ')}.`;
+
+// Wide layout: 960 x 380.
+const W = { bw: 210, bh: 84, y: 48, xs: [24, 375, 726], oy: 250, ow: 231, oh: 100, oxs: [0, 243, 486, 729] };
+// Tall layout: 360 x 600.
+const T = { x: 70, bw: 220, bh: 62, ys: [10, 112, 214], ox: 44, ow: 312, oh: 64, oys: [318, 388, 458, 528], trunk: 22 };
+---
+<figure class="arch">
+  <svg class="arch-wide" viewBox="0 0 960 360" role="img" aria-labelledby="arch-w-title arch-w-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="arch-w-title">{title}</title>
+    <desc id="arch-w-desc">{desc}</desc>
+    <defs>
+      <marker id="arch-w-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow" d="M0 0L10 5L0 10z" /></marker>
+    </defs>
+    {core.map((b, i) => (
+      <g>
+        <rect class:list={['box', { main: b.main }]} x={W.xs[i]} y={W.y} width={W.bw} height={W.bh} rx="12" />
+        <text class="name" x={W.xs[i] + W.bw / 2} y={W.y + 36} text-anchor="middle">{b.name}</text>
+        <text class="sub" x={W.xs[i] + W.bw / 2} y={W.y + 58} text-anchor="middle">{b.sub}</text>
+      </g>
+    ))}
+    {[0, 1].map((i) => (
+      <g>
+        <line class="edge" x1={W.xs[i] + W.bw} y1={W.y + W.bh / 2} x2={W.xs[i + 1] - 4} y2={W.y + W.bh / 2} marker-end="url(#arch-w-arrow)" />
+        <text class="lbl" x={(W.xs[i] + W.bw + W.xs[i + 1]) / 2} y={W.y + W.bh / 2 - 10} text-anchor="middle">{inLabels[i]}</text>
+      </g>
+    ))}
+    {out.map((o, i) => {
+      const cx = W.oxs[i] + W.ow / 2;
+      const sub = wrap(o.flow, 22);
+      return (
+        <g>
+          <path class="edge out" d={`M${W.xs[1] + W.bw / 2} ${W.y + W.bh} V${W.y + W.bh + 50} H${cx} V${W.oy - 4}`} marker-end="url(#arch-w-arrow)" />
+          <rect class="box ext" x={W.oxs[i] + 2} y={W.oy} width={W.ow - 4} height={W.oh} rx="12" />
+          <text class="name ext-name" x={cx} y={W.oy + 34} text-anchor="middle">{o.box}</text>
+          <text class="sub" x={cx} y={W.oy + 58} text-anchor="middle">{sub.map((l, j) => <tspan x={cx} dy={j ? 17 : 0}>{l}</tspan>)}</text>
+        </g>
+      );
+    })}
+  </svg>
+
+  <svg class="arch-tall" viewBox="0 0 360 600" role="img" aria-labelledby="arch-t-title arch-t-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="arch-t-title">{title}</title>
+    <desc id="arch-t-desc">{desc}</desc>
+    <defs>
+      <marker id="arch-t-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow" d="M0 0L10 5L0 10z" /></marker>
+    </defs>
+    {core.map((b, i) => (
+      <g>
+        <rect class:list={['box', { main: b.main }]} x={T.x} y={T.ys[i]} width={T.bw} height={T.bh} rx="12" />
+        <text class="name" x={T.x + T.bw / 2} y={T.ys[i] + 27} text-anchor="middle">{b.name}</text>
+        <text class="sub" x={T.x + T.bw / 2} y={T.ys[i] + 47} text-anchor="middle">{b.sub}</text>
+      </g>
+    ))}
+    {[0, 1].map((i) => (
+      <g>
+        <line class="edge" x1={T.x + T.bw / 2} y1={T.ys[i] + T.bh} x2={T.x + T.bw / 2} y2={T.ys[i + 1] - 4} marker-end="url(#arch-t-arrow)" />
+        <text class="lbl" x={T.x + T.bw / 2 + 10} y={(T.ys[i] + T.bh + T.ys[i + 1]) / 2 + 4}>{inLabels[i]}</text>
+      </g>
+    ))}
+    <path class="edge out" d={`M${T.x} ${T.ys[1] + T.bh / 2} H${T.trunk} V${T.oys[3] + T.oh / 2}`} />
+    {out.map((o, i) => (
+      <g>
+        <path class="edge out" d={`M${T.trunk} ${T.oys[i] + T.oh / 2} H${T.ox - 4}`} marker-end="url(#arch-t-arrow)" />
+        <rect class="box ext" x={T.ox} y={T.oys[i]} width={T.ow} height={T.oh} rx="12" />
+        <text class="name" x={T.ox + 14} y={T.oys[i] + 27}>{o.box}</text>
+        <text class="sub" x={T.ox + 14} y={T.oys[i] + 47}>{o.flow}</text>
+      </g>
+    ))}
+  </svg>
+
+  <figcaption>
+    <p>On your network, FortiVoice sends call and agent data to the {site.product} appliance, which shows wallboards and reports in browsers and on TVs. The dashed lines are what the appliance sends elsewhere:</p>
+    <ul class="arch-list">
+      {out.map((o) => <li><strong>{o.flow}:</strong> {o.to}</li>)}
+    </ul>
+    <p>Software updates and sign-in, and exactly what each flow carries, are in <a href="/security/#leaves">What leaves the appliance</a> on the Security page.</p>
+  </figcaption>
+</figure>
+
+<style>
+  .arch { margin: 28px 0 0; }
+  .arch svg { display: block; width: 100%; height: auto; font-family: inherit; }
+  .arch .arch-wide { display: none; max-width: 960px; }
+  .arch .arch-tall { max-width: 420px; }
+  @media (min-width: 700px) { .arch .arch-wide { display: block; } .arch .arch-tall { display: none; } }
+  .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+  .box.main { stroke: var(--orange); stroke-width: 2.5; }
+  .box.ext { fill: var(--bg); }
+  .name { fill: var(--fg); font-size: 15px; font-weight: 700; }
+  .ext-name { font-size: 14px; }
+  .sub, .lbl { fill: var(--muted); font-size: 13px; }
+  .edge { stroke: var(--muted); stroke-width: 2; fill: none; }
+  .edge.out { stroke-dasharray: 7 6; }
+  .arrow { fill: var(--muted); }
+  .arch figcaption { margin-top: 22px; color: var(--muted); }
+  .arch-list { margin: 0 0 14px; padding-left: 1.2em; }
+  .arch-list li { margin-bottom: 6px; }
+  .arch-list strong { color: var(--fg); }
+</style>

@@ -1,0 +1,25 @@
+---
+// One product capture in the .product-capture frame: a responsive WebP <img> with its width and height
+// set (no layout shift), linked to the full-size file, with its caption and source line. Everything
+// comes from src/data/captures.ts. `eager` is for the one capture above the fold; all others load lazily.
+import { captures, SOURCE, srcset, type CaptureId } from '../data/captures';
+interface Props { id: CaptureId; eager?: boolean; sizes?: string }
+const { id, eager = false, sizes = '(min-width: 1120px) 560px, (min-width: 900px) 50vw, calc(100vw - 48px)' } = Astro.props;
+const c = captures[id];
+---
+<figure class="product-capture" data-capture={id}>
+  <a href={c.src}>
+    <img
+      src={c.src}
+      srcset={srcset(c)}
+      sizes={sizes}
+      width={c.width}
+      height={c.height}
+      alt={c.alt}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+      decoding={eager ? undefined : 'async'}
+    />
+  </a>
+  <figcaption>{c.caption} <span class="source">{SOURCE[c.set]}.</span></figcaption>
+</figure>
