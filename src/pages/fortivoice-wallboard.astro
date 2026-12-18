@@ -1,40 +1,103 @@
 ---
 import Base from '../layouts/Base.astro';
-import ProductMock from '../components/ProductMock.astro';
+import ProductCapture from '../components/ProductCapture.astro';
+import WorkflowSection from '../components/WorkflowSection.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { site } from '../config';
+import { WALLBOARD_HERO, wallboardWorkflows, widgets } from '../data/landing';
+// W6 (2026-12-18): built around W4's captures (src/data/captures.ts); each workflow says only what
+// its capture shows (tests/landing.test.mjs). The widget list and the display link facts are checked
+// against the appliance source (src/data/landing.ts).
 const items = [
   { q: 'What is a FortiVoice wallboard?', a: 'A wallboard is a screen that shows live contact-center numbers, such as calls waiting, the longest wait and which agents are available. Amplytx CC Studio provides wallboards for FortiVoice phone systems.' },
   { q: 'Does it need extra hardware?', a: 'No hardware is needed beyond a screen to display the wallboard. The software runs as a virtual machine on your own servers.' },
+  { q: 'Does the TV need a user account?', a: 'No. A display link shows wallboards on a TV or a browser without a user account, and it can only view wallboards. Revoke it to stop the display at once.' },
   { q: 'Can supervisors and agents see different things?', a: 'Access is role based. An administrator decides who can see which wallboards and reports.' },
 ];
+const first = widgets.slice(0, 5);
+const rest = widgets.slice(5);
 ---
-<Base title="FortiVoice wallboard" description="A live wallboard for FortiVoice: agents, queues and waiting calls on any screen, running on your own network." crumbs={[{ name: 'FortiVoice wallboard', path: '/fortivoice-wallboard/' }]} schema={[]}>
-  <section>
+<Base title="FortiVoice wallboard" description="A live wallboard for FortiVoice: queue tiles, agent states and display links for TVs, on an appliance in your own network." crumbs={[{ name: 'FortiVoice wallboard', path: '/fortivoice-wallboard/' }]} schema={[]}>
+  <section class="hero">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / FortiVoice wallboard</nav>
     <div class="split">
       <div>
+        <p class="eyebrow">FortiVoice wallboard</p>
         <h1>A live wallboard for FortiVoice</h1>
-        <p class="lead">Put your queues and agents on a screen where everyone can see them. {site.product} shows what is happening on your FortiVoice now.</p>
-        <div class="actions"><a class="btn" href={site.demoBookingUrl} target="_blank" rel="noopener">Book a demo</a></div>
+        <p class="lead">Put your queues on a screen the whole floor can see. {site.product} shows what is happening on your FortiVoice now, on an appliance in your own network.</p>
+        <div class="actions">
+          <a class="btn" href={site.demoBookingUrl} target="_blank" rel="noopener">Book a demo</a>
+          <a class="btn ghost" href="/pricing/">See pricing</a>
+        </div>
+        <p class="tour-link"><a href="/product/">Take the 2-minute tour →</a></p>
       </div>
-      <ProductMock />
+      <ProductCapture id={WALLBOARD_HERO} eager />
     </div>
   </section>
-  <div class="band"><div class="wrap">
-    <h2>What a good wallboard shows</h2>
+
+  <section id="workflows" aria-label="Wallboard screens">
+    <p class="note">Screenshots from our lab appliance. The names and figures are not from a customer. Select a screenshot to open it at full size.</p>
+    <div class="workflows">
+      {wallboardWorkflows.map((w, i) => <WorkflowSection w={w} index={i} level={2} />)}
+    </div>
+  </section>
+
+  <div class="band" id="widgets">
+    <div class="wrap">
+      <h2>Widgets you can put on a board</h2>
+      <p class="lead">Pick the widgets, the queues and the layout in the wallboard editor. The ones a floor reads first:</p>
+      <dl class="defs">
+        {first.map((w) => <div><dt>{w.name}</dt><dd>{w.text}</dd></div>)}
+      </dl>
+      <h3 class="more-title">Also in the editor</h3>
+      <dl class="defs">
+        {rest.map((w) => <div><dt>{w.name}</dt><dd>{w.text}</dd></div>)}
+      </dl>
+      <p>New to the metrics? Read <a href="/resources/contact-center-kpis-explained/">contact-center KPIs explained</a> and <a href="/resources/how-to-build-a-wallboard/">how to build a wallboard people actually watch</a>.</p>
+    </div>
+  </div>
+
+  <section id="display-vs-sign-in">
+    <h2>Display link or staff sign-in</h2>
     <div class="grid">
-      <div class="card"><h3>Calls waiting</h3><p>How many callers are in the queue and how long the longest has waited.</p></div>
-      <div class="card"><h3>Agent availability</h3><p>Who is available, on a call or away, so you can staff the floor in the moment.</p></div>
-      <div class="card"><h3>Service level</h3><p>The share of calls answered within your target, as it moves through the day.</p></div>
+      <div class="card">
+        <h3>Display link</h3>
+        <ul>
+          <li>For a TV or a browser on the floor, without a user account.</li>
+          <li>Can only view wallboards: no reports, settings or Ask.</li>
+          <li>Shows the boards you pick, rotating every 10 to 3600 seconds.</li>
+          <li>Revoke it to stop the display at once.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Staff sign-in</h3>
+        <ul>
+          <li>For supervisors, agents and administrators, each with their own account.</li>
+          <li>Your own sign-in (passwords, AD/LDAP, Microsoft, Google or OIDC).</li>
+          <li>Roles decide who sees which wallboards and reports.</li>
+        </ul>
+      </div>
     </div>
-    <p style="margin-top:20px">New to the metrics? Read <a href="/resources/contact-center-kpis-explained/">contact-center KPIs explained</a>.</p>
-  </div></div>
-  <section>
-    <h2>Runs on your network</h2>
-    <p>The wallboard is served by an appliance on your own network. Your call data is not sent to Amplytx. See <a href="/security/">security</a> and the <a href="/docs/install/">install guide</a>.</p>
   </section>
+
+  <div class="band">
+    <div class="wrap">
+      <h2>Runs on your network</h2>
+      <p>The wallboard is served by an appliance on your own network, and your call data stays on it. See <a href="/security/#leaves">what leaves the appliance</a> on the security page and what IT needs to supply in the <a href="/docs/install/">install guide</a>.</p>
+    </div>
+  </div>
   <Faq items={items} />
   <CtaBand />
 </Base>
+
+<style>
+  .workflows { margin-top: 28px; }
+  .tour-link { margin-top: 18px; }
+  .more-title { margin-top: 32px; }
+  .defs { display: grid; gap: 14px 28px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 20px 0 24px; }
+  .defs dt { font-weight: 700; }
+  .defs dd { margin: 4px 0 0; color: var(--muted); }
+  .card ul { margin: 0; padding-left: 1.2em; }
+  .card li + li { margin-top: 6px; }
+</style>
