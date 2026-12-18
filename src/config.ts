@@ -34,7 +34,7 @@ export const site = {
   // Its secret is the Pages secret TURNSTILE_SECRET. Empty: the form is not offered and the pricing
   // page keeps linking "Ask for a quote" to the contact form. A build can set it with the
   // environment variable PUBLIC_TURNSTILE_SITE_KEY (local tests use Cloudflare's test key).
-  turnstileSiteKey: '',
+  turnstileSiteKey: '0x4AAAAAAG1MW3uj_D05F5rj',
 };
 
 // Zoho Billing hosted checkout. The Buy button on /pricing goes to
