@@ -1,33 +1,90 @@
-// Checks the built site (run `npm run build` first) for claims the owner has withdrawn for now
-// (2026-12-16): no compatibility page, no "tested" or supported-version claims, trials start from
-// Buy now (pay by invoice), not from the contact form. Amplifire, Inc. is an authorized Fortinet
-// partner (owner, 2026-12-16), but the site never says Fortinet endorses Amplytx.
+// Checks the built site (run `npm run build` first) for claims the owner has withdrawn or decided:
+// - no compatibility page (2026-12-16); the only version statement is the one exact D1 line
+//   (2026-12-18), on /pricing and in the install guide;
+// - the trial is the 30-day no-obligation start through the /buy/invoice form (D3, 2026-12-18),
+//   never "pay by invoice at checkout" and never the contact form;
+// - Amplytx sees no sign-in details; staff use their own sign-in;
+// - phone numbers are masked by default (privacy mode), which an administrator can turn off;
+// - /privacy discloses Turnstile on /buy/invoice;
+// - no placeholders ("coming soon", "to be confirmed", "to be announced") and no unsupported "No"
+//   about FortiVoice;
+// - Amplifire, Inc. is an authorized Fortinet partner (owner, 2026-12-16), but the site never says
+//   Fortinet endorses Amplytx.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const root = new URL('../dist/', import.meta.url);
 const allHtml = () => readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.html')).map((f) => [f, readFileSync(new URL(f.replaceAll('\\', '/'), root), 'utf8')]);
-const text = (html) => html.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ');
+const decode = (s) => s.replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ');
+const text = (html) => decode(html.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+const page = (path) => text(readFileSync(new URL(path, root), 'utf8'));
+
+const COMPAT = 'Verified with FortiVoice 7.4.2 (virtual). Other versions: ask us first; some live events stay off.';
+const MASK = 'Phone numbers are masked by default (privacy mode); an administrator can turn this off.';
+const SIGN_IN = 'Your own sign-in (passwords, AD/LDAP, Microsoft, Google or OIDC)';
 
 test('there is no compatibility page and nothing links to one', () => {
   assert.equal(existsSync(new URL('compatibility/index.html', root)), false);
   for (const [f, html] of allHtml()) assert.doesNotMatch(html, /href="\/compatibility/, f);
 });
 
-test('no page claims a tested or supported version', () => {
+test('the one version line is on pricing and the install guide', () => {
+  assert.ok(page('pricing/index.html').includes(COMPAT), 'pricing');
+  assert.ok(page('docs/install/index.html').includes(COMPAT), 'install guide');
+});
+
+test('no page claims a tested or supported version beyond the one line', () => {
   for (const [f, html] of allHtml()) {
-    assert.doesNotMatch(text(html), /\btested\b|image provided|supported versions?|FortiVoice 7\.\d/i, f);
+    assert.doesNotMatch(html, /7\.4\.x|\d+\.\d+\.x\b/i, f);
+    const t = text(html).replaceAll(COMPAT, ' ');
+    assert.doesNotMatch(t, /\btested\b|image provided|supported versions?|compatible with FortiVoice|FortiVoice (v|version )?\d+\.\d/i, f);
+    assert.doesNotMatch(t, /\bverified with\b/i, f);
   }
 });
 
-test('trials start from Buy now, not from the contact form', () => {
-  for (const [f, html] of allHtml()) assert.doesNotMatch(html, /topic=trial|request a (free )?\d+-day trial/i, f);
-  assert.match(text(readFileSync(new URL('pricing/index.html', root), 'utf8')), /pay by invoice at checkout/i);
+test('the trial is the pay-by-invoice form, not checkout or the contact form', () => {
+  for (const [f, html] of allHtml()) {
+    assert.doesNotMatch(html, /topic=trial|request a (free )?\d+-day trial/i, f);
+    assert.doesNotMatch(text(html), /invoice at checkout|at checkout[^.]*invoice/i, f);
+  }
+  const html = readFileSync(new URL('pricing/index.html', root), 'utf8');
+  assert.match(html, /<a class="btn[^"]*" href="\/buy\/invoice\/?">Pay by invoice<\/a>/);
+  assert.match(text(html), /Try it for 30 days, no obligation/);
+});
+
+test('the invoice form and the seat-match callout are still there', () => {
+  assert.ok(existsSync(new URL('buy/invoice/index.html', root)));
+  assert.match(page('pricing/index.html'), /Your agent quantity must match your FortiVoice agent license count\./);
+});
+
+test('Amplytx claims no sign-in details and names every sign-in option', () => {
+  for (const [f, html] of allHtml()) {
+    assert.doesNotMatch(text(html), /sign-in details|Microsoft and Google sign-in/i, f);
+  }
+  assert.ok(page('pricing/index.html').includes(SIGN_IN));
+});
+
+test('masking is stated as a default an administrator can turn off', () => {
+  for (const [f, html] of allHtml()) {
+    // A screenshot caption may describe what the shot shows ("masked in this shot").
+    for (const m of text(html).matchAll(/(phone|caller) numbers (are )?masked(?! by default| in this shot)/gi)) assert.fail(`${f}: "${m[0]}"`);
+  }
+  for (const p of ['privacy/index.html', 'security/index.html', 'pricing/index.html']) assert.ok(page(p).includes(MASK), p);
+});
+
+test('the privacy policy discloses Turnstile on the invoice form', () => {
+  assert.match(page('privacy/index.html'), /\/buy\/invoice\) uses Cloudflare Turnstile to block spam/);
+});
+
+test('no placeholders and no unsupported "No" about FortiVoice', () => {
+  for (const [f, html] of allHtml()) {
+    assert.doesNotMatch(text(html), /coming soon|to be confirmed|to be announced|almost no wallboards|no wallboards or dashboards/i, f);
+  }
 });
 
 test('the partner line names Amplifire as the partner and claims no endorsement', () => {
-  const home = text(readFileSync(new URL('index.html', root), 'utf8'));
+  const home = page('index.html');
   assert.match(home, /Amplytx is a brand of Amplifire, Inc\., an authorized Fortinet partner\./);
   assert.match(home, /trademarks of Fortinet, Inc\./);
   for (const [f, html] of allHtml()) assert.doesNotMatch(text(html), /endorsed by Fortinet|Fortinet[- ](endorsed|certified|approved)|Amplytx is an? (authorized )?Fortinet partner/i, f);
