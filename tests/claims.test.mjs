@@ -1,6 +1,6 @@
 // Checks the built site (run `npm run build` first) for claims the owner has withdrawn or decided:
-// - no compatibility page (2026-12-16); the only version statement is the one exact D1 line
-//   (2026-12-18), on /pricing and in the install guide;
+// - no compatibility page (2026-12-16) and no FortiVoice version statement anywhere: no "verified
+//   with", "tested" or version number (owner, 2026-12-18, replacing the D1 line);
 // - the trial is the 30-day no-obligation start through the /buy/invoice form (D3, 2026-12-18),
 //   never "pay by invoice at checkout" and never the contact form;
 // - Amplytx sees no sign-in details; staff use their own sign-in;
@@ -26,7 +26,6 @@ const decode = (s) => s.replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').re
 const text = (html) => decode(html.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
 const page = (path) => text(readFileSync(new URL(path, root), 'utf8'));
 
-const COMPAT = 'Verified with FortiVoice 7.4.2 (virtual). Other versions: ask us first; some live events stay off.';
 const MASK = 'Phone numbers are masked by default (privacy mode); an administrator can turn this off.';
 const SIGN_IN = 'Your own sign-in (passwords, AD/LDAP, Microsoft, Google or OIDC)';
 
@@ -35,17 +34,19 @@ test('there is no compatibility page and nothing links to one', () => {
   for (const [f, html] of allHtml()) assert.doesNotMatch(html, /href="\/compatibility/, f);
 });
 
-test('the one version line is on pricing and the install guide', () => {
-  assert.ok(page('pricing/index.html').includes(COMPAT), 'pricing');
-  assert.ok(page('docs/install/index.html').includes(COMPAT), 'install guide');
-});
-
-test('no page claims a tested or supported version beyond the one line', () => {
+test('no page makes a FortiVoice version statement', () => {
   for (const [f, html] of allHtml()) {
     assert.doesNotMatch(html, /7\.4\.x|\d+\.\d+\.x\b/i, f);
-    const t = text(html).replaceAll(COMPAT, ' ');
+    const t = text(html);
     assert.doesNotMatch(t, /\btested\b|image provided|supported versions?|compatible with FortiVoice|FortiVoice (v|version )?\d+\.\d/i, f);
-    assert.doesNotMatch(t, /\bverified with\b/i, f);
+    assert.doesNotMatch(t, /\bverified with\b|\bother versions\b|some live events/i, f);
+    // No FortiVoice release number such as 7.4.2 anywhere on a page (the appliance's own version
+    // numbers, like the download's v1.2.3, carry a "v" and are not FortiVoice versions).
+    assert.doesNotMatch(t, /(?<![\w.])[67]\.\d\.\d+\b/, f);
+  }
+  for (const p of ['pricing/index.html', 'docs/install/index.html']) {
+    const html = readFileSync(new URL(p, root), 'utf8');
+    assert.doesNotMatch(html, /id="compat"|id="fortivoice-version"/, p);
   }
 });
 

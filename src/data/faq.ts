@@ -1,5 +1,6 @@
-// Shared FAQ answers. Keep every answer true of what is built today. The only version statement
-// is site.compatibility (owner decision D1, 2026-12-18); no other "tested" or version claims.
+// Shared FAQ answers. Keep every answer true of what is built today. The site makes no FortiVoice
+// version statement at all (owner, 2026-12-18, replacing D1): no "verified with", "tested" or
+// version claims.
 // The security and privacy answers use the words of src/data/flows.ts (W7, 2026-12-18).
 export const faq = [
   { q: 'What is Amplytx CC Studio?', a: 'Amplytx CC Studio is live wallboard and reporting software for FortiVoice phone systems. It runs as a virtual appliance on your own network and shows live agent, queue and call information, plus historical reports.' },

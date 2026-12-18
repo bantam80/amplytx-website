@@ -41,10 +41,6 @@ export const site = {
   // Live demos: a 30-minute Microsoft Teams call booked through Calendly (owner, 2026-12-16).
   // Shown as a "Book Now" link, never as the written-out address.
   demoBookingUrl: 'https://calendly.com/amplifiresupport/30min',
-  // The only version statement on the site (owner decision D1, 2026-12-18). Shown on /pricing and in
-  // the install guide; tests/claims.test.mjs allows no other version or "tested" wording. Other
-  // versions run with some live event sources off (capability.go soft gate), not blocked.
-  compatibility: 'Verified with FortiVoice 7.4.2 (virtual). Other versions: ask us first; some live events stay off.',
 };
 
 // Zoho Billing hosted checkout. The Buy button on /pricing goes to

@@ -48,13 +48,14 @@ test('pricing: the yearly total sits directly under the agent input', () => {
   before(buyCard, 'id="est-total"', 'id="seat-checks"');
 });
 
-test('pricing: actions are Buy now, Pay by invoice, Book a demo, with the D1 line just above', () => {
+test('pricing: actions are Buy now, Pay by invoice, Book a demo, right after the seat checks', () => {
   const actions = buyCard.slice(buyCard.indexOf('<div class="actions">'));
   before(actions, '>Buy now</a>', '>Pay by invoice</a>');
   before(actions, '>Pay by invoice</a>', '>Book a demo</a>');
   assert.match(actions, /href=\{site\.demoBookingUrl\}[^>]*>Book a demo<\/a>/);
-  // The D1 line, linking the install guide, is the last thing before the actions.
-  assert.match(buyCard, /<p class="note" id="compat">\{site\.compatibility\} <a href="\/docs\/install\/">Install guide<\/a><\/p>\s*<div class="actions">/);
+  // No version line (owner, 2026-12-18): the seat-check details lead straight into the actions.
+  assert.doesNotMatch(buyCard, /site\.compatibility|id="compat"|verified with/i);
+  assert.match(buyCard, /<\/details>\s*<div class="actions">/);
 });
 
 test('pricing: invalid input blanks the figures and disables both actions', () => {

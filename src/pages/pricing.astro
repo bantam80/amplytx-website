@@ -46,7 +46,6 @@ const invoiceStartHref = invoiceForm ? `${invoiceHref}?agents=${startAgents}` : 
           <summary>How seat checks work</summary>
           <p>Enter the number of call center agent licenses on your FortiVoice; its dashboard shows them, and they count whether or not the agents are signed in. If the FortiVoice has more agent licenses than your Amplytx seats, the appliance shows a notice. Wallboards and reports pause 14 days after the notice unless seats are added. Settings, users, updates and sign-in keep working.</p>
         </details>
-        <p class="note" id="compat">{site.compatibility} <a href="/docs/install/">Install guide</a></p>
         <div class="actions">
           <a class="btn" id="buy-now" href={buyHref} data-checkout={JSON.stringify(zohoCheckout)}>Buy now</a>
           <a class="btn ghost" id="pay-invoice" href={invoiceStartHref} data-base={invoiceHref} data-carry={invoiceForm ? '1' : ''}>Pay by invoice</a>
