@@ -120,11 +120,22 @@ test('claims check: each workflow says only what its capture shows', () => {
 });
 
 test('the claims check catches copy the capture does not show', () => {
-  // The guard itself: a display-link sentence beside the queue overview must fail.
-  assert.throws(() => assertShows('queue-overview', 'Put it on a TV with a display link.', 'probe'));
+  // The guard itself: a display-link sentence beside a report table must fail.
+  assert.throws(() => assertShows('report-hourly-table', 'Put it on a TV with a display link.', 'probe'));
   assert.throws(() => assertShows('agent-status', 'Revoke it at any time.', 'probe'));
-  assert.throws(() => assertShows('ask-figures', 'Export it to CSV.', 'probe'));
-  assert.doesNotThrow(() => assertShows('ask-summary', 'Export it to CSV.', 'probe'));
+  assert.throws(() => assertShows('report-abandoned', 'Export it to CSV.', 'probe'));
+  assert.throws(() => assertShows('queue-tile', 'Calls offered per hour.', 'probe'));
+  assert.doesNotThrow(() => assertShows('report-hourly-table', 'Export it to CSV.', 'probe'));
+});
+
+test('W4 set: sample-data captures are W4 files and carry their source line', () => {
+  // W4's figures are one made-up dataset, so their captions must say "sample data", never "test calls".
+  const w4 = Object.entries(captures).filter(([, c]) => /^\/shots\/\d\d[a-z]?-/.test(c.src));
+  assert.ok(w4.length >= 10, 'W4 captures');
+  for (const [id, c] of w4) assert.equal(c.set, 'sample', `${id}: W4 shot`);
+  for (const [id, c] of Object.entries(captures)) if (c.set === 'sample') assert.ok(w4.some(([x]) => x === id), `${id}: only W4 shots are sample data`);
+  assert.equal(captures[HERO].set, 'sample', 'the home hero is a W4 shot');
+  for (const p of PAGES) assert.ok(text(html(p)).includes('Lab appliance, sample data.'), p);
 });
 
 test('a workflow waiting for its capture is not on any page', () => {

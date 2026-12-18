@@ -1,7 +1,7 @@
 ---
 // One workflow, built around one capture (src/data/captures.ts). The text says only what the capture
 // shows; tests/captures.test.mjs checks it. `index` alternates the capture's side on wide screens.
-// On /product/ (`detail`) a workflow's second capture, if it has one, follows it.
+// On /product/ (`detail`) the workflow's further captures (`more`), each with its own caption, follow it.
 import ProductCapture from './ProductCapture.astro';
 import type { CaptureId, Workflow } from '../data/captures';
 interface Props { w: Workflow & { capture: CaptureId }; index: number; detail?: boolean; level?: 2 | 3 }
@@ -17,13 +17,13 @@ const H = `h${level}`;
     </div>
     <ProductCapture id={w.capture} />
   </div>
-  {detail && w.more && <div class="workflow-more"><ProductCapture id={w.more} sizes="(min-width: 1120px) 1072px, calc(100vw - 48px)" /></div>}
+  {detail && w.more && <div class="workflow-more">{w.more.map((id) => <ProductCapture id={id} sizes="(min-width: 1120px) 1072px, calc(100vw - 48px)" />)}</div>}
 </article>
 
 <style>
   .workflow + .workflow { margin-top: 56px; }
   .workflow-title { font-size: clamp(1.35rem, 2.6vw, 1.75rem); }
-  .workflow-more { margin-top: 28px; }
+  .workflow-more { margin-top: 28px; display: grid; gap: 28px; }
   /* The capture keeps the wider column when it moves to the left. */
   @media (min-width: 900px) { .split.rev { grid-template-columns: 1.1fr 1fr; } }
 </style>
