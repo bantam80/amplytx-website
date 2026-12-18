@@ -1,0 +1,44 @@
+---
+// "What leaves the appliance" table, the same on /security and /privacy (src/data/flows.ts says
+// where each row was checked in the product code). On narrow screens each row becomes a card.
+import { flows, FLOWS_NOTE } from '../data/flows';
+const cols = [
+  ['sent', 'What is sent'],
+  ['to', 'To whom'],
+  ['when', 'When'],
+  ['off', 'Can you turn it off?'],
+] as const;
+---
+<div class="flows">
+  <table>
+    <caption>What leaves the appliance</caption>
+    <thead><tr><th scope="col">Flow</th>{cols.map(([, label]) => <th scope="col">{label}</th>)}</tr></thead>
+    <tbody>
+      {flows.map((f) => (
+        <tr>
+          <th scope="row">{f.flow}</th>
+          {cols.map(([key, label]) => <td data-label={label}>{f[key]}</td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="flows-note">{FLOWS_NOTE}</p>
+</div>
+
+<style>
+  .flows { margin: 16px 0 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  th, td { text-align: left; vertical-align: top; padding: 10px; border-bottom: 1px solid var(--line); }
+  thead th { background: var(--soft); font-size: .85rem; }
+  tbody th { font-weight: 700; min-width: 9em; }
+  .flows-note { color: var(--muted); font-size: .93rem; }
+  @media (max-width: 760px) {
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table, tbody, tr, th, td { display: block; }
+    tr { border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px 10px; margin-bottom: 12px; }
+    tbody th { padding: 10px 0 4px; border: 0; font-size: 1.02rem; }
+    td { padding: 6px 0; border: 0; }
+    td::before { content: attr(data-label); display: block; font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  }
+</style>

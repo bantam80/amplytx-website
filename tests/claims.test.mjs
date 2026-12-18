@@ -9,10 +9,14 @@
 // - no placeholders ("coming soon", "to be confirmed", "to be announced") and no unsupported "No"
 //   about FortiVoice;
 // - Amplifire, Inc. is an authorized Fortinet partner (owner, 2026-12-16), but the site never says
-//   Fortinet endorses Amplytx.
+//   Fortinet endorses Amplytx;
+// - /security and /privacy carry the same "What leaves the appliance" table (W7, 2026-12-18): the
+//   health report is listed with its fields, updates need Update now, and no page says "never your
+//   calls" (the health report and Ask both leave the appliance).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { flows, FLOWS_NOTE, MASK as FLOWS_MASK } from '../src/data/flows.ts';
 
 const root = new URL('../dist/', import.meta.url);
 const allHtml = () => readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.html')).map((f) => [f, readFileSync(new URL(f.replaceAll('\\', '/'), root), 'utf8')]);
@@ -88,4 +92,39 @@ test('the partner line names Amplifire as the partner and claims no endorsement'
   assert.match(home, /Amplytx is a brand of Amplifire, Inc\., an authorized Fortinet partner\./);
   assert.match(home, /trademarks of Fortinet, Inc\./);
   for (const [f, html] of allHtml()) assert.doesNotMatch(text(html), /endorsed by Fortinet|Fortinet[- ](endorsed|certified|approved)|Amplytx is an? (authorized )?Fortinet partner/i, f);
+});
+
+test('no page says "never your calls"', () => {
+  for (const [f, html] of allHtml()) assert.doesNotMatch(text(html), /never (see |receives? |gets? )?your calls/i, f);
+});
+
+test('/security and /privacy show every flow of the table word for word', () => {
+  assert.equal(FLOWS_MASK, MASK);
+  const names = flows.map((r) => r.flow);
+  for (const want of ['License check and health report', 'Software updates', 'Ask (optional AI questions)', 'Email', 'Backups', 'Sign-in']) assert.ok(names.includes(want), want);
+  for (const p of ['security/index.html', 'privacy/index.html']) {
+    const t = page(p);
+    assert.match(t, /What leaves the appliance/, p);
+    for (const r of flows) for (const cell of Object.values(r)) assert.ok(t.includes(cell), `${p}: missing "${cell.slice(0, 60)}"`);
+    assert.ok(t.includes(FLOWS_NOTE), `${p}: note`);
+  }
+});
+
+test('/security lists the health report and what it holds', () => {
+  const t = page('security/index.html');
+  const row = flows.find((r) => r.flow === 'License check and health report');
+  for (const field of ['license ID', 'software version', 'status (up, degraded or down)', 'error counts', 'number of agents']) assert.ok(row.sent.includes(field), field);
+  assert.match(row.sent, /No call records, recordings/);
+  assert.ok(t.includes(row.sent), 'health report row');
+  assert.match(t, /health report/i);
+  assert.match(t, /Update now/);
+  assert.match(t, /No Amplytx service is in the path\./);
+});
+
+test('/privacy describes the health report, updates and Ask in the words of the table', () => {
+  const t = page('privacy/index.html');
+  assert.ok(t.includes('license ID, software version, status (up, degraded or down), error counts and the number of agents the appliance sees on'), 'health report fields');
+  assert.ok(t.includes('Release files are downloaded only when an administrator presses Update now'), 'updates');
+  assert.ok(t.includes('the figures the appliance looks up for it (queue and agent names, counts and times)'), 'Ask');
+  assert.doesNotMatch(t, /up or down and error counts|number of agents, up or down/, 'old health wording');
 });

@@ -1,9 +1,14 @@
 ---
+// Security and privacy summary. The table comes from src/data/flows.ts, shared word for word with
+// /privacy; that file cites the product code each row was checked against (W7, 2026-12-18).
+// tests/claims.test.mjs guards this page: no "never your calls", and the health report is listed.
 import Base from '../layouts/Base.astro';
 import CtaBand from '../components/CtaBand.astro';
+import FlowsTable from '../components/FlowsTable.astro';
+import { MASK } from '../data/flows';
 import { site } from '../config';
 ---
-<Base title="Security and privacy" description="Your call data stays on your own appliance. Here is what stays with you, what we receive, and how sign-in works." crumbs={[{ name: 'Security', path: '/security/' }]}>
+<Base title="Security and privacy" description="Your call data stays on your own appliance. Here is everything the appliance sends, where it goes, and what you can turn off." crumbs={[{ name: 'Security', path: '/security/' }]}>
   <section class="prose">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Security</nav>
     <h1>Security and privacy</h1>
@@ -13,21 +18,24 @@ import { site } from '../config';
       <li>Call records, agent activity and queue statistics</li>
       <li>Wallboards, reports and scheduled report contents</li>
       <li>Users, passwords and sign-in</li>
-      <li>Your phone-system, directory, mail and AI provider credentials</li>
-      <li>Backups, which go to storage you choose, encrypted with your passphrase</li>
+      <li>Your phone system, directory, mail and AI provider credentials</li>
     </ul>
-    <p>Data leaves the appliance only where you send it: scheduled reports through your own mail server, backups to your own storage and, if you turn on Ask, questions to the AI provider you chose.</p>
+    <h2 id="leaves">What leaves the appliance</h2>
+    <p>Each row is one thing the appliance sends beyond your network: what it contains, where it goes, when, and whether you can turn it off.</p>
+    <FlowsTable />
     <h2>What we receive</h2>
     <ul>
       <li>Billing details, through our billing provider, Zoho Billing</li>
       <li>Your billing contact, your license and your appliance's registration</li>
-      <li>A basic health report from the appliance: software version, number of agents, up or down, error counts</li>
+      <li>The health report from the license check above. It contains no call data.</li>
     </ul>
     <p>Our <a href="/privacy/">privacy policy</a> lists every item, why we need it and how long we keep it.</p>
     <h2>Sign-in</h2>
     <p>Staff sign in to the appliance with a password, through your directory, or with your own Microsoft, Google or other single sign-on app. Sign-in happens between the appliance and your identity provider; we are not part of it.</p>
+    <h2>Updates</h2>
+    <p>The appliance never updates itself. When a newer release is available, administrators see a banner with Update now and Dismiss. Update now shows the version, the release notes and how long it will take; the appliance then verifies the signed release, takes a full local backup and installs it, and rolls back by itself if anything fails.</p>
     <h2>Ask and AI providers</h2>
-    <p>Ask is optional. If you use it, your appliance talks directly to the AI provider you picked, with your own key and your own agreement. Amplytx is not in the middle. Phone numbers are masked by default (privacy mode); an administrator can turn this off.</p>
+    <p>Ask is optional. If you use it, your appliance talks directly to the AI provider you picked, with your own key and your own agreement. Amplytx is not in the middle. {MASK}</p>
     <h2>Website</h2>
     <p>This website uses no advertising cookies and no trackers.</p>
     <div class="actions"><a class="btn ghost" href="/contact/?topic=security">Ask a security question</a></div>

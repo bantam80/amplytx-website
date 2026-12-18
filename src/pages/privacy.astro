@@ -3,8 +3,11 @@
 // is its brand. Adapted from Amplifire's Privacy Policy (REV 2026.02, https://amplifiresolutions.com/legal)
 // to what this product does: product facts from the Fortivoice CC Studio repo, ADR-022 ("What leaves
 // the appliance") and docs/install/updates.md. Change it when the product changes what it sends.
+// The "What leaves the appliance" table is src/data/flows.ts, shared word for word with /security;
+// where this page restates a row (health report, updates, Ask), it uses the table's words.
 import Base from '../layouts/Base.astro';
 import Mail from '../components/Mail.astro';
+import FlowsTable from '../components/FlowsTable.astro';
 import { site, legal } from '../config';
 const p = site.product;
 const b = site.brand;
@@ -27,7 +30,7 @@ const licensing = site.portalUrl.replace('https://', '');
     <ul>
       <li><strong>Your call data never comes to us.</strong> {p} runs as an appliance on your own virtual machine host. Call records, agent activity, queue statistics, wallboards, reports, users and backups stay on the appliance and on storage you choose.</li>
       <li><strong>Ask is optional and uses your own AI provider.</strong> If you turn it on, the appliance sends your questions and the data needed to answer them to the provider you chose, with your own key. It does not come to us.</li>
-      <li><strong>We keep what licensing needs.</strong> Our licensing service keeps your billing contact, your license and your appliance's registration, plus a small health report from the appliance (software version, agent count, up or down, error counts).</li>
+      <li><strong>We keep what licensing needs.</strong> Our licensing service keeps your billing contact, your license and your appliance's registration, plus the appliance's health report: your license ID, software version, status (up, degraded or down), error counts and the number of agents the appliance sees on your phone system.</li>
       <li><strong>Payments go through Zoho Billing.</strong> Card details are entered on Zoho's checkout page and handled by Zoho and its payment gateway. We never see full card numbers.</li>
       <li><strong>No tracking.</strong> This website has no analytics or advertising cookies or trackers. We do not sell personal information.</li>
     </ul>
@@ -36,7 +39,7 @@ const licensing = site.portalUrl.replace('https://', '');
     <ol>
       <li><strong>The appliance</strong> is a virtual machine our customer runs on its own hypervisor, beside its FortiVoice phone system. It collects and stores the customer's call and agent data and shows the wallboards and reports. Customers download it from this website (files served from Cloudflare R2).</li>
       <li><strong>Our licensing service</strong> ({licensing}) registers each appliance and renews its signed license. Customers do not sign in to it; only the appliance talks to it.</li>
-      <li><strong>Our update service</strong> (updates.amplytx.com) publishes software updates. The appliance checks it once a night, and installs an update only when an administrator chooses to.</li>
+      <li><strong>Our update service</strong> (updates.amplytx.com) publishes software updates. The appliance checks it once a night. Release files are downloaded only when an administrator presses Update now.</li>
       <li><strong>This website</strong> is for information and for buying {p}. It is hosted on Cloudflare Pages.</li>
     </ol>
 
@@ -52,7 +55,11 @@ const licensing = site.portalUrl.replace('https://', '');
       <li>emails the appliance sends (invitations, password links and reports), which go only through the customer's own mail server.</li>
     </ul>
     <p>The customer decides what is collected on its appliance and how it is used. If you work for one of our customers and have a question about that information, please contact your organization.</p>
-    <p><strong>Ask (optional).</strong> Ask lets users ask questions about their data in plain language, and can help design wallboards. It works only if the customer enters its own API key for an AI provider it chooses (Anthropic, OpenAI or Google). After a consent screen, the appliance sends the question and the data needed to answer it straight to that provider, under the customer's own agreement with that provider. Phone numbers are masked by default (privacy mode); an administrator can turn this off. We do not receive the questions, the data or the answers.</p>
+    <p><strong>Ask (optional).</strong> Ask lets users ask questions about their data in plain language, and can help design wallboards. It works only if the customer enters its own API key for an AI provider it chooses (Google Gemini, OpenAI ChatGPT or Anthropic Claude). After a consent screen, the appliance sends the question and the figures the appliance looks up for it (queue and agent names, counts and times) straight to that provider, under the customer's own agreement with that provider. Phone numbers are masked by default (privacy mode); an administrator can turn this off. We do not receive the questions, the data or the answers.</p>
+
+    <h2 id="leaves">What leaves the appliance</h2>
+    <p>Each row is one thing the appliance sends beyond the customer's network: what it contains, where it goes, when, and whether the customer can turn it off.</p>
+    <FlowsTable />
 
     <h2 id="collect">Information we collect and process</h2>
 
@@ -67,12 +74,12 @@ const licensing = site.portalUrl.replace('https://', '');
       <li>the customer's organization name;</li>
       <li>the license: its identifier, agent seats, term and whether it renews automatically;</li>
       <li>the registration code (stored only as a one-way hash) and the appliance's registration: an appliance identifier, the certificate we issue to it and the license it belongs to;</li>
-      <li>the appliance's health report, sent each time it renews its license (about every five minutes while it is online): software version, number of agents, up or down and error counts. It contains no call data, names, passwords or configuration;</li>
+      <li>the appliance's health report, sent with each license check (about every five minutes while the appliance is online): the license ID, software version, status (up, degraded or down), error counts and the number of agents the appliance sees on the phone system. No call records, recordings, phone numbers, names, passwords or settings;</li>
       <li>the network address the appliance connects from, in our security logs.</li>
     </ul>
 
     <h3>Software updates</h3>
-    <p>Once a night the appliance downloads the update service's signed list of releases. The request carries only what any download carries: the appliance's public network address and the name and version of the updater. When an administrator installs an update, the appliance downloads the release files the same way. No customer data is sent.</p>
+    <p>Once a night, at a random time between 1 and 5 AM appliance time, the appliance downloads the update service's signed list of releases. The request carries only what any download carries: the appliance's public network address and the name and version of the updater. Release files are downloaded only when an administrator presses Update now, the same way, and the appliance takes a full local backup before it installs anything. No customer data is sent.</p>
 
     <h3>Emails we send</h3>
     <p>We send registration codes, license reminders and expiry notices to the billing contact from <code>{site.registrationEmailFrom}</code>, through ZeptoMail (a Zoho service). We do not track whether these emails are opened or their links clicked. Zoho Billing sends invoices and payment receipts. We never send email on behalf of an appliance.</p>
@@ -118,7 +125,7 @@ const licensing = site.portalUrl.replace('https://', '');
 
     <h2 id="transfers">Where information is stored</h2>
     <p>We store and process the account, licensing and billing information we hold in the United States. Our licensing service runs in the United States; Zoho Billing, Zoho Books, Zoho CRM and ZeptoMail keep our records in Zoho's United States data center; and Cloudflare hosts this website and the appliance downloads. Cloudflare delivers them through its global network, so a request may be handled at a Cloudflare location near the visitor.</p>
-    <p>Call data does not come to us: it stays on the customer's appliance and on storage the customer chooses. If a customer turns on the optional Ask feature, the appliance sends each question, and the figures needed to answer it, to the AI provider the customer has chosen, under the customer's own key and that provider's terms; that provider may process it in other countries.</p>
+    <p>Call data does not come to us: it stays on the customer's appliance and on storage the customer chooses. If a customer turns on the optional Ask feature, the appliance sends each question, and the figures the appliance looks up for it, to the AI provider the customer has chosen, under the customer's own key and that provider's terms; that provider may process it in other countries.</p>
     <p>If you are outside the United States, the information we hold about you is transferred to and processed in the United States. Where the law requires safeguards for such transfers, we rely on the data protection terms our providers offer for that purpose.</p>
 
     <h2 id="retention">How long we keep information</h2>
