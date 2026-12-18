@@ -1,5 +1,7 @@
 ---
-// "Who we are": facts from the owner (Amplifire letterhead, 2026-12-16). Name no customer here.
+// "Who we are": facts from the owner (Amplifire letterhead, 2026-12-16; customer sizes, industries
+// and US and Canada reach, 2026-12-18). Name no customer and no owner, and add no numbers beyond
+// "more than 15 years".
 import { site, legal } from '../config';
 ---
 <section id="about">
@@ -7,18 +9,21 @@ import { site, legal } from '../config';
   <h2>Built by FortiVoice specialists</h2>
   <div class="split">
     <div>
-      <p class="lead">{site.brand} is a brand of {legal.entityName}, a Georgia-based technology firm with extensive experience serving state, local government and education customers across Georgia and the Southeast.</p>
-      <p>Amplifire specializes in FortiVoice: municipal FortiVoice migrations, ongoing support for public-sector customers, and multi-site K-12 FortiVoice deployments. Its leadership brings more than 15 years of unified communications experience across carrier, manufacturer, reseller and enterprise environments. Amplifire is owned by Eric Day.</p>
-      <p>FortiVoice customers need better contact-center reporting than the phone system gives them. That is why we built {site.product}.</p>
+      <p class="lead">{site.brand} is a brand of {legal.entityName}, a Georgia-based technology firm serving large enterprises, mid-size companies and small businesses, as well as state and local government and education (SLED) customers, across the United States and Canada.</p>
+      <p>Amplifire specializes in FortiVoice, with experience across banking, financial services and insurance (BFSI), retail, healthcare, hospitality, logistics, manufacturing and more. Its public-sector work includes municipal FortiVoice migrations, ongoing support for public-sector customers and multi-site <span class="nw">K-12</span> FortiVoice deployments. Its leadership brings more than 15 years of unified communications experience across carrier, manufacturer, reseller and enterprise environments.</p>
+      <p>We built {site.product} to give FortiVoice contact centers clear reports and live wallboards, so every team can see how its calls, queues and agents are doing.</p>
     </div>
     <div class="card">
       <h3>How we work</h3>
       <ul>
         <li><strong>Direct engineering access.</strong> You talk to the engineers who build and support the product.</li>
-        <li><strong>Local accountability.</strong> A Georgia company you can reach, not an anonymous vendor.</li>
+        <li><strong>Accountable and reachable.</strong> A Georgia-based team supporting customers across the US and Canada, not an anonymous vendor.</li>
         <li><strong>You own your platform.</strong> The appliance runs on your servers and your call data stays on it.</li>
       </ul>
       <p class="note"><a href="https://amplifiresolutions.com/about-us">More about Amplifire</a> · <a href={site.supportPortalUrl}>Support portal</a></p>
     </div>
   </div>
 </section>
+<style>
+  .nw { white-space: nowrap; }
+</style>

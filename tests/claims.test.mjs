@@ -13,6 +13,8 @@
 // - /security and /privacy carry the same "What leaves the appliance" table (W7, 2026-12-18): the
 //   health report is listed with its fields, updates need Update now, and no page says "never your
 //   calls" (the health report and Ask both leave the appliance).
+// - "Who we are" (owner, 2026-12-18): names no owner of the company, does not limit Amplifire to
+//   Georgia and the Southeast, and says customers are across the United States and Canada.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -127,4 +129,13 @@ test('/privacy describes the health report, updates and Ask in the words of the 
   assert.ok(t.includes('Release files are downloaded only when an administrator presses Update now'), 'updates');
   assert.ok(t.includes('the figures the appliance looks up for it (queue and agent names, counts and times)'), 'Ask');
   assert.doesNotMatch(t, /up or down and error counts|number of agents, up or down/, 'old health wording');
+});
+
+test('"Who we are" names no owner and covers the US and Canada', () => {
+  for (const [f, html] of allHtml()) {
+    assert.doesNotMatch(text(html), /Eric Day|owned by|Southeast/i, f);
+  }
+  const home = page('index.html');
+  assert.match(home, /across the United States and Canada/);
+  assert.match(home, /large enterprises, mid-size companies and small businesses/);
 });
