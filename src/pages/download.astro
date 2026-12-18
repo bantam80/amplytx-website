@@ -43,7 +43,7 @@ const ova = imageName('ova');
     <pre><code>base64 -d SHA256SUMS.sig &gt; SHA256SUMS.sig.der
 openssl dgst -sha256 -verify cosign.pub -signature SHA256SUMS.sig.der SHA256SUMS</code></pre>
     <p>It must print <code>Verified OK</code>. If you use cosign instead: <code>cosign verify-blob --key cosign.pub --signature SHA256SUMS.sig SHA256SUMS</code>.</p>
-    <p>Anything else means the files did not come from Amplytx or were changed. Do not install the image, and <a href="/contact?topic=support">tell us</a>.</p>
+    <p>Anything else means the files did not come from Amplytx or were changed. Do not install the image, and <a href="/contact/?topic=support">tell us</a>.</p>
 
     <h3>2. Check the image</h3>
     <p>Linux or macOS:</p>
@@ -60,6 +60,6 @@ openssl dgst -sha256 -verify cosign.pub -signature SHA256SUMS.sig.der SHA256SUMS
       <li>Open <code>https://&lt;appliance IP address&gt;/</code> in your browser, sign in and save your recovery key.</li>
       <li>Go to the license page and enter the registration code from the email sent by {site.registrationEmailFrom}.</li>
     </ol>
-    <p>No registration code yet, or a problem with the download? <a href="/contact?topic=support">Contact support</a> or email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>
+    <p>No registration code yet, or a problem with the download? <a href="/contact/?topic=support">Contact support</a> or email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>
   </section>
 </Base>

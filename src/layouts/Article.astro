@@ -7,12 +7,12 @@ const { title, description, date, slug } = Astro.props;
 const ld = {
   '@context': 'https://schema.org', '@type': 'Article', headline: title, description, datePublished: date, dateModified: date,
   author: { '@type': 'Organization', name: legal.entityName }, publisher: { '@type': 'Organization', name: legal.entityName },
-  mainEntityOfPage: `${site.url}/resources/${slug}`,
+  mainEntityOfPage: `${site.url}/resources/${slug}/`,
 };
 ---
-<Base title={title} description={description} schema={[ld]} crumbs={[{ name: 'Resources', path: '/resources' }, { name: title, path: `/resources/${slug}` }]}>
+<Base title={title} description={description} schema={[ld]} crumbs={[{ name: 'Resources', path: '/resources/' }, { name: title, path: `/resources/${slug}/` }]}>
   <article class="wrap prose">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/resources">Resources</a> / {title}</nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/resources/">Resources</a> / {title}</nav>
     <h1>{title}</h1>
     <p class="meta">Published <time datetime={date}>{date}</time></p>
     <slot />

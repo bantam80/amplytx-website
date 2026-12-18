@@ -7,16 +7,16 @@ import { yearlyQuote, dollars, checkoutUrl, MAX_AGENTS } from '../lib/pricing.js
 const items = faq.filter((f) => /licensed agent|priced|agents during|tax|grace period|support include|free trial|IT team|AI account/.test(f.q));
 const offer = {
   '@context': 'https://schema.org', '@type': 'Product', name: site.product, description: site.tagline,
-  offers: { '@type': 'Offer', price: String(pricing.platformPerYear), priceCurrency: 'USD', url: `${site.url}/pricing` },
+  offers: { '@type': 'Offer', price: String(pricing.platformPerYear), priceCurrency: 'USD', url: `${site.url}/pricing/` },
 };
 // The page works without JavaScript: these are the figures and Buy link for the default count.
 const startAgents = 50;
 const q = yearlyQuote({ agents: startAgents });
 const buyHref = checkoutUrl(zohoCheckout, { agents: startAgents });
 // The "Pay by invoice" form exists only once its Turnstile widget does (src/config.ts).
-const invoiceHref = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || site.turnstileSiteKey) ? '/buy/invoice' : '/contact?topic=quote';
+const invoiceHref = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || site.turnstileSiteKey) ? '/buy/invoice/' : '/contact/?topic=quote';
 ---
-<Base title="Pricing" description="$2,500 a year for the platform plus $3 per agent per month, billed yearly, with volume discounts up to 20%." crumbs={[{ name: 'Pricing', path: '/pricing' }]} schema={[offer]}>
+<Base title="Pricing" description="$2,500 a year for the platform plus $3 per agent per month, billed yearly, with volume discounts up to 20%." crumbs={[{ name: 'Pricing', path: '/pricing/' }]} schema={[offer]}>
   <section>
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Pricing</nav>
     <h1>Simple pricing</h1>

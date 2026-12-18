@@ -21,7 +21,7 @@ export const site = {
   // Where customers download the appliance after buying: the /download page, which lists the
   // image files of `appliance.version` below. The registration email links here too
   // (CCS_APPLIANCE_DOWNLOAD_URL in the licensing service).
-  applianceDownloadUrl: 'https://amplytx.com/download',
+  applianceDownloadUrl: 'https://amplytx.com/download/',
   // Sender of the registration code email after payment: the address the licensing service sends from
   // (verified in ZeptoMail). The website forms send from it too (functions/api/contact.ts DEFAULT_FROM).
   registrationEmailFrom: 'noreply@amplytx.com',
