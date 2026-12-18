@@ -4,8 +4,9 @@
 // On /product/ (`detail`) the workflow's further captures (`more`), each with its own caption, follow it.
 import ProductCapture from './ProductCapture.astro';
 import type { CaptureId, Workflow } from '../data/captures';
-interface Props { w: Workflow & { capture: CaptureId }; index: number; detail?: boolean; level?: 2 | 3 }
-const { w, index, detail = false, level = 3 } = Astro.props;
+interface Props { w: Workflow & { capture: CaptureId }; index: number; detail?: boolean; level?: 2 | 3; eager?: boolean }
+// `eager`: the workflow's capture is the first image on the page (a landing page without a hero capture).
+const { w, index, detail = false, level = 3, eager = false } = Astro.props;
 const H = `h${level}`;
 ---
 <article class="workflow" id={w.id} data-workflow={w.id}>
@@ -15,7 +16,7 @@ const H = `h${level}`;
       <H class="workflow-title">{w.title}</H>
       <p>{w.text}</p>
     </div>
-    <ProductCapture id={w.capture} />
+    <ProductCapture id={w.capture} eager={eager} />
   </div>
   {detail && w.more && <div class="workflow-more">{w.more.map((id) => <ProductCapture id={id} sizes="(min-width: 1120px) 1072px, calc(100vw - 48px)" />)}</div>}
 </article>

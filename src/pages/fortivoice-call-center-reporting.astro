@@ -1,32 +1,84 @@
 ---
 import Base from '../layouts/Base.astro';
+import WorkflowSection from '../components/WorkflowSection.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { site } from '../config';
+import { reportingWorkflows, standardReports, SCHEDULE, metrics } from '../data/landing';
+// W6 (2026-12-18): built around W4's report captures (src/data/captures.ts); each workflow says only
+// what its capture shows (tests/landing.test.mjs). The report list, the schedule sentence and the
+// definitions are checked against the appliance source (src/data/landing.ts) and plan section 2.4.
 const items = [
-  { q: 'What reports can I get for my FortiVoice queues?', a: 'Queue and agent history, service level, abandoned calls and call volumes, with reports you can schedule and email. The appliance produces them from your own call data.' },
+  { q: 'What reports can I get for my FortiVoice queues?', a: 'The standard reports listed on this page, for queues, agents and calls, plus any report you save. Admins can email any saved report on a schedule.' },
   { q: 'Where are the reports stored?', a: 'On your appliance. Report contents are not sent to Amplytx.' },
-  { q: 'Can I ask a question instead of building a report?', a: 'Yes. The optional Ask feature turns a plain-language question into a chart or table, using your own AI provider key.' },
+  { q: 'Can I ask a question instead of building a report?', a: 'Yes. The optional Ask feature turns a plain-language question into a report, using your own AI provider key. Phone numbers are masked by default (privacy mode); an administrator can turn this off.' },
 ];
+const [first, ...rest] = reportingWorkflows;
 ---
-<Base title="FortiVoice call center reporting" description="Queue, agent and call reports for FortiVoice, scheduled by email and stored on your own appliance." crumbs={[{ name: 'Call center reporting', path: '/fortivoice-call-center-reporting/' }]}>
-  <section class="prose">
+<Base title="FortiVoice call center reporting" description="Standard queue, agent and call reports for FortiVoice: calls by queue and hour, abandoned calls with each caller's wait, saved reports and schedules, on your own appliance." crumbs={[{ name: 'Call center reporting', path: '/fortivoice-call-center-reporting/' }]}>
+  <section class="hero">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Call center reporting</nav>
+    <p class="eyebrow">FortiVoice call center reporting</p>
     <h1>Call center reporting for FortiVoice</h1>
-    <p class="lead">Know how your queues and agents performed, and share it with the people who need it, without exporting call data to someone else's cloud.</p>
-    <h2>What you can measure</h2>
-    <ul>
-      <li><strong>Service level</strong>: the share of calls answered within your target time.</li>
-      <li><strong>Abandon rate</strong>: callers who hung up before an agent answered.</li>
-      <li><strong>Average speed of answer</strong>: how long callers waited, on average.</li>
-      <li><strong>Agent activity</strong>: who handled what, and when.</li>
-      <li><strong>Volumes</strong>: calls by queue, hour, day and week.</li>
-    </ul>
-    <p>Each of these is defined in <a href="/resources/contact-center-kpis-explained/">contact-center KPIs explained</a>.</p>
-    <h2>Share it</h2>
-    <p>Schedule reports to be emailed to managers, or ask for a one-off chart in plain words. Everything runs on the appliance you control. {site.product} is licensed per agent; see <a href="/pricing/">pricing</a>.</p>
-    <div class="actions"><a class="btn" href={site.demoBookingUrl} target="_blank" rel="noopener">Book a demo</a></div>
+    <p class="lead">Know how your queues and agents performed, from your own FortiVoice call data, on an appliance in your own network.</p>
+    <div class="actions">
+      <a class="btn" href={site.demoBookingUrl} target="_blank" rel="noopener">Book a demo</a>
+      <a class="btn ghost" href="/pricing/">See pricing</a>
+    </div>
+  </section>
+
+  <section id="workflows" aria-label="Report screens">
+    <p class="note">Screenshots from our lab appliance. The names and figures are not from a customer. Select a screenshot to open it at full size.</p>
+    <div class="workflows">
+      <WorkflowSection w={first} index={0} level={2} eager />
+      {rest.filter((w) => !w.ai).map((w, i) => <WorkflowSection w={w} index={i + 1} level={2} />)}
+    </div>
+  </section>
+
+  <div class="band" id="schedule">
+    <div class="wrap">
+      <h2>Reports on a schedule</h2>
+      <p class="lead">{SCHEDULE}</p>
+      <p>Open a saved report and choose Schedule (administrators only). Pick daily, weekly or monthly, the time, the period the figures cover and who gets the email.</p>
+    </div>
+  </div>
+
+  <section id="ask">
+    <div class="workflows">
+      {rest.filter((w) => w.ai).map((w, i) => <WorkflowSection w={w} index={i} level={2} />)}
+    </div>
+  </section>
+
+  <div class="band" id="standard-reports">
+    <div class="wrap">
+      <h2>The standard reports</h2>
+      <p class="lead">Ready to run on the Reports page. Each run shows only the data the person running it may see.</p>
+      {standardReports.map((g) => (
+        <>
+          <h3 class="group-title">{g.group}</h3>
+          <dl class="defs">
+            {g.reports.map((r) => <div><dt>{r.name}</dt><dd>{r.text}</dd></div>)}
+          </dl>
+        </>
+      ))}
+    </div>
+  </div>
+
+  <section id="definitions">
+    <h2>What the figures mean</h2>
+    <dl class="defs">
+      {metrics.map((m) => <div><dt>{m.name}</dt><dd>{m.text}</dd></div>)}
+    </dl>
+    <p>More in <a href="/resources/contact-center-kpis-explained/">contact-center KPIs explained</a> and <a href="/resources/what-to-report-on-a-call-queue/">what to report on for a call queue</a>. See <a href="/security/#leaves">what leaves the appliance</a> and the <a href="/docs/install/">install guide</a>. {site.product} is licensed per agent; see <a href="/pricing/">pricing</a>.</p>
   </section>
   <Faq items={items} />
   <CtaBand />
 </Base>
+
+<style>
+  .workflows { margin-top: 28px; }
+  .group-title { margin-top: 32px; }
+  .defs { display: grid; gap: 14px 28px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 16px 0 24px; }
+  .defs dt { font-weight: 700; }
+  .defs dd { margin: 4px 0 0; color: var(--muted); }
+</style>
