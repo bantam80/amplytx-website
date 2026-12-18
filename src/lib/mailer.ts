@@ -22,7 +22,8 @@ export async function sendMail(env: MailEnv, m: Mail): Promise<boolean> {
   if (!raw) return false;
   const key = `Zoho-enczapikey ${raw.replace(/^zoho-enczapikey\s+/i, '')}`;
   const base = (env.ZEPTOMAIL_URL || 'https://api.zeptomail.com').replace(/\/+$/, '');
-  if (!base.startsWith('https://')) return false;
+  // HTTPS only; plain HTTP just for a local stub on the loopback address (wrangler pages dev tests).
+  if (!base.startsWith('https://') && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(base)) return false;
   try {
     const r = await fetch(`${base}/v1.1/email`, {
       method: 'POST',
@@ -46,11 +47,4 @@ export async function sendMail(env: MailEnv, m: Mail): Promise<boolean> {
 // Reads a form field as one trimmed line (or, for multi-line fields, with line breaks kept), capped.
 export function field(form: FormData, name: string, max: number, multiline = false): string {
   return String(form.get(name) ?? '').replace(/\r\n?/g, '\n').replace(multiline ? /\n{3,}/g : /\n+/g, multiline ? '\n\n' : ' ').trim().slice(0, max);
-}
-
-// Plain-text answer for a form that could not be delivered: never claim it was sent.
-export function notSent(status: number, email: string): Response {
-  return new Response(`We could not send your message. Please email ${email} instead.`, {
-    status, headers: { 'content-type': 'text/plain; charset=utf-8' },
-  });
 }

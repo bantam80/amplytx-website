@@ -32,7 +32,7 @@ test('an application is emailed to the partner recipient with the applicant as R
   const calls = record();
   const r = await onRequestPost({ request: post({ fortivoice_customers: '12' }), env: { ZEPTOMAIL_TOKEN: 'tok' } });
   assert.equal(r.status, 303);
-  assert.equal(r.headers.get('location'), 'https://amplytx.com/partners?sent=1#apply');
+  assert.equal(r.headers.get('location'), 'https://amplytx.com/partners/?sent=1#sent');
   const m = JSON.parse(calls[0].init.body);
   assert.equal(m.from.address, 'noreply@amplytx.com');
   assert.deepEqual(m.to, [{ email_address: { address: 'eday@amplifiresolutions.com' } }]);
@@ -46,6 +46,7 @@ test('without the mail token the applicant is told it was not sent', async () =>
   const r = await onRequestPost({ request: post({}), env: {} });
   assert.equal(r.status, 503);
   assert.match(await r.text(), /could not send/);
+  assert.match(r.headers.get('content-type'), /text\/html/);
   assert.equal(calls.length, 0);
 });
 

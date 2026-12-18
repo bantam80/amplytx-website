@@ -35,7 +35,7 @@ test('ZeptoMail delivery emails support with the visitor as Reply-To', async () 
   const calls = record();
   const r = await onRequestPost({ request: post({ name: 'Pat\r\nBcc: x@evil.example' }), env: { ZEPTOMAIL_TOKEN: 'tok' } });
   assert.equal(r.status, 303);
-  assert.equal(r.headers.get('location'), 'https://amplytx.com/contact?sent=1');
+  assert.equal(r.headers.get('location'), 'https://amplytx.com/contact/?sent=1#sent');
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, 'https://api.zeptomail.com/v1.1/email');
   assert.equal(calls[0].init.headers.authorization, 'Zoho-enczapikey tok');
@@ -45,6 +45,8 @@ test('ZeptoMail delivery emails support with the visitor as Reply-To', async () 
   assert.deepEqual(m.reply_to, [{ address: 'pat@example.com', name: 'Pat Bcc: x@evil.example' }]);
   assert.doesNotMatch(m.subject, /[\r\n]/);
   assert.equal(m.track_opens, false);
+  assert.match(m.subject, /^amplytx\.com contact: Book a demo from Pat/);
+  assert.match(m.textbody, /^Topic: Book a demo$/m);
 });
 
 test('a failed delivery is reported, not hidden', async () => {
@@ -74,5 +76,14 @@ test('the sender is noreply@amplytx.com unless MAIL_FROM names a valid address',
     const calls = record();
     await onRequestPost({ request: post({}), env: { ZEPTOMAIL_TOKEN: 'tok', MAIL_FROM } });
     assert.equal(JSON.parse(calls[0].init.body).from.address, want);
+  }
+});
+
+test('topics: old ?topic=quote and unknown values map to known topics, never echoed raw', async () => {
+  for (const [topic, label] of [['quote', 'Sales question'], ['trial', 'Sales question'], ['support', 'Support (existing customer)'], ['partner', 'Partner'], ['<b>x</b>', 'Something else']]) {
+    const calls = record();
+    await onRequestPost({ request: post({ topic }), env: { ZEPTOMAIL_TOKEN: 'tok' } });
+    const m = JSON.parse(calls[0].init.body);
+    assert.ok(m.subject.includes(`: ${label} from`), `${topic} -> ${m.subject}`);
   }
 });
