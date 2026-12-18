@@ -26,11 +26,12 @@ export type Mail = { to: string; subject: string; text: string; replyTo?: { addr
 
 /** Sends one plain-text email. Returns true only when ZeptoMail accepted it. */
 export async function sendMail(env: MailEnv, mail: Mail, which: 'staff' | 'customer' = 'staff'): Promise<boolean> {
-  const raw = which === 'customer' && env.CONFIRM_ZEPTOMAIL_TOKEN ? env.CONFIRM_ZEPTOMAIL_TOKEN : env.ZEPTOMAIL_TOKEN;
-  if (!raw) return false;
-  const key = raw.startsWith('Zoho-enczapikey ') ? raw : `Zoho-enczapikey ${raw}`;
+  // Pasted secrets often carry a trailing newline or space, which makes the header invalid.
+  const raw = (which === 'customer' && env.CONFIRM_ZEPTOMAIL_TOKEN ? env.CONFIRM_ZEPTOMAIL_TOKEN : env.ZEPTOMAIL_TOKEN)?.trim();
+  if (!raw) { console.error(`mail: no ZeptoMail token (${which})`); return false; }
+  const key = /^zoho-enczapikey\s+/i.test(raw) ? `Zoho-enczapikey ${raw.replace(/^zoho-enczapikey\s+/i, '')}` : `Zoho-enczapikey ${raw}`;
   const base = (env.ZEPTOMAIL_URL || 'https://api.zeptomail.com').replace(/\/+$/, '');
-  if (!allowedBase(base)) return false;
+  if (!allowedBase(base)) { console.error('mail: ZEPTOMAIL_URL is not allowed'); return false; }
   const from = env.MAIL_FROM && ADDR_RE.test(env.MAIL_FROM.trim()) ? env.MAIL_FROM.trim() : DEFAULT_FROM;
   try {
     const r = await fetch(`${base}/v1.1/email`, {
@@ -46,10 +47,23 @@ export async function sendMail(env: MailEnv, mail: Mail, which: 'staff' | 'custo
         track_opens: false,
       }),
     });
+    if (!r.ok) console.error(`mail: ZeptoMail refused (${which}): ${r.status} ${await errorCodes(r)}`);
     return r.ok;
-  } catch {
+  } catch (e) {
+    console.error(`mail: ZeptoMail request failed (${which}): ${(e as Error).name}: ${(e as Error).message}`.slice(0, 300));
     return false;
   }
+}
+
+/** ZeptoMail's error codes and messages only (they name the problem, never the key). */
+async function errorCodes(r: Response): Promise<string> {
+  try {
+    const j = (await r.json()) as { error?: { code?: string; message?: string; details?: { code?: string; message?: string; target?: string }[] } };
+    const e = j.error;
+    if (!e) return '';
+    const d = (e.details ?? []).map((x) => [x.code, x.target, x.message].filter(Boolean).join(' ')).join('; ');
+    return `${e.code ?? ''} ${e.message ?? ''}${d ? ` (${d})` : ''}`.slice(0, 300);
+  } catch { return ''; }
 }
 
 export interface TurnstileEnv { TURNSTILE_SECRET?: string; TURNSTILE_HOSTNAMES?: string }
