@@ -127,6 +127,21 @@ export function yearlyQuote({ agents, reseller = 0, standby = false }) {
 }
 
 /**
+ * Reads an agent count typed into a form or carried in a link (?agents=N). Accepts only a whole
+ * number from 1 to MAX_AGENTS written as plain digits (no sign, decimal point or exponent), as the
+ * invoice form's server check does (functions/_shared/invoice.ts). Returns null for anything else.
+ * Not a price rule: a count is all it reads, never a price.
+ * @param {unknown} raw
+ * @returns {number | null}
+ */
+export function parseAgents(raw) {
+  const s = typeof raw === 'string' ? raw.trim() : '';
+  if (!/^\d{1,6}$/.test(s)) return null;
+  const n = Number(s);
+  return n >= 1 && n <= MAX_AGENTS ? n : null;
+}
+
+/**
  * Formats cents as $1,234.56.
  * @param {number} cents
  */

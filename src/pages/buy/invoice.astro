@@ -11,9 +11,9 @@ const startAgents = 50;
 const q = yearlyQuote({ agents: startAgents });
 const countries = Object.entries(COUNTRIES);
 ---
-<Base title="Pay by invoice" description={`Request a quote for ${site.product} and pay by invoice, Net 30.`} crumbs={[{ name: 'Pricing', path: '/pricing' }, { name: 'Pay by invoice', path: '/buy/invoice' }]} noindex>
+<Base title="Pay by invoice" description={`Request a quote for ${site.product} and pay by invoice, Net 30.`} crumbs={[{ name: 'Pricing', path: '/pricing/' }, { name: 'Pay by invoice', path: '/buy/invoice/' }]} noindex>
   <section>
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/pricing">Pricing</a> / Pay by invoice</nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/pricing/">Pricing</a> / Pay by invoice</nav>
     <h1>Pay by invoice</h1>
     <p class="lead">Tell us who to bill and how many agents you have. We email a quote from our billing system, Zoho Billing. When you accept it, your invoice (Net 30) and your registration code follow by email.</p>
 
@@ -93,14 +93,14 @@ const countries = Object.entries(COUNTRIES);
     </form>
     ) : (
     <div class="card">
-      <p>To pay by invoice, <a href="/contact?topic=quote">ask for a quote</a> or email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> with your company, billing address and number of agents.</p>
+      <p>To pay by invoice, <a href="/contact/?topic=quote">ask for a quote</a> or email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> with your company, billing address and number of agents.</p>
     </div>
     )}
-    <p class="note" style="margin-top:20px">Prefer to pay by card now? <a href="/pricing#buy">Buy online</a>. Questions? <a href="/contact?topic=quote">Contact us</a>.</p>
+    <p class="note" style="margin-top:20px">Prefer to pay by card now? <a href="/pricing/#buy">Buy online</a>. Questions? <a href="/contact/?topic=quote">Contact us</a>.</p>
   </section>
   {siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
   <script>
-    import { yearlyQuote, dollars, MAX_AGENTS } from '../../lib/pricing.js';
+    import { yearlyQuote, dollars, MAX_AGENTS, parseAgents } from '../../lib/pricing.js';
     const q = new URLSearchParams(location.search);
     const sent = q.get('sent');
     const form = document.getElementById('invoice-form');
@@ -124,6 +124,11 @@ const countries = Object.entries(COUNTRIES);
       $('est-seats').textContent = dollars(e.seatsCents);
       $('est-total').textContent = dollars(e.subtotalCents);
     }
+    // /pricing/ links here with ?agents=N. Only a whole number from 1 to MAX_AGENTS is taken, and only
+    // as the count: the estimate is worked out here and the price on the server. Nothing else in the
+    // link is read.
+    const fromLink = parseAgents(q.get('agents'));
+    if (agentsEl && fromLink !== null) agentsEl.value = String(fromLink);
     agentsEl?.addEventListener('input', update);
     update();
   </script>

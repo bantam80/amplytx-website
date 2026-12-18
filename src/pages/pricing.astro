@@ -14,7 +14,11 @@ const startAgents = 50;
 const q = yearlyQuote({ agents: startAgents });
 const buyHref = checkoutUrl(zohoCheckout, { agents: startAgents });
 // The "Pay by invoice" form exists only once its Turnstile widget does (src/config.ts).
-const invoiceHref = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || site.turnstileSiteKey) ? '/buy/invoice/' : '/contact/?topic=quote';
+const invoiceForm = Boolean(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || site.turnstileSiteKey);
+const invoiceHref = invoiceForm ? '/buy/invoice/' : '/contact/?topic=quote';
+// The form reads ?agents=N (a count only, never a price) and prices it itself; the script below
+// keeps N in step with the input.
+const invoiceStartHref = invoiceForm ? `${invoiceHref}?agents=${startAgents}` : invoiceHref;
 ---
 <Base title="Pricing" description="$2,500 a year for the platform plus $3 per agent per month, billed yearly, with volume discounts up to 20%." crumbs={[{ name: 'Pricing', path: '/pricing/' }]} schema={[offer]}>
   <section>
@@ -25,24 +29,28 @@ const invoiceHref = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || site.turnstile
       <div class="card" id="buy">
         <h3>Your yearly price</h3>
         <label for="agents">Number of agents</label>
-        <input id="agents" type="number" inputmode="numeric" min="1" max={MAX_AGENTS} step="1" value={startAgents} aria-describedby="agents-match" />
-        <div class="callout" id="agents-match">
-          <p><strong>Your agent quantity must match your FortiVoice agent license count.</strong> Enter the number of call center agent licenses on your FortiVoice (its dashboard shows them). If the FortiVoice has more, wallboards and reports pause after a 14-day notice until seats are added. <a href="#faq">Pricing questions</a></p>
+        <input id="agents" type="number" inputmode="numeric" min="1" max={MAX_AGENTS} step="1" value={startAgents} aria-describedby="est-error agents-match" />
+        <p id="est-error" class="note est-error" role="alert" hidden>Enter a whole number of agents from 1 to {MAX_AGENTS.toLocaleString('en-US')}.</p>
+        <div aria-live="polite">
+          <p class="est-total"><span class="est-total-label">Total per year</span> <strong id="est-total">{dollars(q.subtotalCents)}</strong></p>
+          <table class="est">
+            <tbody>
+              <tr><th scope="row">Platform fee</th><td id="est-platform">{dollars(q.platformFeeCents)}</td></tr>
+              <tr><th scope="row" id="est-seats-label">{q.agents} agents at {dollars(q.seatYearlyRateCents)} a year ({q.volumePercent}% volume discount)</th><td id="est-seats">{dollars(q.seatsCents)}</td></tr>
+            </tbody>
+          </table>
         </div>
-
-        <table class="est" aria-live="polite">
-          <tbody>
-            <tr><th scope="row">Platform fee</th><td id="est-platform">{dollars(q.platformFeeCents)}</td></tr>
-            <tr><th scope="row" id="est-seats-label">{q.agents} agents at {dollars(q.seatYearlyRateCents)} a year ({q.volumePercent}% volume discount)</th><td id="est-seats">{dollars(q.seatsCents)}</td></tr>
-            <tr class="sum"><th scope="row">Total per year</th><td id="est-total">{dollars(q.subtotalCents)}</td></tr>
-          </tbody>
-        </table>
-        <p id="est-error" class="note" role="alert" hidden>Enter a whole number of agents from 1 to {MAX_AGENTS.toLocaleString('en-US')}.</p>
         <p class="note">No sales tax is charged.</p>
+        <p class="callout" id="agents-match"><strong>Your agent quantity must match your FortiVoice agent license count.</strong></p>
+        <details class="seat-checks" id="seat-checks">
+          <summary>How seat checks work</summary>
+          <p>Enter the number of call center agent licenses on your FortiVoice; its dashboard shows them, and they count whether or not the agents are signed in. If the FortiVoice has more agent licenses than your Amplytx seats, the appliance shows a notice. Wallboards and reports pause 14 days after the notice unless seats are added. Settings, users, updates and sign-in keep working.</p>
+        </details>
         <p class="note" id="compat">{site.compatibility} <a href="/docs/install/">Install guide</a></p>
         <div class="actions">
           <a class="btn" id="buy-now" href={buyHref} data-checkout={JSON.stringify(zohoCheckout)}>Buy now</a>
-          <a class="btn ghost" href={invoiceHref}>Pay by invoice</a>
+          <a class="btn ghost" id="pay-invoice" href={invoiceStartHref} data-base={invoiceHref} data-carry={invoiceForm ? '1' : ''}>Pay by invoice</a>
+          <a class="btn ghost" href={site.demoBookingUrl} target="_blank" rel="noopener">Book a demo</a>
         </div>
         <p class="note" style="margin-top:12px">Buy now takes card payment on our billing provider's secure page (Zoho Billing). Pay by invoice gets you a quote by email, then an invoice with 30 days to pay and a {pricing.trialDays}-day no-obligation start (<a href="#trial">how it works</a>).</p>
         <p class="note">Billing and invoices come from {legal.entityName}, the company behind the {site.brand} brand, on its Zoho billing pages.</p>
@@ -61,8 +69,10 @@ const invoiceHref = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || site.turnstile
           <li>One yearly invoice for the platform fee and every agent seat.</li>
           <li>The number of agents is the number of call center agent licenses on your FortiVoice.</li>
           <li>Agents added during the year are charged only up to your renewal date.</li>
-          <li>Invoices, card details and renewal are in the <a href={site.zohoCustomerPortalUrl}>customer billing portal</a>.</li>
-          <li>If you do not auto-renew, the appliance shows a reminder in the last 30 days. There is no grace period after the renewal date.</li>
+          <li><a href={site.zohoCustomerPortalUrl}>Billing portal (invoices and payments)</a>: invoices, card details and renewal.</li>
+          <li>If you do not auto-renew, the appliance shows a reminder in the last 30 days.</li>
+          <li>There is no grace period at renewal.</li>
+          <li>A seat shortfall is separate: a 14-day notice, then wallboards and reports pause (<a href="#seat-checks">how seat checks work</a>).</li>
           <li>Bought through a reseller? Your reseller sets your price and invoices you.</li>
           <li>Full details are in the <a href="/terms/#fees">terms of service</a>.</li>
         </ul>
@@ -94,32 +104,79 @@ const invoiceHref = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || site.turnstile
 
   <Faq items={[...items]} heading="Pricing questions" />
 
+  <style is:global>
+    /* Global so the markup carries no scoped-style attributes; every rule is under #buy. */
+    #buy .est-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 14px 0 0; padding: 12px 0 8px; border-bottom: 1px solid var(--line); }
+    #buy .est-total-label { font-weight: 700; }
+    #buy .est-total strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #buy table.est { margin-top: 4px; }
+    #buy .est-error { color: var(--fg); border-left: 4px solid #e5484d; padding-left: 10px; margin: 10px 0 0; }
+    #buy .callout { margin: 14px 0 6px; }
+    #buy .seat-checks { margin: 0 0 14px; scroll-margin-top: 84px; }
+    #buy .seat-checks summary { cursor: pointer; font-weight: 600; color: var(--accent-text); }
+    #buy .seat-checks p { margin: 8px 0 0; font-size: .95rem; color: var(--muted); }
+  </style>
   <script>
-    import { yearlyQuote, dollars, checkoutUrl, MAX_AGENTS } from '../lib/pricing.js';
+    import { yearlyQuote, dollars, checkoutUrl, parseAgents } from '../lib/pricing.js';
     const $ = (id: string) => document.getElementById(id)!;
     const agentsEl = $('agents') as HTMLInputElement;
     const buy = $('buy-now') as HTMLAnchorElement;
+    const invoice = $('pay-invoice') as HTMLAnchorElement;
     const cfg = JSON.parse(buy.dataset.checkout ?? '{}');
+    const BLANK = '\u2014';
+
+    // A disabled action keeps its place and name but has no href, so no click, middle click or
+    // "open in new tab" can carry a count the estimate does not show.
+    function setAction(a: HTMLAnchorElement, href: string | null) {
+      if (href === null) {
+        a.removeAttribute('href');
+        a.setAttribute('role', 'link');
+        a.setAttribute('aria-disabled', 'true');
+      } else {
+        a.href = href;
+        a.removeAttribute('role');
+        a.removeAttribute('aria-disabled');
+      }
+      a.classList.toggle('disabled', href === null);
+    }
 
     // Only textContent and URL-encoded hrefs are written; nothing the visitor types becomes HTML.
     function update() {
-      const raw = agentsEl.value.trim();
-      const agents = /^\d+$/.test(raw) ? Number(raw) : NaN;
-      const ok = agents >= 1 && agents <= MAX_AGENTS;
-      $('est-error').hidden = ok;
-      buy.toggleAttribute('aria-disabled', !ok);
-      buy.classList.toggle('disabled', !ok);
-      if (!ok) return;
+      const agents = parseAgents(agentsEl.value);
+      $('est-error').hidden = agents !== null;
+      agentsEl.toggleAttribute('aria-invalid', agents === null);
+      if (agents === null) {
+        // Blank every figure, so no estimate for an earlier count stays on screen.
+        $('est-total').textContent = BLANK;
+        $('est-platform').textContent = BLANK;
+        $('est-seats-label').textContent = 'Agent seats';
+        $('est-seats').textContent = BLANK;
+        setAction(buy, null);
+        setAction(invoice, null);
+        return;
+      }
       const q = yearlyQuote({ agents });
       $('est-platform').textContent = dollars(q.platformFeeCents);
       $('est-seats-label').textContent = `${q.agents.toLocaleString('en-US')} ${q.agents === 1 ? 'agent' : 'agents'} at ${dollars(q.seatYearlyRateCents)} a year (${q.volumePercent}% volume discount)`;
       $('est-seats').textContent = dollars(q.seatsCents);
       $('est-total').textContent = dollars(q.subtotalCents);
-      buy.href = checkoutUrl(cfg, { agents });
+      setAction(buy, checkoutUrl(cfg, { agents }));
+      const base = invoice.dataset.base ?? '';
+      setAction(invoice, invoice.dataset.carry ? `${base}?agents=${agents}` : base);
     }
-    buy.addEventListener('click', (e) => {
-      if (buy.hasAttribute('aria-disabled')) { e.preventDefault(); agentsEl.focus(); }
-    });
+    for (const a of [buy, invoice]) {
+      a.addEventListener('click', (e) => {
+        if (a.hasAttribute('aria-disabled')) { e.preventDefault(); agentsEl.focus(); }
+      });
+    }
+    // "How seat checks work" is a closed <details>; a link to #seat-checks opens it and scrolls to it, and so
+    // does arriving with #seat-checks in the address.
+    const seatChecks = $('seat-checks') as HTMLDetailsElement;
+    const showSeatChecks = () => { seatChecks.open = true; seatChecks.scrollIntoView({ block: 'start' }); };
+    for (const a of document.querySelectorAll('a[href="#seat-checks"]')) {
+      a.addEventListener('click', (e) => { e.preventDefault(); history.replaceState(null, '', '#seat-checks'); showSeatChecks(); });
+    }
+    if (location.hash === '#seat-checks') showSeatChecks();
     $('buy').addEventListener('input', update);
     $('buy').addEventListener('change', update);
     update();

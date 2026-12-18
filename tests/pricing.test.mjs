@@ -11,8 +11,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  yearlyQuote, volumePercent, seatYearlyRateCents, platformFeeCents, divRound, dollars, checkoutUrl,
+  yearlyQuote, volumePercent, seatYearlyRateCents, platformFeeCents, divRound, dollars, checkoutUrl, parseAgents, MAX_AGENTS,
 } from '../src/lib/pricing.js';
+import { parseRequest, priceFor } from '../functions/_shared/invoice.ts';
 
 const golden = JSON.parse(readFileSync(new URL('./quotes.json', import.meta.url), 'utf8'));
 
@@ -97,4 +98,76 @@ test('checkout URL encodes values and refuses bad agent counts', () => {
   assert.ok(u.includes('/a%20b%2Fc%3F?'), u);
   assert.equal(new URL(u).searchParams.get('addon_code[0]'), 'x&y=z');
   assert.throws(() => checkoutUrl(cfg, { agents: 0 }), RangeError);
+});
+
+// ---------- W3 QA table (owner decision D8, 2026-12-18: keep the all-seat discount) ----------
+// The volume step applies to every seat, so from 100 agents each 25-seat step makes the total
+// fall; below 100 it still rises. These are the figures /pricing/ shows.
+
+const total = (agents) => dollars(yearlyQuote({ agents }).subtotalCents);
+const step = (from, to) => dollars(yearlyQuote({ agents: to }).subtotalCents - yearlyQuote({ agents: from }).subtotalCents);
+
+test('QA table: one seat and the 25-seat steps', () => {
+  assert.equal(total(1), '$2,536.00');
+  const rows = [
+    // [from, to, total before, total after, change]
+    [24, 25, '$3,364.00', '$3,391.00', '$27.00'],
+    [49, 50, '$4,246.36', '$4,264.00', '$17.64'],
+    [50, 100, '$4,264.00', '$5,956.00', '$1,692.00'],
+    [99, 100, '$5,957.08', '$5,956.00', '-$1.08'],
+    [124, 125, '$6,785.44', '$6,775.00', '-$10.44'],
+    [499, 500, '$17,050.84', '$16,900.00', '-$150.84'],
+  ];
+  for (const [from, to, before, after, change] of rows) {
+    assert.equal(total(from), before, `${from} agents`);
+    assert.equal(total(to), after, `${to} agents`);
+    assert.equal(step(from, to), change, `${from} -> ${to}`);
+  }
+});
+
+test('QA table: below 100 a step raises the total, from 100 to 500 every step lowers it', () => {
+  for (let n = 25; n <= 500; n += 25) {
+    const d = yearlyQuote({ agents: n }).subtotalCents - yearlyQuote({ agents: n - 1 }).subtotalCents;
+    if (n < 100) assert.ok(d > 0, `${n - 1} -> ${n}: ${d}`);
+    else assert.ok(d < 0, `${n - 1} -> ${n}: ${d}`);
+  }
+  // Past the 20% cap the price rises seat by seat again.
+  assert.equal(step(500, 501), '$28.80');
+});
+
+test('QA table: 100,000 agents accepted, 100,001 refused', () => {
+  assert.equal(MAX_AGENTS, 100_000);
+  assert.equal(total(100_000), '$2,882,500.00');
+  assert.throws(() => yearlyQuote({ agents: 100_001 }), RangeError);
+  assert.equal(parseAgents('100000'), 100_000);
+  assert.equal(parseAgents('100001'), null);
+});
+
+test('parseAgents takes only a whole number from 1 to MAX_AGENTS', () => {
+  for (const [raw, want] of [['1', 1], ['50', 50], [' 25 ', 25], ['007', 7], ['100000', 100_000]]) {
+    assert.equal(parseAgents(raw), want, JSON.stringify(raw));
+  }
+  for (const raw of ['', ' ', '0', '000', '-1', '+5', '1.5', '1.0', '1e3', '0x10', '100001', '1000000', '5 agents', '5,000', 'NaN', null, undefined, 5, ['5']]) {
+    assert.equal(parseAgents(raw), null, JSON.stringify(raw));
+  }
+});
+
+test('the /buy/invoice server price equals the pricing page price', () => {
+  const form = (agents) => {
+    const f = new FormData();
+    const v = {
+      name: 'Pat Example', email: 'pat@acme-widgets.com', company: 'Acme Widgets, Inc.', street: '1 Main St',
+      city: 'Atlanta', state: 'GA', zip: '30301', country: 'US', agents: String(agents), seatsMatch: 'yes',
+    };
+    for (const [k, x] of Object.entries(v)) f.set(k, x);
+    return f;
+  };
+  for (const agents of [1, 25, 50, 99, 100, 500, 501]) {
+    const r = parseRequest(form(agents));
+    assert.ok(r.ok, `${agents}: ${JSON.stringify(r)}`);
+    const server = priceFor(r.req);
+    const page = yearlyQuote({ agents });
+    assert.equal(server.totalCents, page.subtotalCents, `${agents} agents`);
+    assert.equal(server.seatRateCents, page.seatYearlyRateCents, `${agents} agents`);
+  }
 });
