@@ -79,7 +79,7 @@ test('the privacy policy discloses Turnstile on the invoice form', () => {
 
 test('no placeholders and no unsupported "No" about FortiVoice', () => {
   for (const [f, html] of allHtml()) {
-    assert.doesNotMatch(text(html), /coming soon|to be confirmed|to be announced|almost no wallboards|no wallboards or dashboards/i, f);
+    assert.doesNotMatch(text(html), /coming soon|to be confirmed|to be announced|almost no wallboards|no wallboards or dashboards|adds what it lacks|reporting is the gap|fills the gap/i, f);
   }
 });
 
