@@ -7,8 +7,8 @@ pages_build_output_dir = "./dist"
 # ZOHO_CLIENT_SECRET, ZOHO_REFRESH_TOKEN, ZEPTOMAIL_TOKEN) stay in the dashboard.
 [vars]
 TURNSTILE_HOSTNAMES = "amplytx.com,www.amplytx.com"
-# C stays off until the D1 binding below and the Zoho secrets exist.
-QUOTE_AUTOMATION = "off"
+# C is on: D1 amplytx-quotes and the Zoho secrets exist (2026-12-18). Set "off" to fall back to A.
+QUOTE_AUTOMATION = "on"
 QUOTE_MAX_SEATS = "100"
 QUOTE_DAILY_CAP = "5"
 QUOTE_COUNTRIES = "US"
