@@ -18,10 +18,10 @@ ZOHO_ORG_ID = "665827946"
 ZOHO_PLAN_ITEM_ID = "1294623000012452010"
 ZOHO_SEAT_ITEM_ID = "1294623000012452018"
 
-# D1 for C: uncomment with the database's ID once it exists, then apply
-# migrations/0001_quote_automation.sql with `wrangler d1 migrations apply amplytx-quotes --remote`.
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "amplytx-quotes"
-# database_id = "<ID>"
-# migrations_dir = "migrations"
+# D1 for C (created 2026-12-18). Apply new files in migrations/ with
+# `wrangler d1 migrations apply amplytx-quotes --remote`.
+[[d1_databases]]
+binding = "DB"
+database_name = "amplytx-quotes"
+database_id = "db730f1e-9a49-473c-a7be-5570a9d220c9"
+migrations_dir = "migrations"
