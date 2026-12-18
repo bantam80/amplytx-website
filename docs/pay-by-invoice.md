@@ -14,7 +14,7 @@ staff convert accepted quotes until the Beta acceptance tests prove automatic co
 
 ## Settings
 
-Pages variables (plain) and secrets (encrypted) on the `amplytx-website` project, kept in Infisical.
+Plain variables and the D1 binding are in `wrangler.toml`; secrets (encrypted) are set in the Pages dashboard and kept in Infisical.
 
 | Name | Kind | Needed for | Value |
 |---|---|---|---|
@@ -59,12 +59,44 @@ the whole list every time and keeps only its own reservations in D1.
 
 ## Owner steps before going live
 
-1. Create the Turnstile widget (amplytx.com, www.amplytx.com); put the site key in `src/config.ts`
-   and the secret in Infisical and Pages as `TURNSTILE_SECRET`. That is all A needs.
-2. For C: create the D1 database, bind it to the Pages project as `DB`, apply the migration
-   (`npx wrangler d1 migrations apply <name> --remote`); create the restricted Zoho Self Client and
-   store its three values; set the item IDs; optionally a separate ZeptoMail agent for confirmations.
-3. Test C against Beta (`ZOHO_ORG_ID=923871168`) on a preview deployment before setting the live org.
+`wrangler.toml` is the source of truth for this Pages project, so plain variables and the D1
+binding live there (already filled in for the live org, with `QUOTE_AUTOMATION = "off"`).
+Only secrets go in the dashboard. Secrets are typed by the owner, never by an agent.
+
+1. **Turnstile widget (blocks A, and so C).** Cloudflare dashboard, Amplifire account >
+   Turnstile > Add widget. Name `amplytx.com pay by invoice`; hostnames `amplytx.com` and
+   `www.amplytx.com`; mode Managed; Create. Then:
+   - send the **Site Key** to the agent (it is public; it goes in `src/config.ts`);
+   - copy the **Secret Key**: Workers & Pages > amplytx-website > Settings > Variables and
+     Secrets > Add > Type **Secret**, name `TURNSTILE_SECRET`, paste, Save (Production). Keep a
+     copy in Infisical.
+2. **D1 database (blocks C).** Either give the website deploy token D1 rights (My Profile >
+   API Tokens > the amplytx-website deploy token > Edit > Add permission: Account, D1, Edit >
+   Continue to summary > Update token), and the agent creates the database and applies the
+   migration; or create it yourself: Storage & Databases > D1 SQL Database > Create, name
+   `amplytx-quotes`, Create, and send the agent its Database ID.
+3. **Zoho Self Client (blocks C).** https://api-console.zoho.com > Add Client > Self Client >
+   Create. Generate Code tab: Scope
+   `ZohoSubscriptions.customers.READ,ZohoSubscriptions.customers.CREATE,ZohoSubscriptions.quotes.READ,ZohoSubscriptions.quotes.CREATE`,
+   duration 10 minutes, description `amplytx website quotes`, Create, choose the Amplifire Zoho
+   Billing organization, copy the code. Within 10 minutes, in PowerShell:
+   `Invoke-RestMethod -Method Post -Uri https://accounts.zoho.com/oauth/v2/token -Body @{grant_type='authorization_code'; client_id='<Client ID>'; client_secret='<Client Secret>'; code='<code>'}`
+   It answers with a `refresh_token`. Add three Secrets as in step 1: `ZOHO_CLIENT_ID`,
+   `ZOHO_CLIENT_SECRET`, `ZOHO_REFRESH_TOKEN`. Keep copies in Infisical.
+4. **Day-30 list (B).** Zoho's API refused to create a schedule (even a one-line one), so it is
+   made in Zoho Billing itself, live org: Settings > Developer Data > Connections > Create
+   Connection > Zoho Billing (Zoho OAuth) > name `amplytx_billing_read`, scopes
+   `ZohoSubscriptions.invoices.READ` and `ZohoSubscriptions.subscriptions.READ` only > Create
+   and Connect > Accept. Then Settings > Automation > Schedules > New Schedule: name
+   `Amplytx day-30 list`, daily, 07:30, starting tomorrow; paste the script from the product
+   repo `plan/reports/day30-candidate-report.deluge`; Save; Execute once to see the email reach
+   support@amplifiresolutions.com.
+5. **API usage alerts.** Zoho Billing > Settings > Developer Data > API Usage > Notifications:
+   add a monitored recipient, thresholds 50%, 70% and 90% (or keep 80% and 100%), Save.
+
+After 1, the agent puts the site key in `src/config.ts` and deploys: A is live. After 2 and 3,
+the agent uncomments the D1 binding, sets `QUOTE_AUTOMATION = "on"`, deploys, and runs one test
+from the live site with a test company and the owner's test inbox.
 
 ## Tests
 

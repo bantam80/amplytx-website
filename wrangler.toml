@@ -1,3 +1,27 @@
 name = "amplytx-website"
 compatibility_date = "2026-11-01"
 pages_build_output_dir = "./dist"
+
+# Pay by invoice (docs/pay-by-invoice.md). This file is the source of truth for the Pages
+# project's plain variables and bindings; secrets (TURNSTILE_SECRET, ZOHO_CLIENT_ID,
+# ZOHO_CLIENT_SECRET, ZOHO_REFRESH_TOKEN, ZEPTOMAIL_TOKEN) stay in the dashboard.
+[vars]
+TURNSTILE_HOSTNAMES = "amplytx.com,www.amplytx.com"
+# C stays off until the D1 binding below and the Zoho secrets exist.
+QUOTE_AUTOMATION = "off"
+QUOTE_MAX_SEATS = "100"
+QUOTE_DAILY_CAP = "5"
+QUOTE_COUNTRIES = "US"
+# Live Zoho Billing organization (Amplifire 665827946) and its item IDs, read 2026-12-18:
+# plan ccs-platform 1294623000012452010, add-on ccs-agent-seat 1294623000012452018.
+ZOHO_ORG_ID = "665827946"
+ZOHO_PLAN_ITEM_ID = "1294623000012452010"
+ZOHO_SEAT_ITEM_ID = "1294623000012452018"
+
+# D1 for C: uncomment with the database's ID once it exists, then apply
+# migrations/0001_quote_automation.sql with `wrangler d1 migrations apply amplytx-quotes --remote`.
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "amplytx-quotes"
+# database_id = "<ID>"
+# migrations_dir = "migrations"
