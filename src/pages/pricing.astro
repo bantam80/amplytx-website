@@ -14,6 +14,8 @@ const startAgents = 50;
 const q = yearlyQuote({ agents: startAgents });
 const buyHref = checkoutUrl(zohoCheckout, { agents: startAgents });
 const trialLabel = placeholders.trialAvailable ? `Request a ${pricing.trialDays}-day trial` : 'Ask about a trial';
+// The "Pay by invoice" form exists only once its Turnstile widget does (src/config.ts).
+const invoiceHref = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || site.turnstileSiteKey) ? '/buy/invoice' : '/contact?topic=quote';
 ---
 <Base title="Pricing" description="$2,500 a year for the platform plus $3 per agent per month, billed yearly, with volume discounts up to 20%." crumbs={[{ name: 'Pricing', path: '/pricing' }]} schema={[offer]}>
   <section>
@@ -42,7 +44,7 @@ const trialLabel = placeholders.trialAvailable ? `Request a ${pricing.trialDays}
           <a class="btn" id="buy-now" href={buyHref} data-checkout={JSON.stringify(zohoCheckout)}>Buy now</a>
           <a class="btn ghost" href="/contact?topic=trial">{trialLabel}</a>
         </div>
-        <p class="note" style="margin-top:12px">Checkout and card payment happen on our billing provider's secure page (Zoho Billing). Need a quote or to pay by invoice? <a href="/contact?topic=quote">Ask for a quote</a>.</p>
+        <p class="note" style="margin-top:12px">Checkout and card payment happen on our billing provider's secure page (Zoho Billing). Need a quote or to pay by invoice? <a href={invoiceHref}>Ask for a quote</a>.</p>
         <p class="note">Buying means you agree to our <a href="/terms/">terms of service</a>. Our <a href="/privacy/">privacy policy</a> explains what we receive.</p>
       </div>
       <div class="card">

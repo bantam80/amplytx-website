@@ -1,0 +1,23 @@
+{
+  "_note": "Fields of Beta quote QT-000003 (Zoho Billing org 923871168), read 2026-12-17 with GET /estimates/120129000000143010; trimmed to what checkDraft reads.",
+  "estimate_id": "120129000000143010",
+  "estimate_number": "QT-000003",
+  "status": "draft",
+  "customer_id": "120129000000144288",
+  "reference_number": "QA quote-automation",
+  "estimate_type": "new_subscription",
+  "auto_collect": false,
+  "currency_code": "USD",
+  "total": 3569.2,
+  "sub_total": 3569.2,
+  "tax_total": 0,
+  "discount_total": 0,
+  "adjustment": 0,
+  "expiry_date": "2027-01-16",
+  "payment_terms": 30,
+  "contact_persons_details": [{ "email": "qa-quote-automation@example.com", "is_primary_contact": true }],
+  "line_items": [
+    { "item_id": "120129000000133010", "quantity": 1, "rate": 2500, "item_total": 2500, "discount_amount": 0 },
+    { "item_id": "120129000000133018", "quantity": 30, "rate": 35.64, "item_total": 1069.2, "discount_amount": 0 }
+  ]
+}

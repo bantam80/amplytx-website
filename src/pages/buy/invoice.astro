@@ -1,0 +1,130 @@
+---
+// "Pay by invoice" request form. Posts to functions/api/invoice-request.ts, which prices the
+// request on the server and either emails staff (A) or sends the visitor a confirmation link for an
+// automatic quote (C). Not indexed; /buy/ is left out of the sitemap (astro.config.mjs).
+import Base from '../../layouts/Base.astro';
+import { site } from '../../config';
+import { COUNTRIES, FIELDS } from '../../../functions/_shared/invoice.ts';
+import { yearlyQuote, dollars, MAX_AGENTS } from '../../lib/pricing.js';
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || site.turnstileSiteKey;
+const startAgents = 50;
+const q = yearlyQuote({ agents: startAgents });
+const countries = Object.entries(COUNTRIES);
+---
+<Base title="Pay by invoice" description={`Request a quote for ${site.product} and pay by invoice, Net 30.`} crumbs={[{ name: 'Pricing', path: '/pricing' }, { name: 'Pay by invoice', path: '/buy/invoice' }]} noindex>
+  <section>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/pricing">Pricing</a> / Pay by invoice</nav>
+    <h1>Pay by invoice</h1>
+    <p class="lead">Tell us who to bill and how many agents you have. We email a quote from our billing system, Zoho Billing. When you accept it, your invoice (Net 30) and your registration code follow by email.</p>
+
+    <div class="card" role="status" id="sent-confirm" hidden>
+      <h2>Check your email</h2>
+      <p>We sent a confirmation link to the address you gave. Open it and select <strong>Confirm</strong> to get your quote. The link works once, for 24 hours. Nothing arrived? Check your spam or junk folder, or <a href={`mailto:${site.contactEmail}`}>email us</a>.</p>
+    </div>
+    <div class="card" role="status" id="sent-staff" hidden>
+      <h2>Thank you</h2>
+      <p>We have your request. Our team will email your quote within one business day (Monday to Friday, 8 AM to 5 PM Eastern).</p>
+    </div>
+
+    {siteKey ? (
+    <form method="post" action="/api/invoice-request" id="invoice-form" style="max-width:640px">
+      <h2>Billing contact</h2>
+      <p class="note">Quotes, invoices and the registration code go to this address.</p>
+      <label for="name">Name</label>
+      <input id="name" name="name" required maxlength={FIELDS.name.max} autocomplete="name" />
+      <label for="email">Work email</label>
+      <input id="email" name="email" type="email" required maxlength={FIELDS.email.max} autocomplete="email" />
+      <label for="phone">Phone (optional)</label>
+      <input id="phone" name="phone" type="tel" maxlength={FIELDS.phone.max} autocomplete="tel" />
+      <label for="company">Company</label>
+      <input id="company" name="company" required maxlength={FIELDS.company.max} autocomplete="organization" />
+
+      <h2 style="margin-top:28px">Billing address</h2>
+      <label for="street">Street address</label>
+      <input id="street" name="street" required maxlength={FIELDS.street.max} autocomplete="address-line1" />
+      <label for="street2">Suite or floor (optional)</label>
+      <input id="street2" name="street2" maxlength={FIELDS.street2.max} autocomplete="address-line2" />
+      <label for="city">City</label>
+      <input id="city" name="city" required maxlength={FIELDS.city.max} autocomplete="address-level2" />
+      <label for="state">State or region</label>
+      <input id="state" name="state" maxlength={FIELDS.state.max} autocomplete="address-level1" />
+      <label for="zip">ZIP or postal code</label>
+      <input id="zip" name="zip" required maxlength={FIELDS.zip.max} autocomplete="postal-code" />
+      <label for="country">Country</label>
+      <select id="country" name="country" required autocomplete="country">
+        {countries.map(([code, name]) => <option value={code} selected={code === 'US'}>{name}</option>)}
+      </select>
+
+      <h2 style="margin-top:28px">Your order</h2>
+      <label for="agents">Number of agents</label>
+      <input id="agents" name="agents" type="number" inputmode="numeric" min="1" max={MAX_AGENTS} step="1" value={startAgents} required aria-describedby="agents-match" />
+      <div class="callout" id="agents-match">
+        <p><strong>Your agent quantity must match your FortiVoice agent license count.</strong> Enter the number of call center agent licenses on your FortiVoice (its dashboard shows the license information). If the FortiVoice has more agent licenses than your Amplytx seats, wallboards and reports pause after a 14-day notice until seats are added.</p>
+      </div>
+      <label class="choice"><input type="checkbox" name="seatsMatch" value="yes" required /> This number matches the agent licenses on our FortiVoice.</label>
+      <table class="est" aria-live="polite">
+        <tbody>
+          <tr><th scope="row">Platform fee</th><td id="est-platform">{dollars(q.platformFeeCents)}</td></tr>
+          <tr><th scope="row" id="est-seats-label">{q.agents} agents at {dollars(q.seatYearlyRateCents)} a year ({q.volumePercent}% volume discount)</th><td id="est-seats">{dollars(q.seatsCents)}</td></tr>
+          <tr class="sum"><th scope="row">Total per year</th><td id="est-total">{dollars(q.subtotalCents)}</td></tr>
+        </tbody>
+      </table>
+      <p id="est-error" class="note" role="alert" hidden>Enter a whole number of agents from 1 to {MAX_AGENTS.toLocaleString('en-US')}.</p>
+      <p class="note">No sales tax is charged. The quote from Zoho Billing is the final price.</p>
+      <label for="po">Purchase order number (optional)</label>
+      <input id="po" name="po" maxlength={FIELDS.po.max} />
+      <label for="techEmail">Who installs the appliance? (optional email)</label>
+      <input id="techEmail" name="techEmail" type="email" maxlength={FIELDS.techEmail.max} aria-describedby="tech-note" />
+      <p class="note" id="tech-note">The registration code goes to the billing contact. If someone else installs the appliance, give their email and we will note it on your account.</p>
+      <label for="notes">Anything else we should know? (optional)</label>
+      <textarea id="notes" name="notes" rows="4" maxlength={FIELDS.notes.max}></textarea>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <h2 style="margin-top:28px">How paying by invoice works</h2>
+      <ul>
+        <li>You get a quote by email. Accepting it starts your subscription.</li>
+        <li>Your invoice is due in 30 days (Net 30). The invoice email shows how to pay; to pay by check or wire, reply to it.</li>
+        <li>Your registration code arrives right away, so you can install while the invoice is open. The license runs 30 days.</li>
+        <li>If the invoice is not paid within 30 days, the license ends and nothing is owed. Once it is paid, the license runs for the full year from the start.</li>
+      </ul>
+      <div class="cf-turnstile" data-sitekey={siteKey} data-action="invoice_request" style="margin-top:16px"></div>
+      <p class="note" style="margin-top:12px">Sending this means you agree to our <a href="/terms/">terms of service</a>. The <a href="/privacy/">privacy policy</a> explains what we do with these details.</p>
+      <p><button class="btn" type="submit">Request my quote</button></p>
+    </form>
+    ) : (
+    <div class="card">
+      <p>To pay by invoice, <a href="/contact?topic=quote">ask for a quote</a> or email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> with your company, billing address and number of agents.</p>
+    </div>
+    )}
+    <p class="note" style="margin-top:20px">Prefer to pay by card now? <a href="/pricing#buy">Buy online</a>. Questions? <a href="/contact?topic=quote">Contact us</a>.</p>
+  </section>
+  {siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+  <script>
+    import { yearlyQuote, dollars, MAX_AGENTS } from '../../lib/pricing.js';
+    const q = new URLSearchParams(location.search);
+    const sent = q.get('sent');
+    const form = document.getElementById('invoice-form');
+    if (sent === 'confirm' || sent === 'staff') {
+      document.getElementById(`sent-${sent}`)?.removeAttribute('hidden');
+      form?.setAttribute('hidden', '');
+    }
+    const agentsEl = document.getElementById('agents') as HTMLInputElement | null;
+    const $ = (id: string) => document.getElementById(id)!;
+    // Only textContent is written; nothing the visitor types becomes HTML.
+    function update() {
+      if (!agentsEl) return;
+      const raw = agentsEl.value.trim();
+      const agents = /^\d+$/.test(raw) ? Number(raw) : NaN;
+      const ok = agents >= 1 && agents <= MAX_AGENTS;
+      $('est-error').hidden = ok;
+      if (!ok) return;
+      const e = yearlyQuote({ agents });
+      $('est-platform').textContent = dollars(e.platformFeeCents);
+      $('est-seats-label').textContent = `${e.agents.toLocaleString('en-US')} ${e.agents === 1 ? 'agent' : 'agents'} at ${dollars(e.seatYearlyRateCents)} a year (${e.volumePercent}% volume discount)`;
+      $('est-seats').textContent = dollars(e.seatsCents);
+      $('est-total').textContent = dollars(e.subtotalCents);
+    }
+    agentsEl?.addEventListener('input', update);
+    update();
+  </script>
+</Base>
