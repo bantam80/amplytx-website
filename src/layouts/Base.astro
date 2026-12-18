@@ -4,16 +4,21 @@ import { site, legal, placeholders } from '../config';
 interface Crumb { name: string; path: string }
 interface Props { title?: string; description?: string; crumbs?: Crumb[]; schema?: object[]; noindex?: boolean }
 const { title, description = site.tagline, crumbs = [], schema = [], noindex = false } = Astro.props;
-const full = title ? `${title} | ${site.product}` : `${site.product}: live wallboards and reports for FortiVoice`;
+// A page title gets " | Amplytx CC Studio" once: a title that already names the product keeps its own form.
+const full = !title ? `${site.product}: live wallboards and reports for FortiVoice`
+  : title.includes(site.product) ? title : `${title} | ${site.product}`;
+// Pages are served at their trailing-slash URL (trailingSlash: 'always'; Cloudflare Pages answers
+// /pricing with a 308 to /pricing/). The canonical, og:url and breadcrumb items use that served URL,
+// the same one the sitemap lists. A path ending in a file extension is left as it is.
+const slashed = (p: string) => (p.endsWith('/') || /\.[a-z0-9]+$/i.test(p) ? p : `${p}/`);
 const path = Astro.url.pathname;
-const canonical = new URL(path, site.url).href.replace(/\/$/, '') || site.url;
-const canon = path === '/' ? `${site.url}/` : canonical;
+const canon = new URL(slashed(path), site.url).href;
 const og = new URL('/og-image.png', site.url).href;
 const nav = [
-  ['/product', 'Product'],
-  ['/pricing', 'Pricing'],
-  ['/partners', 'Partners'],
-  ['/resources', 'Resources'],
+  ['/product/', 'Product'],
+  ['/pricing/', 'Pricing'],
+  ['/partners/', 'Partners'],
+  ['/resources/', 'Resources'],
 ] as const;
 const graph: object[] = [
   // The organization is Amplifire, Inc.; Amplytx is its brand, not a company of its own.
@@ -24,7 +29,7 @@ const graph: object[] = [
 if (crumbs.length) {
   graph.push({
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-    itemListElement: [{ name: 'Home', path: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.path, site.url).href })),
+    itemListElement: [{ name: 'Home', path: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(slashed(c.path), site.url).href })),
   });
 }
 ---
@@ -36,6 +41,7 @@ if (crumbs.length) {
     <title>{full}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
+    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
@@ -57,19 +63,50 @@ if (crumbs.length) {
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="top">
+    <header class="top" id="top">
       <div class="top-in">
         <a class="brand" href="/" aria-label={`${site.brand} home`}>
           <img src="/logo-96.png" alt="" width="36" height="36" />
           <span>{site.brand}</span>
         </a>
-        <nav aria-label="Main">
-          {nav.map(([href, label]) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
-          <a href={site.zohoCustomerPortalUrl}>Customer sign in</a>
-          <a class="btn sm" href="/#demo">Book a demo</a>
+        <nav class="site-nav" id="site-nav" aria-label="Main">
+          <ul>
+            {nav.map(([href, label]) => <li><a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a></li>)}
+          </ul>
         </nav>
+        <a class="btn sm top-cta" href="/#demo">Book a demo</a>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="i-open" d="M2 5h16M2 10h16M2 15h16" /><path class="i-close" d="M4 4l12 12M16 4L4 16" /></svg>
+          <span class="menu-label">Menu</span>
+        </button>
       </div>
     </header>
+    <script is:inline>
+      // Mobile menu. Without this script the header shows every link (the no-JS fallback) and the
+      // button stays hidden; the .js class switches the small-screen header to a collapsed menu.
+      (() => {
+        const top = document.getElementById('top');
+        const btn = top.querySelector('.menu-btn');
+        const nav = document.getElementById('site-nav');
+        top.classList.add('js');
+        const set = (open, focusButton) => {
+          top.classList.toggle('open', open);
+          btn.setAttribute('aria-expanded', String(open));
+          if (!open && focusButton) btn.focus();
+        };
+        btn.addEventListener('click', () => {
+          const open = btn.getAttribute('aria-expanded') !== 'true';
+          set(open, false);
+          if (open) nav.querySelector('a')?.focus();
+        });
+        top.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && top.classList.contains('open')) { e.preventDefault(); set(false, true); }
+        });
+        // A link to a place on the same page (/#demo on the home page) closes the menu too.
+        nav.addEventListener('click', (e) => { if (e.target.closest('a')) set(false, false); });
+        document.addEventListener('click', (e) => { if (top.classList.contains('open') && !top.contains(e.target)) set(false, false); });
+      })();
+    </script>
     <main id="main"><slot /></main>
     <footer>
       <div class="foot">
@@ -83,21 +120,21 @@ if (crumbs.length) {
         <div>
           <h2>Product</h2>
           <ul>
-            <li><a href="/product">Overview</a></li>
-            <li><a href="/fortivoice-wallboard">FortiVoice wallboard</a></li>
-            <li><a href="/fortivoice-call-center-reporting">Call center reporting</a></li>
-            <li><a href="/pricing">Pricing</a></li>
+            <li><a href="/product/">Overview</a></li>
+            <li><a href="/fortivoice-wallboard/">FortiVoice wallboard</a></li>
+            <li><a href="/fortivoice-call-center-reporting/">Call center reporting</a></li>
+            <li><a href="/pricing/">Pricing</a></li>
           </ul>
         </div>
         <div>
           <h2>Company</h2>
           <ul>
             <li><a href="/#about">About Amplifire</a></li>
-            <li><a href="/partners">Partners</a></li>
-            <li><a href="/security">Security</a></li>
-            <li><a href="/resources">Resources</a></li>
-            <li><a href="/contact">Contact</a></li>
-            <li><a href={site.zohoCustomerPortalUrl}>Customer sign in</a></li>
+            <li><a href="/partners/">Partners</a></li>
+            <li><a href="/security/">Security</a></li>
+            <li><a href="/resources/">Resources</a></li>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href={site.zohoCustomerPortalUrl}>Billing portal (invoices and payments)</a></li>
           </ul>
         </div>
         <div>
