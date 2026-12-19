@@ -74,10 +74,10 @@ export const zohoCheckout = {
 // ccs-appliance_<version>.{ova,qcow2,vhdx}, SHA256SUMS and SHA256SUMS.sig.
 export const appliance = {
   downloadsBaseUrl: 'https://downloads.amplytx.com/',
-  // Version of the release customers download: the launch image r910 (product commit ec0daca),
-  // uploaded 2026-12-15 (Zoho AC1-T32). Change it only after the new release's folder is in the
-  // bucket and its SHA256SUMS.sig verifies against public/cosign.pub.
-  version: '20261215.ec0daca24a41-r910',
+  // Version of the release customers download: r1061 (product commit 30747f8), published to
+  // stable and uploaded 2026-12-19 (replaces the launch image r910). Change it only after the new
+  // release's folder is in the bucket and its SHA256SUMS.sig verifies against public/cosign.pub.
+  version: '20261219.30747f804ffe-r1061',
   // The Amplytx release public key (AWS KMS alias/ccs-cosign, key ceremony 2026-12-14), the same
   // cosign.pub every image pins for updates. Served from this site, not from the downloads
   // bucket, so a copied bucket cannot swap it (product repo docs/install/verify-download.md and
