@@ -1,13 +1,13 @@
 ---
 // The live demo: a 30-minute Microsoft Teams walkthrough booked through Calendly (owner, 2026-12-16).
-// The booking address stays in config and shows only as a "Book Now" link.
+// The booking address stays in config and shows only as a "Book a demo" link.
 import { site } from '../config';
 ---
 <div class="demo grid">
   <div class="card">
     <h3>A 30-minute live demo</h3>
     <p>One of our engineers walks you through {site.product} on a live Microsoft Teams call: the wallboards, the reports, the settings and Ask. Bring your questions; there is no slide deck.</p>
-    <div class="actions"><a class="btn" href={site.demoBookingUrl} target="_blank" rel="noopener">Book Now</a></div>
+    <div class="actions"><a class="btn" href={site.demoBookingUrl} target="_blank" rel="noopener">Book a demo</a></div>
     <p class="note" style="margin-top:10px">Prefer to write first? <a href="/contact/?topic=demo">Send us a message</a>.</p>
   </div>
   <div class="card">

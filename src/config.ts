@@ -39,7 +39,7 @@ export const site = {
   // Not shown on any page; PARTNER_TO (Pages variable) overrides it.
   partnerApplicationsTo: 'eday@amplifiresolutions.com',
   // Live demos: a 30-minute Microsoft Teams call booked through Calendly (owner, 2026-12-16).
-  // Shown as a "Book Now" link, never as the written-out address.
+  // Shown as a "Book a demo" link, never as the written-out address.
   demoBookingUrl: 'https://calendly.com/amplifiresupport/30min',
 };
 

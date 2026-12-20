@@ -140,3 +140,7 @@ test('"Who we are" names no owner and covers the US and Canada', () => {
   assert.match(home, /across the United States and Canada/);
   assert.match(home, /large enterprises, mid-size companies and small businesses/);
 });
+
+test('every demo booking button says "Book a demo", never "Book Now" (owner, 2026-12-20)', () => {
+  for (const [f, html] of allHtml()) assert.doesNotMatch(text(html), /\bBook now\b/i, f);
+});
