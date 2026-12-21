@@ -1,9 +1,11 @@
 ---
 import '../styles/global.css';
 import { site, legal, placeholders } from '../config';
+import { organization, website, jsonLd } from '../data/schema';
+import { OG_DEFAULT, type OgImage } from '../data/og';
 interface Crumb { name: string; path: string }
-interface Props { title?: string; description?: string; crumbs?: Crumb[]; schema?: object[]; noindex?: boolean }
-const { title, description = site.tagline, crumbs = [], schema = [], noindex = false } = Astro.props;
+interface Props { title?: string; description?: string; crumbs?: Crumb[]; schema?: object[]; noindex?: boolean; og?: OgImage; ogType?: 'website' | 'article' }
+const { title, description = site.tagline, crumbs = [], schema = [], noindex = false, og: ogImage = OG_DEFAULT, ogType = 'website' } = Astro.props;
 // A page title gets " | Amplytx CC Studio" once: a title that already names the product keeps its own form.
 const full = !title ? `${site.product}: live wallboards and reports for FortiVoice`
   : title.includes(site.product) ? title : `${title} | ${site.product}`;
@@ -13,25 +15,24 @@ const full = !title ? `${site.product}: live wallboards and reports for FortiVoi
 const slashed = (p: string) => (p.endsWith('/') || /\.[a-z0-9]+$/i.test(p) ? p : `${p}/`);
 const path = Astro.url.pathname;
 const canon = new URL(slashed(path), site.url).href;
-const og = new URL('/og-image.png', site.url).href;
+const og = new URL(ogImage.src, site.url).href;
 const nav = [
   ['/product/', 'Product'],
   ['/pricing/', 'Pricing'],
   ['/partners/', 'Partners'],
   ['/resources/', 'Resources'],
 ] as const;
-const graph: object[] = [
-  // The organization is Amplifire, Inc.; Amplytx is its brand, not a company of its own.
-  { '@context': 'https://schema.org', '@type': 'Organization', name: legal.entityName, legalName: legal.entityName, url: site.url, email: site.contactEmail, brand: { '@type': 'Brand', name: site.brand, logo: new URL('/logo.png', site.url).href } },
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: site.product, url: site.url },
-  ...schema,
-];
+// One JSON-LD block per page (src/data/schema.ts): the organization (Amplifire, Inc.; Amplytx is
+// its brand, not a company of its own), the site, this page's own items, and the breadcrumbs the
+// page shows. The FAQ adds its own FAQPage block where it is rendered (Faq.astro).
+const graph: object[] = [organization, website, ...schema];
 if (crumbs.length) {
   graph.push({
-    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    '@type': 'BreadcrumbList',
     itemListElement: [{ name: 'Home', path: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(slashed(c.path), site.url).href })),
   });
 }
+const ld = { '@context': 'https://schema.org', '@graph': graph };
 ---
 <!doctype html>
 <html lang="en">
@@ -49,24 +50,30 @@ if (crumbs.length) {
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#0b1220" />
     <link rel="canonical" href={canon} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.product} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canon} />
     <meta property="og:image" content={og} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImage.alt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={full} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={og} />
-    {graph.map((g) => <script type="application/ld+json" set:html={JSON.stringify(g)} />)}
+    <meta name="twitter:image:alt" content={ogImage.alt} />
+    <script type="application/ld+json" set:html={jsonLd(ld)} />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="top" id="top">
       <div class="top-in">
         <a class="brand" href="/" aria-label={`${site.brand} home`}>
-          <img src="/logo-96.png" alt="" width="36" height="36" />
+          <img src="/logo-72.webp" alt="" width="36" height="36" />
           <span>{site.brand}</span>
         </a>
         <nav class="site-nav" id="site-nav" aria-label="Main">
@@ -111,7 +118,7 @@ if (crumbs.length) {
     <footer>
       <div class="foot">
         <div>
-          <a class="brand" href="/"><img src="/logo-96.png" alt="" width="32" height="32" /><span>{site.brand}</span></a>
+          <a class="brand" href="/"><img src="/logo-72.webp" alt="" width="32" height="32" loading="lazy" /><span>{site.brand}</span></a>
           <p class="note" style="margin-top:12px">{site.tagline}</p>
           {placeholders.partnerBadgeUrl
             ? <img src={placeholders.partnerBadgeUrl} alt="Fortinet partner" height="44" />

@@ -7,7 +7,8 @@ import BookDemo from '../components/BookDemo.astro';
 import AboutAmplifire from '../components/AboutAmplifire.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { site, pricing } from '../config';
+import { site } from '../config';
+import { softwareApplication } from '../data/schema';
 import { faq } from '../data/faq';
 import { HERO, shownWorkflows, moreFeatures } from '../data/captures';
 // Workflow-led (W5, 2026-12-18): each workflow is built around one capture and says only what it shows
@@ -15,13 +16,9 @@ import { HERO, shownWorkflows, moreFeatures } from '../data/captures';
 // as a text link.
 const shown = shownWorkflows();
 const more = moreFeatures.filter((f) => !f.coveredBy || !shown.some((w) => w.id === f.coveredBy));
-const app = {
-  '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: site.product, applicationCategory: 'BusinessApplication',
-  operatingSystem: 'Virtual appliance', description: site.tagline,
-  offers: { '@type': 'Offer', price: String(pricing.platformPerYear), priceCurrency: 'USD', description: `Platform fee per year, plus $${pricing.perAgentPerMonth} per agent per month` },
-};
+// The product's structured data, with its list price, which the FAQ below shows (src/data/schema.ts).
 ---
-<Base description="Live wallboards and contact-center reports for FortiVoice, with AI-assisted report design. Amplytx CC Studio runs on your own network." schema={[app]}>
+<Base title="FortiVoice Wallboards and Call Center Reporting | Amplytx CC Studio" description="Monitor FortiVoice queues live, compare abandoned calls by hour and build wallboards for your team. Explore Amplytx CC Studio and calculate annual pricing." schema={[softwareApplication]}>
   <section class="hero">
     <div class="split hero-split">
       <div>

@@ -33,7 +33,7 @@ test('the thanks message also shows without a script: the redirect ends in #sent
 
 const pricingSrc = readFileSync('src/pages/pricing.astro', 'utf8').replace(/\r\n/g, '\n');
 const invoiceSrc = readFileSync('src/pages/buy/invoice.astro', 'utf8').replace(/\r\n/g, '\n');
-const buyCard = pricingSrc.slice(pricingSrc.indexOf('id="buy"'), pricingSrc.indexOf('<h3>Everything included</h3>'));
+const buyCard = pricingSrc.slice(pricingSrc.indexOf('id="buy"'), pricingSrc.indexOf('>Everything included</h2>'));
 const before = (s, a, b) => {
   const i = s.indexOf(a);
   const j = s.indexOf(b);

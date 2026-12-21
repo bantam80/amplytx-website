@@ -3,12 +3,14 @@ import Base from '../layouts/Base.astro';
 import Faq from '../components/Faq.astro';
 import { site, legal, pricing, placeholders, zohoCheckout } from '../config';
 import { faq } from '../data/faq';
-import { yearlyQuote, dollars, checkoutUrl, MAX_AGENTS } from '../lib/pricing.js';
+import { yearlyQuote, dollars, checkoutUrl, MAX_AGENTS, PLATFORM_FEE_CENTS, SEAT_YEARLY_CENTS, VOLUME_STEP_AGENTS, VOLUME_STEP_PERCENT, VOLUME_MAX_PERCENT } from '../lib/pricing.js';
+import { softwareApplication } from '../data/schema';
+import { OG_PRICING } from '../data/og';
 const items = faq.filter((f) => /licensed agent|priced|agents during|tax|grace period|support include|free trial|IT team|AI account/.test(f.q));
-const offer = {
-  '@context': 'https://schema.org', '@type': 'Product', name: site.product, description: site.tagline,
-  offers: { '@type': 'Offer', price: String(pricing.platformPerYear), priceCurrency: 'USD', url: `${site.url}/pricing/` },
-};
+// Title and description from the calculator's own constants, so they cannot drift from the price.
+const whole = (c: number) => dollars(c).replace(/\.00$/, '');
+const title = `Pricing: ${whole(PLATFORM_FEE_CENTS)} a year plus ${whole(SEAT_YEARLY_CENTS)} per agent`;
+const description = `One plan, every feature: ${whole(PLATFORM_FEE_CENTS)} a year plus ${whole(SEAT_YEARLY_CENTS)} per agent a year, ${VOLUME_STEP_PERCENT}% off seats per ${VOLUME_STEP_AGENTS} agents up to ${VOLUME_MAX_PERCENT}%. Price your agents, then buy online or request a quote.`;
 // The page works without JavaScript: these are the figures and Buy link for the default count.
 const startAgents = 50;
 const q = yearlyQuote({ agents: startAgents });
@@ -20,14 +22,14 @@ const invoiceHref = invoiceForm ? '/buy/invoice/' : '/contact/?topic=quote';
 // keeps N in step with the input.
 const invoiceStartHref = invoiceForm ? `${invoiceHref}?agents=${startAgents}` : invoiceHref;
 ---
-<Base title="Pricing" description="$2,500 a year for the platform plus $3 per agent per month, billed yearly, with volume discounts up to 20%." crumbs={[{ name: 'Pricing', path: '/pricing/' }]} schema={[offer]}>
+<Base title={title} description={description} crumbs={[{ name: 'Pricing', path: '/pricing/' }]} schema={[softwareApplication]} og={OG_PRICING}>
   <section>
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Pricing</nav>
     <h1>Simple pricing</h1>
     <p class="lead">One plan with every feature: ${pricing.platformPerYear.toLocaleString('en-US')} per year for the platform, plus ${pricing.perAgentPerMonth} per agent per month, billed together once a year. Volume discount: {pricing.discountPer25Agents * 100}% off every agent seat for each full 25 agents, up to {pricing.maxDiscount * 100}% from {pricing.maxDiscountFromAgents} agents.</p>
     <div class="grid">
       <div class="card" id="buy">
-        <h3>Your yearly price</h3>
+        <h2 class="h3">Your yearly price</h2>
         <label for="agents">Number of agents</label>
         <input id="agents" type="number" inputmode="numeric" min="1" max={MAX_AGENTS} step="1" value={startAgents} aria-describedby="est-error agents-match" />
         <p id="est-error" class="note est-error" role="alert" hidden>Enter a whole number of agents from 1 to {MAX_AGENTS.toLocaleString('en-US')}.</p>
@@ -56,14 +58,14 @@ const invoiceStartHref = invoiceForm ? `${invoiceHref}?agents=${startAgents}` : 
         <p class="note">Buying means you agree to our <a href="/terms/">terms of service</a>. Our <a href="/privacy/">privacy policy</a> explains what we receive.</p>
       </div>
       <div class="card">
-        <h3>Everything included</h3>
+        <h2 class="h3">Everything included</h2>
         <ul>
           <li>Live wallboards and reports</li>
           <li>Ask (bring your own AI key)</li>
           <li>Your own sign-in (passwords, AD/LDAP, Microsoft, Google or OIDC)</li>
           <li>Encrypted backup and updates</li>
         </ul>
-        <h3 style="margin-top:22px">How billing works</h3>
+        <h2 class="h3" style="margin-top:22px">How billing works</h2>
         <ul>
           <li>One yearly invoice for the platform fee and every agent seat.</li>
           <li>The number of agents is the number of call center agent licenses on your FortiVoice.</li>

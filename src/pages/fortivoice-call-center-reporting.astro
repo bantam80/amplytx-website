@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { OG_REPORTING } from '../data/og';
 import WorkflowSection from '../components/WorkflowSection.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
@@ -15,7 +16,7 @@ const items = [
 ];
 const [first, ...rest] = reportingWorkflows;
 ---
-<Base title="FortiVoice call center reporting" description="Standard queue, agent and call reports for FortiVoice: calls by queue and hour, abandoned calls with each caller's wait, saved reports and schedules, on your own appliance." crumbs={[{ name: 'Call center reporting', path: '/fortivoice-call-center-reporting/' }]}>
+<Base title="FortiVoice call center reporting" description="Standard FortiVoice call center reports: calls by queue and hour, abandoned calls with each caller's wait, saved reports to run again, and scheduled email." og={OG_REPORTING} crumbs={[{ name: 'Call center reporting', path: '/fortivoice-call-center-reporting/' }]}>
   <section class="hero">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Call center reporting</nav>
     <p class="eyebrow">FortiVoice call center reporting</p>

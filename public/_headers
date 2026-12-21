@@ -32,3 +32,19 @@
   ! Referrer-Policy
   Referrer-Policy: same-origin
   Cache-Control: no-store
+
+# Caching (W10). Pages answers every file with max-age=0 and an ETag, so each view revalidates
+# each file. Astro's /_astro/ files carry a content hash in their names and never change. The font
+# keeps its name across updates (scripts/update-fonts.mjs): 30 days. Captures and the logo: one day,
+# so a capture replaced under the same name never sits beside a newer caption for long.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=2592000
+
+/shots/*
+  Cache-Control: public, max-age=86400
+
+/logo-72.webp
+  Cache-Control: public, max-age=86400

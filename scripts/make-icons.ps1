@@ -26,6 +26,8 @@ Save-Png (New-Resized $logo 512 0 $null)  (Join-Path $pub 'logo.png')
 Save-Png (New-Resized $logo 192 0 $null)  (Join-Path $pub 'icon-192.png')
 Save-Png (New-Resized $logo 512 0 $null)  (Join-Path $pub 'icon-512.png')
 Save-Png (New-Resized $logo 96  0 $null)  (Join-Path $pub 'logo-96.png')
+# The header and footer logo is logo-72.webp (2x of 36 px, W10). System.Drawing writes no WebP, so make it from logo.png with sharp:
+#   node -e "require('sharp')('public/logo.png').resize(72,72).webp({quality:90,effort:6}).toFile('public/logo-72.webp')"
 Save-Png (New-Resized $logo 32  0 $null)  (Join-Path $pub 'favicon-32.png')
 Save-Png (New-Resized $logo 16  0 $null)  (Join-Path $pub 'favicon-16.png')
 # iOS draws its own rounded corners and wants an opaque square: pad and fill white.

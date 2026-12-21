@@ -1,6 +1,8 @@
 ---
+import { jsonLd } from '../data/schema';
 interface Props { items: { q: string; a: string }[]; heading?: string }
 const { items, heading = 'Frequently asked questions' } = Astro.props;
+// FAQPage only where the questions are on the page: this block is built from the same items it renders.
 const ld = {
   '@context': 'https://schema.org', '@type': 'FAQPage',
   mainEntity: items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })),
@@ -9,5 +11,5 @@ const ld = {
 <section class="faq" id="faq">
   <h2>{heading}</h2>
   {items.map((i) => <details><summary>{i.q}</summary><p>{i.a}</p></details>)}
-  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <script type="application/ld+json" set:html={jsonLd(ld)} />
 </section>
