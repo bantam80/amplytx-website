@@ -74,10 +74,12 @@ export const zohoCheckout = {
 // ccs-appliance_<version>.{ova,qcow2,vhdx}, SHA256SUMS and SHA256SUMS.sig.
 export const appliance = {
   downloadsBaseUrl: 'https://downloads.amplytx.com/',
-  // Version of the release customers download: r1061 (product commit 30747f8), published to
-  // stable and uploaded 2026-12-19 (replaces the launch image r910). Change it only after the new
-  // release's folder is in the bucket and its SHA256SUMS.sig verifies against public/cosign.pub.
-  version: '20261219.30747f804ffe-r1061',
+  // Version of the release customers download: r1063 (product commit dd07715), published to
+  // stable and uploaded 2026-12-21 (replaces r1061, whose files stay in the bucket). Change it only
+  // after the new release's folder is in the bucket and its SHA256SUMS.sig verifies against
+  // public/cosign.pub, and then also each image's sha256 below (from that SHA256SUMS) and the notes
+  // in src/pages/download/release-notes.astro (tests/docs-links.test.mjs checks the notes).
+  version: '20261221.dd077154f025-r1063',
   // The Amplytx release public key (AWS KMS alias/ccs-cosign, key ceremony 2026-12-14), the same
   // cosign.pub every image pins for updates. Served from this site, not from the downloads
   // bucket, so a copied bucket cannot swap it (product repo docs/install/verify-download.md and
@@ -86,9 +88,10 @@ export const appliance = {
   releaseKeyPath: '/cosign.pub',
   releaseKeyFingerprint: '837ce5f86934484cc5fd5afb57c3e6050d964729cbf820981c3c1b92e1805486',
   images: [
-    { format: 'ova', label: 'VMware ESXi / vSphere (OVA)' },
-    { format: 'vhdx', label: 'Microsoft Hyper-V, generation 2 (VHDX)' },
-    { format: 'qcow2', label: 'Proxmox VE / KVM (QCOW2)' },
+    // sha256: the image's line in this release's SHA256SUMS, shown on /download beside the file.
+    { format: 'ova', label: 'VMware ESXi / vSphere (OVA)', sha256: '956fe3f80ce73123aab5fc4ebd9d427b8fb01d7d82e2ad065239a243e2df7c32' },
+    { format: 'vhdx', label: 'Microsoft Hyper-V, generation 2 (VHDX)', sha256: '0907802f4c96004257e0a3943cded4b4df1a7f56ae5c99e1da7118cebb16cbc5' },
+    { format: 'qcow2', label: 'Proxmox VE / KVM (QCOW2)', sha256: '1f68281da2063df2d6e639113d42c4a8f9545ae28065fdfff81062971e8d3de8' },
   ],
 };
 

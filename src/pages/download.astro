@@ -15,7 +15,7 @@ const images = appliance.images.map((i) => ({ ...i, name: imageName(i.format), h
 const sums = file('SHA256SUMS');
 const sig = file('SHA256SUMS.sig');
 const ova = imageName('ova');
-// The release number customers see (r1061 from 20261219.30747f804ffe-r1061); its notes are /download/release-notes/.
+// The release number customers see (r1063 from 20261221.dd077154f025-r1063); its notes are /download/release-notes/.
 const release = appliance.version.split('-').pop();
 ---
 <Base title="Download the appliance" description={`Download the ${site.product} appliance for VMware, Hyper-V or Proxmox.`} noindex>
@@ -25,7 +25,7 @@ const release = appliance.version.split('-').pop();
 
     <h2 id="images">Version {appliance.version}</h2>
     <ul>
-      {images.map((i) => <li><a href={i.href} download>{i.label}</a><br /><code class="file">{i.name}</code></li>)}
+      {images.map((i) => <li><a href={i.href} download>{i.label}</a><br /><code class="file">{i.name}</code><br /><span class="note">SHA-256: <code class="file">{i.sha256}</code></span></li>)}
     </ul>
     <p class="note">Every image is the same appliance; pick the one your host imports.</p>
     <p><a href="/download/release-notes/">Release notes</a>: what's new in release {release}, known issues and how to update.</p>

@@ -1,36 +1,33 @@
 ---
-// Release notes for the release on /download (`appliance.version` in src/config.ts). Like the
-// download page it is not indexed and is left out of the sitemap (astro.config.mjs). When the
-// download moves to a new release, rewrite these notes for it and change `release`:
-// tests/docs-links.test.mjs fails while `release` and `appliance.version` disagree.
+// Release notes for the release on /download (`appliance.version` in src/config.ts), newest first,
+// with the previous release below it. Like the download page it is not indexed and is left out of
+// the sitemap (astro.config.mjs). When the download moves to a new release, add its section at
+// the top and change `release`: tests/docs-links.test.mjs fails while `release` and
+// `appliance.version` disagree.
 // Customer-facing only: no task IDs, build or commit IDs, lab details or test notes.
 import Base from '../../layouts/Base.astro';
 import { site } from '../../config';
-const release = 'r1061';
+const release = 'r1063';
+const previous = 'r1061';
 ---
 <Base title={`Release notes: ${release}`} description={`What's new in ${site.product} release ${release}, known issues and how to update.`} crumbs={[{ name: 'Download', path: '/download/' }, { name: 'Release notes', path: '/download/release-notes/' }]} noindex>
   <section class="prose">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/download/">Download</a> / Release notes</nav>
     <h1>Release notes</h1>
-    <p class="lead">{site.product} release {release}: what's new, known issues and how to update.</p>
-    <p class="meta" id="release">Release {release}, released December 19, 2026. It is the current <a href="/download/">download</a> and the current update on the stable channel.</p>
+    <p class="lead">What's new in each {site.product} release, known issues and how to update.</p>
 
-    <h2 id="whats-new">What's in this release</h2>
+    <h2 id="release">Release {release}</h2>
+    <p class="meta">Release {release}, released December 21, 2026. It is the current <a href="/download/">download</a> and the current update on the stable channel.</p>
+
+    <h3 id="whats-new">What's in this release</h3>
     <ul>
-      <li>Call answer and entry times now come from your FortiVoice's own wait and talk times.</li>
-      <li>Rerunning a saved report no longer gets stuck at "Running...".</li>
-      <li>The updater can now recover by starting again from the trust root built into the image.</li>
-      <li>The locked License page now shows a warning when the VM has no virtual TPM. The <a href="/docs/install/#virtual-tpm">install guide</a> explains how to add one.</li>
-      <li>New: call history from your FortiVoice call records (CDR), a report library and user roles.</li>
-      <li>New: a seat check. If your FortiVoice has more agent licenses than your Amplytx seats, the appliance shows a notice, and wallboards and reports pause 14 days later unless seats are added (<a href="/pricing/#seat-checks">how seat checks work</a>).</li>
-      <li>All visible text is in American English.</li>
+      <li>Fixed: the update banner no longer shows on the Updates page. Start an update with the page's own "Update now" button. Before, the banner's button only led back to the same page, so it seemed to do nothing.</li>
     </ul>
 
-    <h2 id="known-issues">Known issues</h2>
+    <h3 id="known-issues">Known issues</h3>
     <ul>
       <li><strong>Certificate warning after the first restart.</strong> After the first restart following setup, the browser shows a certificate warning again. The appliance's certificate changes when the host name is added. <em>Workaround:</em> accept or trust the new certificate once.</li>
       <li><strong>Messages on a new appliance before the PBX is connected.</strong> Until a PBX is connected, the activation banner says "Calls are still being recorded" and Overview says "A source is failing". Both clear once the PBX is set up.</li>
-      <li><strong>"Update now" in the top banner.</strong> On the Updates page, the "Update now" button in the top banner does nothing. <em>Workaround:</em> use the "Update now" button on the Updates page itself. A fix is coming in the next update.</li>
       <li><strong>"Portal" on the console.</strong> The VM console still calls the licensing service "Portal".</li>
       <li><strong>Recovery key shown while typing.</strong> The console shows the recovery key on screen while you type it. <em>Workaround:</em> enter it where no one else can see the screen.</li>
       <li><strong>Ctrl-C on the console.</strong> The console prints <code>^C</code> when you press Ctrl-C, and the next Enter takes the default choice.</li>
@@ -46,6 +43,27 @@ const release = 'r1061';
       <li>Updates are signed, and the appliance checks each one before it installs it.</li>
     </ul>
     <p>Installing for the first time? <a href="/download/">Download the appliance</a> and follow the <a href="/docs/install/">install guide</a>.</p>
-    <p>Questions about this release? <a href="/contact/?topic=support">Contact support</a> or email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>
+
+    <h2 id={previous}>Release {previous} (previous release)</h2>
+    <p class="meta">Release {previous}, released December 19, 2026.</p>
+
+    <h3 id={`${previous}-whats-new`}>What's in this release</h3>
+    <ul>
+      <li>Call answer and entry times now come from your FortiVoice's own wait and talk times.</li>
+      <li>Rerunning a saved report no longer gets stuck at "Running...".</li>
+      <li>The updater can now recover by starting again from the trust root built into the image.</li>
+      <li>The locked License page now shows a warning when the VM has no virtual TPM. The <a href="/docs/install/#virtual-tpm">install guide</a> explains how to add one.</li>
+      <li>New: call history from your FortiVoice call records (CDR), a report library and user roles.</li>
+      <li>New: a seat check. If your FortiVoice has more agent licenses than your Amplytx seats, the appliance shows a notice, and wallboards and reports pause 14 days later unless seats are added (<a href="/pricing/#seat-checks">how seat checks work</a>).</li>
+      <li>All visible text is in American English.</li>
+    </ul>
+
+    <h3 id={`${previous}-known-issues`}>Known issues</h3>
+    <p>The same as in release {release} above, plus one that release {release} fixes:</p>
+    <ul>
+      <li><strong>"Update now" in the top banner.</strong> On the Updates page, the "Update now" button in the top banner does nothing. <em>Workaround:</em> use the "Update now" button on the Updates page itself.</li>
+    </ul>
+
+    <p>Questions about a release? <a href="/contact/?topic=support">Contact support</a> or email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>
   </section>
 </Base>
