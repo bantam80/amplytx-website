@@ -52,5 +52,13 @@
 /shots/*
   Cache-Control: public, max-age=86400
 
+# The product video (W9): each cut gets a new file name, so the file itself never changes. The
+# captions (/video/*.vtt) are rebuilt with the same name and keep the default revalidation.
+/video/*.mp4
+  Cache-Control: public, max-age=31536000, immutable
+
+/video/*.webp
+  Cache-Control: public, max-age=86400
+
 /logo-72.webp
   Cache-Control: public, max-age=86400

@@ -124,27 +124,24 @@ export const legal = {
   requestResponseDays: 30, // approved with the policy text 2026-11-18
 };
 
-// The 60-second product video on /product/ (W9). Its words, captions and transcript are in
+// The one-minute product video on /product/ (W9). Its words, captions and transcript are in
 // src/data/video.ts. The player loads nothing until a visitor presses Play (DemoVideo.astro).
-// `src` is a placeholder until the recording is approved, so scripts/deploy.mjs refuses to deploy
-// any build that shows the player. Then set it to the uploaded file, either in the downloads bucket
-// (Cloudflare R2, https://downloads.amplytx.com/video/<name>.mp4, recommended: it keeps a large
-// file out of the repo and under no Pages file-size limit) or in public/video/ ('/video/<name>.mp4').
-// Either is allowed by the site's CSP media-src (public/_headers). Give each new cut a new file
-// name, so no cache serves the old one. A build can set it with PUBLIC_W9_VIDEO_SRC to preview a
-// local file.
+// The file is in public/video/ (2.8 MB for 66 s, so well under the Pages file-size limit; the
+// downloads bucket, https://downloads.amplytx.com/video/<name>.mp4, is also allowed by the CSP
+// media-src in public/_headers). Give each new cut a new file name, so no cache serves the old one:
+// /video/*.mp4 is cached for a year. A build can set PUBLIC_W9_VIDEO_SRC to preview another file.
+// The edit is reproducible: w9-edit.py in the W9 notes renders it from the take and the voice-over.
 export const video = {
-  src: (import.meta as any).env?.PUBLIC_W9_VIDEO_SRC || 'REPLACE_W9_VIDEO_MP4',
+  src: (import.meta as any).env?.PUBLIC_W9_VIDEO_SRC || '/video/tour-2026-12-21.mp4',
   type: 'video/mp4',
-  title: 'Amplytx CC Studio in 60 seconds',
+  title: 'Amplytx CC Studio product overview',
   width: 1920,
   height: 1080,
-  duration: 60, // seconds, as shown on the Play button; the last caption must end before it
-  // Poster: the TV view from the W4 stills until a frame of the final cut replaces it (save it as
-  // public/video/tour-poster.webp, 1920 x 1080, and change these three lines).
-  poster: '/shots/04-tv-display-view.webp',
-  posterWidth: 1350,
-  posterHeight: 745,
+  duration: 66, // seconds, as shown on the Play button; the last caption must end before it
+  // Poster: the TV view frame of this cut (at 0:23).
+  poster: '/video/tour-2026-12-21-poster.webp',
+  posterWidth: 1920,
+  posterHeight: 1080,
   captions: '/video/tour.en.vtt', // built from src/data/video.ts by src/pages/video/tour.en.vtt.ts
 };
 

@@ -1,4 +1,4 @@
-// The 60-second product video (W9): src/config.ts `video`, src/data/video.ts, DemoVideo.astro and
+// The one-minute product video (W9): src/config.ts `video`, src/data/video.ts, DemoVideo.astro and
 // public/_headers. Checks the built site (run `npm run build` first):
 // - the voice-over, the captions file and the transcript are the same words in the same order;
 // - captions are readable (timing, length, reading speed) and end within the video;
@@ -28,7 +28,7 @@ const csp = (path) => {
 };
 
 test('video: cues are in order, readable and inside the video', () => {
-  assert.ok(cues.length >= 10, 'a 60-second script has at least ten captions');
+  assert.ok(cues.length >= 10, 'a one-minute script has at least ten captions');
   let last = 0;
   for (const c of cues) {
     const d = c.end - c.start;
@@ -43,7 +43,7 @@ test('video: cues are in order, readable and inside the video', () => {
   const words = cues.map((c) => c.text).join(' ').split(/\s+/).length;
   const wpm = (words / (last - cues[0].start)) * 60;
   assert.ok(wpm >= 120 && wpm <= 165, `voice-over pace ${wpm.toFixed(0)} words a minute (120 to 165)`);
-  assert.equal(clock(video.duration), '1:00');
+  assert.equal(clock(video.duration), '1:06');
 });
 
 test('video: every scene the brief asks for is there, in order', () => {
@@ -102,7 +102,7 @@ test('video: nothing loads before Play, and there is no third-party player', () 
   const fig = product.match(/<figure class="demo-video[^"]*"[^>]*data-demo-video[^>]*>[\s\S]*?<\/figure>/);
   assert.ok(fig, 'no player on /product/');
   const f = fig[0];
-  assert.match(f, /<button type="button" class="start[^"]*"[^>]*aria-label="Play the video: Amplytx CC Studio in 60 seconds, 1:00, with captions"/);
+  assert.match(f, /<button type="button" class="start[^"]*"[^>]*aria-label="Play the video: Amplytx CC Studio product overview, 1:06, with captions"/);
   const poster = f.match(/<button[\s\S]*?<img ([^>]+)>/)[1];
   assert.match(poster, new RegExp(`src="${video.poster}"`));
   assert.match(poster, new RegExp(`width="${video.posterWidth}"`));
