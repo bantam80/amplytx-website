@@ -26,6 +26,7 @@ const previous = 'r1061';
 
     <h3 id="known-issues">Known issues</h3>
     <ul>
+      <li id="slow-update-vmdk"><strong>Slow update on KVM or Proxmox when the appliance kept the OVA's VMDK disk.</strong> If you created the appliance by importing the OVA into KVM or Proxmox and kept its disk in VMDK format, an update can spend an hour or more at "Install the new version beside the current one". Let it run and don't restart the appliance while it does. To avoid this, use the qcow2 image for KVM and Proxmox, or convert the disk to qcow2 when you import the OVA. A fix is planned for a future release.</li>
       <li><strong>Certificate warning after the first restart.</strong> After the first restart following setup, the browser shows a certificate warning again. The appliance's certificate changes when the host name is added. <em>Workaround:</em> accept or trust the new certificate once.</li>
       <li><strong>Messages on a new appliance before the PBX is connected.</strong> Until a PBX is connected, the activation banner says "Calls are still being recorded" and Overview says "A source is failing". Both clear once the PBX is set up.</li>
       <li><strong>"Portal" on the console.</strong> The VM console still calls the licensing service "Portal".</li>
