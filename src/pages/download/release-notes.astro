@@ -1,0 +1,51 @@
+---
+// Release notes for the release on /download (`appliance.version` in src/config.ts). Like the
+// download page it is not indexed and is left out of the sitemap (astro.config.mjs). When the
+// download moves to a new release, rewrite these notes for it and change `release`:
+// tests/docs-links.test.mjs fails while `release` and `appliance.version` disagree.
+// Customer-facing only: no task IDs, build or commit IDs, lab details or test notes.
+import Base from '../../layouts/Base.astro';
+import { site } from '../../config';
+const release = 'r1061';
+---
+<Base title={`Release notes: ${release}`} description={`What's new in ${site.product} release ${release}, known issues and how to update.`} crumbs={[{ name: 'Download', path: '/download/' }, { name: 'Release notes', path: '/download/release-notes/' }]} noindex>
+  <section class="prose">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/download/">Download</a> / Release notes</nav>
+    <h1>Release notes</h1>
+    <p class="lead">{site.product} release {release}: what's new, known issues and how to update.</p>
+    <p class="meta" id="release">Release {release}, released December 19, 2026. It is the current <a href="/download/">download</a> and the current update on the stable channel.</p>
+
+    <h2 id="whats-new">What's in this release</h2>
+    <ul>
+      <li>Call answer and entry times now come from your FortiVoice's own wait and talk times.</li>
+      <li>Rerunning a saved report no longer gets stuck at "Running...".</li>
+      <li>The updater can now recover by starting again from the trust root built into the image.</li>
+      <li>The locked License page now shows a warning when the VM has no virtual TPM. The <a href="/docs/install/#virtual-tpm">install guide</a> explains how to add one.</li>
+      <li>New: call history from your FortiVoice call records (CDR), a report library and user roles.</li>
+      <li>New: a seat check. If your FortiVoice has more agent licenses than your Amplytx seats, the appliance shows a notice, and wallboards and reports pause 14 days later unless seats are added (<a href="/pricing/#seat-checks">how seat checks work</a>).</li>
+      <li>All visible text is in American English.</li>
+    </ul>
+
+    <h2 id="known-issues">Known issues</h2>
+    <ul>
+      <li><strong>Certificate warning after the first restart.</strong> After the first restart following setup, the browser shows a certificate warning again. The appliance's certificate changes when the host name is added. <em>Workaround:</em> accept or trust the new certificate once.</li>
+      <li><strong>Messages on a new appliance before the PBX is connected.</strong> Until a PBX is connected, the activation banner says "Calls are still being recorded" and Overview says "A source is failing". Both clear once the PBX is set up.</li>
+      <li><strong>"Update now" in the top banner.</strong> On the Updates page, the "Update now" button in the top banner does nothing. <em>Workaround:</em> use the "Update now" button on the Updates page itself. A fix is coming in the next update.</li>
+      <li><strong>"Portal" on the console.</strong> The VM console still calls the licensing service "Portal".</li>
+      <li><strong>Recovery key shown while typing.</strong> The console shows the recovery key on screen while you type it. <em>Workaround:</em> enter it where no one else can see the screen.</li>
+      <li><strong>Ctrl-C on the console.</strong> The console prints <code>^C</code> when you press Ctrl-C, and the next Enter takes the default choice.</li>
+      <li><strong>Unknown web addresses.</strong> An address that does not exist on the appliance shows "This page is not available to you" instead of "not found".</li>
+      <li><strong>"Calls by queue and hour" chart.</strong> The report's line chart shows only one queue per hour.</li>
+      <li><strong>"Queue figures today" table.</strong> The table can lag behind the live tile, and it does not show an "as of" time.</li>
+    </ul>
+
+    <h2 id="updating">Updating</h2>
+    <ul>
+      <li>An administrator starts updates from the appliance's Updates page.</li>
+      <li>Release {release} is on the stable channel.</li>
+      <li>Updates are signed, and the appliance checks each one before it installs it.</li>
+    </ul>
+    <p>Installing for the first time? <a href="/download/">Download the appliance</a> and follow the <a href="/docs/install/">install guide</a>.</p>
+    <p>Questions about this release? <a href="/contact/?topic=support">Contact support</a> or email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>
+  </section>
+</Base>

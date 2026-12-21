@@ -15,6 +15,8 @@ const images = appliance.images.map((i) => ({ ...i, name: imageName(i.format), h
 const sums = file('SHA256SUMS');
 const sig = file('SHA256SUMS.sig');
 const ova = imageName('ova');
+// The release number customers see (r1061 from 20261219.30747f804ffe-r1061); its notes are /download/release-notes/.
+const release = appliance.version.split('-').pop();
 ---
 <Base title="Download the appliance" description={`Download the ${site.product} appliance for VMware, Hyper-V or Proxmox.`} noindex>
   <section class="prose">
@@ -26,6 +28,7 @@ const ova = imageName('ova');
       {images.map((i) => <li><a href={i.href} download>{i.label}</a><br /><code class="file">{i.name}</code></li>)}
     </ul>
     <p class="note">Every image is the same appliance; pick the one your host imports.</p>
+    <p><a href="/download/release-notes/">Release notes</a>: what's new in release {release}, known issues and how to update.</p>
 
     <h2 id="verify">Check the download</h2>
     <p>Check every image before you import it. Download these two small files from this release into the same folder as the image:</p>

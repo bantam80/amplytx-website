@@ -39,3 +39,16 @@ test('the download page links every file of the configured release', async () =>
   assert.ok(html.includes('href="/cosign.pub"'), 'no link to the release key');
   assert.match(html, /837ce5f86934484cc5fd5afb57c3e6050d964729cbf820981c3c1b92e1805486/);
 });
+
+test('the download page links the release notes, and they are for the release it offers', async () => {
+  const { appliance } = await import('../src/config.ts').catch(() => ({}));
+  const html = dist('/download');
+  assert.match(html, /<a href="\/download\/release-notes\/">Release notes<\/a>/);
+  const version = appliance?.version ?? html.match(/Version ([0-9]{8}\.[0-9a-f]{12}-r[0-9]+)/)?.[1];
+  const release = version.split('-').pop();
+  const notes = dist('/download/release-notes');
+  assert.match(notes, new RegExp(`Release ${release}, released`), `the release notes are not for ${release}: rewrite src/pages/download/release-notes.astro`);
+  assert.match(notes, /<meta name="robots" content="noindex"/);
+  // Customer-facing: no build or commit IDs.
+  assert.ok(!notes.includes(version), 'the notes show the full build version');
+});
