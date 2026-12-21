@@ -2,7 +2,7 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' https://downloads.amplytx.com; form-action 'self'; frame-ancestors 'none'
 
 /.well-known/microsoft-identity-association.json
   Content-Type: application/json
@@ -10,6 +10,12 @@
 
 /cosign.pub
   Content-Type: text/plain; charset=utf-8
+
+# The product video (W9, src/components/DemoVideo.astro): media-src above lets it play from this site or
+# from the downloads bucket. The /buy/invoice rules below replace the whole CSP and have no video, so
+# they keep Turnstile's own policy unchanged. Captions are served same-origin as WebVTT.
+/video/*.vtt
+  Content-Type: text/vtt; charset=utf-8
 
 # Pay by invoice form: Cloudflare Turnstile needs its script and frame (functions/api/invoice-request.ts).
 /buy/invoice

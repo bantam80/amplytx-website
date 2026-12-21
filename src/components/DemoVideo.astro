@@ -1,0 +1,80 @@
+---
+// The 60-second product video (W9). Restored from the phase 2 DemoVideo.astro (deleted in f697439)
+// and rebuilt for the W9 rules: self-hosted (no YouTube or Vimeo iframe, which the CSP blocks anyway),
+// nothing loaded until the visitor presses Play, captions on, and a transcript on the page.
+// - Before Play the page has only the poster image (lazy) and a button. The <video> is inside a
+//   <template>, which the browser does not load; the click clones it in and starts it.
+// - The captions track is same-origin (/video/tour.en.vtt), so it loads wherever the file is hosted.
+// - The transcript is the voice-over word for word, scene by scene, with what is on screen, so it
+//   also serves anyone who cannot see the video.
+// Everything comes from src/config.ts (`video`) and src/data/video.ts; tests/video.test.mjs checks it.
+import { video } from '../config';
+import { scenes, clock } from '../data/video';
+import { SOURCE } from '../data/captures';
+const length = clock(video.duration);
+---
+<figure class="demo-video" data-demo-video>
+  <div class="frame">
+    <button type="button" class="start" aria-label={`Play the video: ${video.title}, ${length}, with captions`}>
+      <img src={video.poster} width={video.posterWidth} height={video.posterHeight} alt="" loading="lazy" decoding="async" />
+      <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
+      <span class="length" aria-hidden="true">Play · {length}</span>
+    </button>
+    <template>
+      <video controls playsinline preload="auto" poster={video.poster} width={video.width} height={video.height} aria-label={video.title}>
+        <source src={video.src} type={video.type} />
+        <track kind="captions" src={video.captions} srclang="en" label="English" default />
+        <p>Your browser can't play this video. <a href={video.src}>Download the video (MP4)</a> or read the transcript below.</p>
+      </video>
+    </template>
+  </div>
+  <figcaption>{video.title}, with captions. <span class="source">{SOURCE.sample}.</span></figcaption>
+  <noscript><p><a href={video.src}>Open the video (MP4)</a></p></noscript>
+</figure>
+<details class="transcript" id="transcript">
+  <summary>Read the transcript</summary>
+  {scenes.map((s) => (
+    <div class="scene" data-scene={s.id}>
+      <h3>{s.title}</h3>
+      <p class="on-screen"><span class="label">On screen:</span> {s.onScreen}</p>
+      <p class="speech"><span class="label">Voice-over:</span> {s.cues.map((c) => c.text).join(' ')}</p>
+    </div>
+  ))}
+</details>
+
+<script>
+  // Load on click: swap the poster button for the video from the template and start it.
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-demo-video]')) {
+    const start = fig.querySelector<HTMLButtonElement>('button.start');
+    const tpl = fig.querySelector('template');
+    if (!start || !tpl) continue;
+    start.addEventListener('click', () => {
+      const v = tpl.content.querySelector('video')?.cloneNode(true) as HTMLVideoElement | undefined;
+      if (!v) return;
+      start.replaceWith(v);
+      v.focus();
+      v.play().catch(() => { /* autoplay refused: the controls are there */ });
+    }, { once: true });
+  }
+</script>
+
+<style>
+  .demo-video { margin: 0; min-width: 0; }
+  .frame { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: #0b1220; box-shadow: 0 24px 60px -30px rgba(0, 0, 0, .55); }
+  .start { all: unset; box-sizing: border-box; position: absolute; inset: 0; display: block; cursor: pointer; }
+  .start img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .start:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+  .play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: var(--orange); color: var(--orange-fg); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); transition: scale .15s; }
+  .start:hover .play, .start:focus-visible .play { scale: 1.08; }
+  .length { position: absolute; left: 14px; bottom: 12px; padding: 4px 10px; border-radius: 8px; background: rgba(11, 18, 32, .85); color: #e8eef8; font-size: .88rem; font-weight: 700; }
+  video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; }
+  figcaption { margin-top: 10px; font-size: .9rem; color: var(--muted); }
+  .transcript { margin-top: 18px; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; background: var(--surface); }
+  .transcript summary { cursor: pointer; font-weight: 700; }
+  .transcript h3 { font-size: 1rem; margin: 18px 0 6px; }
+  .transcript p { margin: 4px 0; }
+  .transcript .label { font-weight: 600; }
+  .on-screen { color: var(--muted); font-size: .94rem; }
+  @media (max-width: 599px) { .play { width: 56px; height: 56px; } .length { left: 8px; bottom: 8px; font-size: .8rem; padding: 3px 8px; } }
+  @media (prefers-reduced-motion: reduce) { .play { transition: none; } }
+</style>
