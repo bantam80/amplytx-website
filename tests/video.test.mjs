@@ -1,6 +1,6 @@
 // The one-minute product video (W9): src/config.ts `video`, src/data/video.ts, DemoVideo.astro and
 // public/_headers. Checks the built site (run `npm run build` first):
-// - the voice-over, the captions file and the transcript are the same words in the same order;
+// - the voice-over and the captions file are the same words in the same order; /product/ shows no transcript;
 // - captions are readable (timing, length, reading speed) and end within the video;
 // - nothing loads before Play: no <video>, <source> or <track> outside the <template>, no iframe,
 //   no YouTube or Vimeo, a lazy poster with its size;
@@ -69,22 +69,10 @@ test('video: the captions file is the voice-over word for word', () => {
   assert.match(headers, /^\/video\/\*\.vtt\r?\n\s+Content-Type: text\/vtt; charset=utf-8/m);
 });
 
-test('video: the transcript on /product/ is the voice-over word for word, with what is on screen', () => {
-  const m = product.match(/<details class="transcript"[^>]*id="transcript"[^>]*>([\s\S]*?)<\/details>/);
-  assert.ok(m, 'no transcript on /product/');
-  const t = text(m[1]);
-  assert.match(t, /^Read the transcript /);
-  for (const s of scenes) {
-    const said = `${s.title} On screen: ${s.onScreen} Voice-over: ${s.cues.map((c) => c.text).join(' ')}`;
-    assert.ok(t.includes(said), `transcript scene "${s.id}" differs from src/data/video.ts`);
-  }
-  // Every caption, in order.
-  let at = 0;
-  for (const c of cues) {
-    const i = t.indexOf(c.text, at);
-    assert.ok(i >= at, `"${c.text}" missing or out of order in the transcript`);
-    at = i + c.text.length;
-  }
+test('video: /product/ has no transcript, only the captions track (owner, 2026-12-21)', () => {
+  assert.doesNotMatch(product, /class="transcript"|id="transcript"/);
+  assert.doesNotMatch(text(product), /Read the transcript|read the transcript/i);
+  assert.match(product, /<track kind="captions" src="\/video\/tour\.en\.vtt"/);
 });
 
 test('video: the words keep the site rules', () => {

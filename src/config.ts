@@ -124,7 +124,7 @@ export const legal = {
   requestResponseDays: 30, // approved with the policy text 2026-11-18
 };
 
-// The one-minute product video on /product/ (W9). Its words, captions and transcript are in
+// The one-minute product video on /product/ (W9). Its words and captions are in
 // src/data/video.ts. The player loads nothing until a visitor presses Play (DemoVideo.astro).
 // The file is in public/video/ (2.8 MB for 66 s, so well under the Pages file-size limit; the
 // downloads bucket, https://downloads.amplytx.com/video/<name>.mp4, is also allowed by the CSP
