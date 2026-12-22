@@ -204,3 +204,32 @@ test('architecture diagram: accessible, and its labels are the words of flows.ts
   // Only the wide drawing shows on wide screens and only the tall one on phones.
   assert.match(h, /\.arch\[data-astro-cid-[a-z0-9]+\] \.arch-wide\[data-astro-cid-[a-z0-9]+\]\{[^}]*display:none/, "wide drawing hidden on phones");
 });
+
+test('product feature blocks (AC1-T160): three thumbnails link up to their workflow; People and access has its own capture', () => {
+  const h = html('product/index.html');
+  const ids = articles(h).map((a) => a.id);
+  const thumbs = [...h.matchAll(/<a class="feature-thumb"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({ a: m[0].match(/<a\b[^>]*>/)[0], img: m[1].match(/<img\b[^>]*>/)[0], label: text(m[1]) }));
+  assert.deepEqual(thumbs.map((t) => attr(t.a, 'href')), ['#display-links', '#standard-reports', '#ask-widget']);
+  for (const t of thumbs) {
+    const id = attr(t.a, 'href').slice(1);
+    assert.ok(ids.includes(id), `${id}: the thumbnail's workflow is on the page`);
+    assert.ok(h.indexOf(`id="${id}"`) < h.indexOf(t.a), `${id}: the workflow is above its thumbnail`);
+    const c = captures[workflows.find((w) => w.id === id).capture];
+    assert.equal(attr(t.img, 'src'), c.src, `${id}: the thumbnail is the workflow's lead capture`);
+    assert.equal(attr(t.img, 'srcset'), srcset(c), `${id} srcset`);
+    assert.equal(attr(t.img, 'width'), String(c.width), `${id} width`);
+    assert.equal(attr(t.img, 'height'), String(c.height), `${id} height`);
+    assert.equal(attr(t.img, 'alt'), '', `${id}: the link text names it, so the image is decorative`);
+    assert.equal(attr(t.img, 'loading'), 'lazy', `${id}: lazy`);
+    assert.match(t.label, /^See .+ above/, `${id}: link text "${t.label}"`);
+  }
+  assert.equal(new Set(thumbs.map((t) => t.label)).size, thumbs.length, 'each thumbnail link has its own text');
+  // People and access: the Users page capture, after the tour, captioned with its source line.
+  const people = figures(h).find((f) => f.id === 'users-roles');
+  assert.ok(people, 'People and access capture');
+  assert.ok(h.indexOf('data-capture="users-roles"') > h.indexOf('<section id="tour"'), 'after the tour');
+  assert.ok(people.caption.endsWith('Lab appliance, sample data.'), people.caption);
+  assertShows('users-roles', people.caption, 'People and access caption');
+  // The new shot shows no address, version or real account.
+  for (const t of [captures['users-roles'].alt, captures['users-roles'].caption]) assert.doesNotMatch(t, /10\.10\.|\br\d{4}\b|version|@(?!example\.com)/i);
+});

@@ -5,17 +5,25 @@ import WorkflowSection from '../components/WorkflowSection.astro';
 import CtaBand from '../components/CtaBand.astro';
 import DemoVideo from '../components/DemoVideo.astro';
 import { site } from '../config';
-import { PRODUCT_HERO, shownWorkflows } from '../data/captures';
+import { PRODUCT_HERO, shownWorkflows, captures, srcset, type CaptureId } from '../data/captures';
 // The product tour (W5): stills with captions. The same workflows and captures as the home page
 // (src/data/captures.ts), with each workflow's further captures where it has them. W9 adds the
 // one-minute video after the hero (DemoVideo.astro); the home page's tour link lands here.
 const shown = shownWorkflows();
-const blocks = [
-  { t: 'Live wallboards', d: 'Show agents, queues and calls as they change. Put a wallboard on a floor display or open it at a supervisor desk.', l: ['Agent states and activity', 'Queue waiting and longest wait', 'Service level against your target'] },
-  { t: 'Reports', d: 'Historical reports for queues, agents and calls, so managers can review the day, the week and the month.', l: ['Queue and agent history', 'Scheduled reports sent by email', 'Reports stay on your appliance'] },
-  { t: 'Ask', d: 'Type a question in plain words and get a chart or table. It is optional and uses your own AI provider account.', l: ['Your key, your provider', 'Questions go straight from your appliance to the provider', 'Amplytx never receives them'] },
-  { t: 'People and access', d: 'Invite staff by email, upload a list, and give each person roles. Your own sign-in (passwords, AD/LDAP, Microsoft, Google or OIDC).', l: ['Roles per person', 'Bulk invitation from a simple spreadsheet', 'Audit trail of sign-ins'] },
+// The four feature blocks under the tour (AC1-T160, owner 2026-12-22). Three carry a small thumbnail
+// of their workflow's lead capture that links up to that workflow (`to`, an id in the tour); the
+// thumbnail is a pointer, not a second copy of the capture, so it has no caption. People and access
+// has no workflow above, so it shows its own capture with its caption.
+type Block = { t: string; d: string; l: string[]; to?: string; label?: string; capture?: CaptureId };
+const blocks: Block[] = [
+  { t: 'Live wallboards', d: 'Show agents, queues and calls as they change. Put a wallboard on a floor display or open it at a supervisor desk.', l: ['Agent states and activity', 'Queue waiting and longest wait', 'Service level against your target'], to: 'display-links', label: 'See the wallboard above' },
+  { t: 'Reports', d: 'Historical reports for queues, agents and calls, so managers can review the day, the week and the month.', l: ['Queue and agent history', 'Scheduled reports sent by email', 'Reports stay on your appliance'], to: 'standard-reports', label: 'See the reports above' },
+  { t: 'Ask', d: 'Type a question in plain words and get a chart or table. It is optional and uses your own AI provider account.', l: ['Your key, your provider', 'Questions go straight from your appliance to the provider', 'Amplytx never receives them'], to: 'ask-widget', label: 'See Ask build a widget above' },
+  { t: 'People and access', d: 'Invite staff by email, upload a list, and give each person roles. Your own sign-in (passwords, AD/LDAP, Microsoft, Google or OIDC).', l: ['Roles per person', 'Bulk invitation from a simple spreadsheet', 'Audit trail of sign-ins'], capture: 'users-roles' },
 ];
+// A thumbnail is the lead capture of the workflow it links to.
+const thumb = (to: string) => captures[shown.find((w) => w.id === to)!.capture];
+
 ---
 <Base title="Product tour: FortiVoice wallboards and reports" description="See Amplytx CC Studio on FortiVoice: live queue tiles, a TV wallboard, agent states, standard reports and Ask, in screenshots from our lab appliance." crumbs={[{ name: 'Product', path: '/product/' }]}>
   <section class="hero">
@@ -47,9 +55,20 @@ const blocks = [
   {blocks.map((b, i) => (
     <div class={i % 2 === 0 ? 'band' : ''}>
       <div class="wrap">
-        <h2>{b.t}</h2>
-        <p class="lead">{b.d}</p>
-        <ul>{b.l.map((x) => <li>{x}</li>)}</ul>
+        <div class:list={['split', 'feature', { 'feature-thumbed': !!b.to }]}>
+          <div>
+            <h2>{b.t}</h2>
+            <p class="lead">{b.d}</p>
+            <ul>{b.l.map((x) => <li>{x}</li>)}</ul>
+          </div>
+          {b.to && (() => { const c = thumb(b.to); return (
+            <a class="feature-thumb" href={`#${b.to}`} data-thumb={b.to}>
+              <img src={c.src} srcset={srcset(c)} sizes="(min-width: 900px) 380px, calc(100vw - 48px)" width={c.width} height={c.height} alt="" loading="lazy" decoding="async" />
+              <span>{b.label} <span aria-hidden="true">↑</span></span>
+            </a>
+          ); })()}
+          {b.capture && <ProductCapture id={b.capture} />}
+        </div>
       </div>
     </div>
   ))}
@@ -63,4 +82,14 @@ const blocks = [
 <style>
   .tour { list-style: none; margin: 28px 0 0; padding: 0; }
   .tour > li + li { margin-top: 64px; }
+  /* The tour's workflows are link targets for the feature thumbnails; keep them clear of the sticky header. */
+  .tour :global(.workflow) { scroll-margin-top: 80px; }
+  .feature ul { margin-bottom: 0; }
+  @media (min-width: 900px) { .feature-thumbed { grid-template-columns: 1fr minmax(0, 380px); } }
+  .feature-thumb { display: block; justify-self: start; max-width: 380px; width: 100%; text-decoration: none; }
+  .feature-thumb img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 16px 40px -24px rgba(0, 0, 0, .55); transition: transform .15s ease, box-shadow .15s ease; }
+  .feature-thumb > span { display: block; margin-top: 10px; font-size: .9rem; font-weight: 600; }
+  .feature-thumb:hover img, .feature-thumb:focus-visible img { transform: translateY(-2px); box-shadow: 0 20px 44px -22px rgba(0, 0, 0, .65); }
+  .feature-thumb:hover > span { text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { .feature-thumb img { transition: none; } .feature-thumb:hover img, .feature-thumb:focus-visible img { transform: none; } }
 </style>

@@ -41,6 +41,8 @@ export const TERMS = {
   'standard-reports': /standard reports?|calls by queue and hour/i,
   schedule: /schedul|emailed|by email/i,
   thresholds: /threshold|amber|\balerts?\b/i,
+  roles: /\broles?\b/i,
+  'sign-in-providers': /\bMicrosoft\b|\bGoogle\b|\bOIDC\b|OpenID|\bLDAP\b|\bSSO\b|single sign-on/i,
 } as const;
 export type Term = keyof typeof TERMS;
 
@@ -105,7 +107,7 @@ export const captures = {
     src: '/shots/06-settings-ai-privacy-mode.webp', width: 1420, height: 840, widths: W4, set: 'sample',
     alt: 'AI assistant settings: Ask consent text, "Privacy mode: mask phone numbers before anything is sent to the provider" ticked, agent performance questions allowed, a table of which roles may use each Ask tool, and the saved Ask runs limit of 250 MB.',
     caption: 'Privacy mode masks phone numbers before anything goes to the AI provider.',
-    shows: ['ask', 'masked-numbers'],
+    shows: ['ask', 'masked-numbers', 'roles'],
   },
   'report-hourly-summary': {
     src: '/shots/07a-report-calls-by-queue-and-hour-summary.webp', width: 1568, height: 273, widths: W4, set: 'sample',
@@ -130,6 +132,15 @@ export const captures = {
     alt: 'Table "Abandoned calls, today" with time, queue, agent, direction, outcome and wait for each call; waits range from 35 seconds to 2 minutes 22 seconds.',
     caption: 'Every abandoned call, with how long the caller waited before hanging up.',
     shows: ['abandoned', 'waiting', 'export-csv', 'talk-time'],
+  },
+  // AC1-T160 (2026-12-22): taken on lab appliance 9056 the W4 way. The real Users page, with a made-up
+  // staff list fed into that browser tab only (the names are W4's sample agents; addresses are
+  // example.com). Nothing was written to the appliance. State and Actions columns are cropped out.
+  'users-roles': {
+    src: '/shots/09-users-and-roles.webp', width: 1248, height: 760, widths: [640, 960], set: 'sample',
+    alt: 'Users page with seven sample staff: each person\'s roles (Admin, Supervisor, Wallboard viewer, Ask user, Agent), the FortiVoice agent they are linked to, the queues each supervisor manages, and a linked Microsoft or Google account for four of them.',
+    caption: 'Give each person roles, link them to their FortiVoice agent and see who signs in with Microsoft or Google.',
+    shows: ['roles', 'sign-in-providers', 'ask'],
   },
   // The earlier lab set, test calls.
   'agent-status': {
